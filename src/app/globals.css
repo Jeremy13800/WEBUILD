@@ -1,115 +1,31 @@
 @import "tailwindcss";
-
-/* ==========================================================================
-   WeBuild — Design tokens
-   Palette « Papier / Encre / Argile » : un fond neutre chaleureux, une encre
-   profonde pour la structure et les sections sombres (Hero, Footer), et une
-   argile (clay) réservée exclusivement à l'action (CTA). Deux tons + une
-   typographie display marquée valent mieux qu'une palette multicolore —
-   voir /a-propos pour la logique du design system.
-   ========================================================================== */
-
-:root {
-  /* Neutres — papier chaud, jamais gris pur */
-  --color-paper: #f6f3ee;
-  --color-paper-dim: #efe9dd;
-  --color-card: #ffffff;
-  --color-ink: #1c1712;
-  --color-ink-soft: #55504a;
-  /* #8a837a d'origine ne passait qu'à 3.38:1 sur --color-paper — sous le
-     seuil AA (4.5:1) pour du texte normal. #706a62 tient 4.83:1 tout en
-     restant visiblement plus clair que --color-ink-soft (hiérarchie à
-     trois niveaux préservée). */
-  --color-ink-faint: #706a62;
-  --color-line: #e4ddd0;
-  --color-line-strong: #d2c8b4;
-
-  /* Encre profonde — réservée aux sections sombres (Hero, Footer, CTA final) */
-  --color-ink-950: #120e0a;
-  --color-ink-900: #1c1712;
-  --color-ink-800: #29221a;
-  --color-ink-700: #3a2f22;
-  --color-sand: #ded4c3;
-  --color-sand-faint: #a99e8c;
-
-  /* Argile (clay) — accent exclusivement réservé aux CTA / accents ponctuels */
-  --color-clay-700: #8c3f1c;
-  --color-clay-600: #b4531f;
-  --color-clay-500: #c76c34;
-  --color-clay-400: #dd8c57;
-  --color-clay-200: #eec6a5;
-  --color-clay-100: #f6e2d0;
-  --color-clay-50: #fbf0e5;
-
-  /* Rayons — parcimonie volontaire */
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
-  --radius-xl: 32px;
-
-  /* Ombres — douces et stratifiées, jamais dures */
-  --shadow-sm: 0 1px 2px rgba(28, 23, 18, 0.06), 0 1px 1px rgba(28, 23, 18, 0.04);
-  --shadow-md: 0 10px 28px rgba(28, 23, 18, 0.1), 0 2px 6px rgba(28, 23, 18, 0.06);
-  --shadow-lg: 0 28px 64px rgba(18, 14, 10, 0.26), 0 6px 16px rgba(18, 14, 10, 0.12);
-  --shadow-glow-clay: 0 0 0 1px rgba(180, 83, 31, 0.35), 0 14px 36px rgba(180, 83, 31, 0.35);
-
-  /* Easings « premium » */
-  --ease-out-premium: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@theme inline {
-  --color-paper: var(--color-paper);
-  --color-paper-dim: var(--color-paper-dim);
-  --color-card: var(--color-card);
-  --color-ink: var(--color-ink);
-  --color-ink-soft: var(--color-ink-soft);
-  --color-ink-faint: var(--color-ink-faint);
-  --color-line: var(--color-line);
-  --color-line-strong: var(--color-line-strong);
-
-  --color-ink-950: var(--color-ink-950);
-  --color-ink-900: var(--color-ink-900);
-  --color-ink-800: var(--color-ink-800);
-  --color-ink-700: var(--color-ink-700);
-  --color-sand: var(--color-sand);
-  --color-sand-faint: var(--color-sand-faint);
-
-  --color-clay-700: var(--color-clay-700);
-  --color-clay-600: var(--color-clay-600);
-  --color-clay-500: var(--color-clay-500);
-  --color-clay-400: var(--color-clay-400);
-  --color-clay-200: var(--color-clay-200);
-  --color-clay-100: var(--color-clay-100);
-  --color-clay-50: var(--color-clay-50);
-
-  --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
-  --radius-lg: var(--radius-lg);
-  --radius-xl: var(--radius-xl);
-
-  --font-sans: var(--font-geist-sans);
-  --font-display: var(--font-instrument-serif);
-}
+@import "../styles/tokens.css";
+@import "../styles/system.css";
 
 html {
   scroll-behavior: smooth;
 }
 
-/* `--color-ink-950` plutôt que `--color-paper` : ce fond ne se voit
-   normalement jamais (chaque section a son propre fond), sauf dans le
-   rebond élastique du scroll (trackpad Mac/iOS) tout en haut de page — un
-   éclair visible pendant une fraction de seconde. La plupart des pages
-   démarrent sur une section sombre (Hero, bandeaux `bg-ink-950`), donc un
-   fond de secours clair y créait cette "mini bande blanche" en haut de
-   page. Les quelques pages qui démarrent clair (`LIGHT_TOP_ROUTES` dans
-   header.tsx) gardent, elles, un éclair sombre au lieu de clair au même
-   rebond — un compromis nettement moins visible que l'inverse, vu le
-   nombre de pages concernées de chaque côté. */
+/* Fond sombre : seul visible lors du rebond de défilement en haut de page. */
 body {
-  background: var(--color-ink-950);
-  color: var(--color-ink);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  background: var(--graphite);
+  color: var(--graphite);
+  font-family: var(--font-text);
+  font-size: var(--text-body);
+  line-height: 1.55;
+  /* Funnel n'a pas d'italique : on interdit l'oblique synthétique héritée. */
+  font-synthesis-style: none;
+}
+
+#main-content {
+  display: block;
+  background: var(--mineral);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.028em;
 }
 
 * {
@@ -117,140 +33,26 @@ body {
 }
 
 ::selection {
-  background: var(--color-clay-200);
-  color: var(--color-ink-950);
+  background: var(--key);
+  color: var(--key-ink);
 }
 
 :focus-visible {
-  outline-color: var(--color-clay-600);
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
 }
 
-/* Grain — légère texture de bruit sur les sections sombres, pour une
-   profondeur "tactile" plutôt qu'un aplat de couleur trop propre. */
-.grain {
-  position: relative;
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1.125rem;
+  background: var(--key);
+  color: var(--key-ink);
+  font-weight: 600;
+  transform: translateY(-200%);
 }
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-}
-
-/* Accordéon FAQ — voir components/sections/faq-accordion.tsx. `<details>`
-   masque nativement son contenu (`display:none`) quand fermé ; le
-   `!important` est nécessaire pour battre cette règle du navigateur et
-   reprendre la main via `grid-template-rows`, ce qui permet une
-   transition de hauteur fluide qu'on ne peut pas obtenir sur `display`. */
-.faq-panel {
-  display: grid !important;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.35s var(--ease-out-premium);
-}
-
-details[open] .faq-panel {
-  grid-template-rows: 1fr;
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-/* ==========================================================================
-   Hero — animations décoratives (aurores, flottement, marquee, texte).
-   Purement ornemental (aria-hidden ou contenu déjà présent ailleurs) :
-   neutralisées globalement par prefers-reduced-motion ci-dessous, comme
-   toute animation du site.
-   ========================================================================== */
-@keyframes hero-aurora-a {
-  0%,
-  100% {
-    transform: translate3d(-4%, -6%, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(6%, 8%, 0) scale(1.18);
-  }
-}
-
-@keyframes hero-aurora-b {
-  0%,
-  100% {
-    transform: translate3d(6%, 4%, 0) scale(1.12);
-  }
-  50% {
-    transform: translate3d(-8%, -6%, 0) scale(1);
-  }
-}
-
-@keyframes hero-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-14px);
-  }
-}
-
-@keyframes hero-text-shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
-/* Repères "plan d'architecte" — voir components/motion/blueprint-marks.tsx.
-   Le tracé se dessine une fois au montage ; 140 dépasse volontairement la
-   longueur réelle de chaque repère (120) pour que le trait soit visible en
-   entier à dashoffset 0 — voir le commentaire du composant. */
-@keyframes blueprint-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.blueprint-draw {
-  stroke: var(--color-clay-400);
-  stroke-width: 1.5;
-  stroke-linecap: square;
-  opacity: 0.35;
-  stroke-dasharray: 140;
-  stroke-dashoffset: 140;
-  animation: blueprint-draw 1s var(--ease-out-premium) forwards;
-}
-
-.animate-hero-aurora-a {
-  animation: hero-aurora-a 20s ease-in-out infinite;
-}
-
-.animate-hero-aurora-b {
-  animation: hero-aurora-b 24s ease-in-out infinite;
-}
-
-.animate-hero-float {
-  animation: hero-float 6s ease-in-out infinite;
-}
-
-.animate-hero-text-shimmer {
-  animation: hero-text-shimmer 5s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+.skip-link:focus {
+  transform: none;
 }

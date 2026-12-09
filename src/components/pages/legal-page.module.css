@@ -1,0 +1,8 @@
+.doc { max-width: 52rem; margin-inline: 0; display: grid; gap: 2.25rem; font-size: 1rem; line-height: 1.65; color: var(--stone-ink); }
+.doc > p { padding: 0.875rem 1.125rem; border: 1.5px dashed var(--stone-ink); font-size: var(--text-small); }
+.doc > div { display: grid; gap: 0.625rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.doc h2 { font-family: var(--font-title); font-size: clamp(1.25rem, 1.8vw, 1.625rem); font-weight: 560; letter-spacing: -0.02em; line-height: 1.2; color: var(--graphite); }
+.doc h3 { color: var(--graphite); font-weight: 600; }
+.doc ul, .doc ol { display: grid; gap: 0.4rem; padding-left: 1.25rem; }
+.doc a { color: var(--graphite); text-underline-offset: 0.25em; }
+.doc a:hover { background: var(--key); }

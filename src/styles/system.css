@@ -1,0 +1,232 @@
+/* ==========================================================================
+   Composants et utilitaires partagés du design system.
+   ========================================================================== */
+
+/* ---------- Structure ---------- */
+.ds-wrap {
+  width: 100%;
+  max-width: calc(var(--wrap) + 2 * var(--pad));
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+.ds-section {
+  position: relative;
+  padding-block: var(--space-section);
+  scroll-margin-top: var(--header-h);
+  /* Les entrées latérales ne doivent pas élargir la page. « clip » conserve
+     le positionnement collant à l'intérieur de la section. */
+  overflow-x: clip;
+}
+.ds-section--mineral { background: var(--mineral); color: var(--graphite); }
+.ds-section--white { background: var(--white); color: var(--graphite); }
+.ds-section--graphite { background: var(--graphite); color: var(--mineral); }
+.ds-section--key { background: var(--key); color: var(--key-ink); }
+
+.ds-head {
+  display: grid;
+  gap: var(--gap);
+  margin-bottom: var(--space-block);
+}
+@media (min-width: 960px) {
+  .ds-head { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: end; }
+}
+
+/* ---------- Typographie ---------- */
+.ds-title,
+.ds-h2,
+.ds-h3 {
+  font-family: var(--font-title);
+  font-weight: 560;
+  letter-spacing: var(--tracking-title);
+  text-wrap: balance;
+}
+.ds-h2 { font-size: var(--text-h2); line-height: 0.98; }
+.ds-h3 { font-size: var(--text-h3); line-height: 1.04; letter-spacing: -0.028em; }
+.ds-lead { font-size: var(--text-lead); line-height: 1.55; max-width: 38ch; }
+.ds-muted { color: var(--stone-ink); }
+.ds-section--graphite .ds-muted { color: var(--stone); }
+.ds-section--key .ds-muted { color: var(--graphite); }
+
+/* ---------- La clef : bouton principal, une seule pièce, une marche ---------- */
+.key-cta {
+  --cta-h: 4.25rem;
+  --key-w: 4.25rem;
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  min-height: var(--cta-h);
+  border: 0;
+  background: var(--key);
+  color: var(--key-ink);
+  font-family: var(--font-title);
+  font-size: 1.1875rem;
+  font-weight: 640;
+  letter-spacing: -0.012em;
+  line-height: 1.15;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  isolation: isolate;
+}
+.key-cta__label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding-inline: 1.5rem 1.25rem;
+}
+.key-cta__key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--key-w);
+  flex: none;
+}
+/* La marche : une couture graphite entre le libellé et la clef. */
+.key-cta__seam {
+  position: absolute;
+  left: -0.375rem;
+  top: 0;
+  width: 0.75rem;
+  height: 100%;
+  overflow: visible;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.key-cta__arrow {
+  width: 1.5rem;
+  height: 1.5rem;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.key-cta::after {
+  /* Anneau : la pièce se soulève de son logement au survol. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 2px solid var(--key);
+  opacity: 0;
+  transform: scale(1);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+.key-cta:hover::after,
+.key-cta:focus-visible::after { opacity: 1; transform: scale(1.045, 1.17); }
+.key-cta:hover .key-cta__arrow,
+.key-cta:focus-visible .key-cta__arrow { transform: translateX(0.3rem); }
+.key-cta:hover .key-cta__seam,
+.key-cta:focus-visible .key-cta__seam { transform: translateX(-0.25rem); }
+.key-cta:active .key-cta__arrow { transform: translateX(0.5rem); }
+.key-cta:focus-visible { outline: 3px solid currentColor; outline-offset: 0.75rem; }
+.key-cta[disabled] { opacity: 0.6; cursor: wait; }
+.ds-section--key .key-cta,
+.key-cta--ink { --seam: var(--key); background: var(--graphite); color: var(--mineral); }
+.ds-section--key .key-cta::after,
+.key-cta--ink::after { border-color: var(--graphite); }
+.key-cta--compact { --cta-h: 2.75rem; --key-w: 2.75rem; font-size: 0.9375rem; }
+.key-cta--compact .key-cta__label { padding-inline: 1rem 0.9rem; }
+.key-cta--compact .key-cta__arrow { width: 1.125rem; height: 1.125rem; }
+
+/* ---------- Lien souligné par une marche ---------- */
+.step-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.step-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.25rem;
+  height: 0.4375rem;
+  background: currentColor;
+  clip-path: polygon(0 72%, 50% 48%, 50% 0, 100% 0, 100% 2px, calc(50% + 2px) 2px, calc(50% + 2px) calc(48% + 2px), 0 100%);
+  transform: scaleX(0.28);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.step-link:hover::after,
+.step-link:focus-visible::after,
+.step-link[aria-current]::after { transform: scaleX(1); }
+
+/* ---------- Faits d'un projet ---------- */
+.ds-facts { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; list-style: none; font-size: 0.9375rem; }
+.ds-facts span { display: block; font-size: 0.8125rem; opacity: 0.8; }
+.ds-tag {
+  display: inline-block;
+  border: 1.5px dashed currentColor;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+/* ---------- Mouvement ----------
+   Rien n'est masqué sans JavaScript ni avec « mouvement réduit » : l'état
+   initial n'existe que si <html data-motion="on"> (voir app/layout.tsx).
+   Seuls transform, opacity et clip-path sont animés. */
+/* La transition de révélation ne vaut que le temps de l'entrée (data-done est
+   posé ensuite) : les transitions propres aux composants reprennent la main. */
+html[data-motion="on"] [data-reveal]:not([data-done]) {
+  transition:
+    opacity var(--dur-reveal) var(--ease-out),
+    transform var(--dur-reveal) var(--ease-out),
+    clip-path var(--dur-reveal) var(--ease-out);
+  transition-delay: var(--delay, 0ms);
+}
+html[data-motion="on"] [data-reveal="up"]:not([data-visible]) { opacity: 0; transform: translate3d(0, 2.25rem, 0); }
+html[data-motion="on"] [data-reveal="left"]:not([data-visible]) { opacity: 0; transform: translate3d(-3rem, 0, 0); }
+html[data-motion="on"] [data-reveal="right"]:not([data-visible]) { opacity: 0; transform: translate3d(3rem, 0, 0); }
+/* Masque : le contenu se découvre sans bouger. Il porte sur un « rideau »
+   intermédiaire : un élément entièrement détouré n'est pas toujours détecté par
+   l'observateur, et la découpe propre au contenu ne doit pas être écrasée. */
+html[data-motion="on"] [data-reveal="mask"] > .ds-curtain {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path var(--dur-reveal) var(--ease-out) var(--delay, 0ms);
+}
+html[data-motion="on"] [data-reveal="mask"]:not([data-visible]) > .ds-curtain { clip-path: inset(0 0 100% 0); }
+/* Titre : chaque ligne monte derrière son masque. */
+[data-reveal="lines"] > span { display: block; overflow: hidden; padding-block: 0.06em; margin-block: -0.06em; }
+[data-reveal="lines"] > span > span { display: block; }
+html[data-motion="on"] [data-reveal="lines"] > span > span {
+  transition: transform var(--dur-reveal) var(--ease-out);
+}
+html[data-motion="on"] [data-reveal="lines"] > span:nth-child(2) > span { transition-delay: 90ms; }
+html[data-motion="on"] [data-reveal="lines"] > span:nth-child(3) > span { transition-delay: 180ms; }
+html[data-motion="on"] [data-reveal="lines"]:not([data-visible]) > span > span { transform: translate3d(0, 112%, 0); }
+
+/* Entrée de page : une translation brève, jamais d'opacité (rien ne retarde l'affichage). */
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter { animation: page-enter 0.6s var(--ease-out) both; }
+  @keyframes page-enter { from { transform: translate3d(0, 1rem, 0); } }
+}
+
+/* Profondeur légère liée au défilement, là où le navigateur la gère. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .ds-depth {
+      animation: ds-depth linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    @keyframes ds-depth {
+      from { transform: translate3d(0, -4%, 0) scale(1.1); }
+      to { transform: translate3d(0, 4%, 0) scale(1.1); }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

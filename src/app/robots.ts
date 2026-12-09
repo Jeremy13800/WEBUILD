@@ -11,7 +11,8 @@ import { siteConfig } from "@/data/site";
  * politique-de-confidentialite et cgv).
  */
 export default function robots(): MetadataRoute.Robots {
-  const ready = process.env.NEXT_PUBLIC_SITE_READY === "true";
+  // Jamais d'ouverture à l'indexation sans URL publique valide.
+  const ready = process.env.NEXT_PUBLIC_SITE_READY === "true" && siteConfig.url !== null;
 
   return {
     rules: {
@@ -20,6 +21,6 @@ export default function robots(): MetadataRoute.Robots {
         ? { allow: "/", disallow: ["/mentions-legales", "/politique-de-confidentialite", "/cgv"] }
         : { disallow: "/" }),
     },
-    sitemap: `${siteConfig.url}/sitemap.xml`,
+    ...(siteConfig.url ? { sitemap: `${siteConfig.url}/sitemap.xml` } : {}),
   };
 }

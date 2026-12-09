@@ -1,42 +1,33 @@
-import { ArrowRight } from "lucide-react";
-import { Container } from "@/components/ui/container";
+import Link from "next/link";
+import { PageHero } from "@/components/pages/page-hero";
+import { KeyLink } from "@/components/ui/key-cta";
 import { ContactEmailLink } from "@/components/ui/contact-email-link";
-import { ButtonLink } from "@/components/ui/button";
-import { Kicker } from "@/components/ui/badge";
-import { SplitText } from "@/components/motion/split-text";
-import { BlueprintMarks } from "@/components/motion/blueprint-marks";
+import { Mark } from "@/components/brand/mark";
+import styles from "@/components/pages/not-found.module.css";
 
 export default function NotFound() {
   return (
-    <section className="grain relative -mt-18 flex min-h-[70vh] items-center overflow-hidden bg-ink-950 py-24 text-white">
-      <BlueprintMarks />
-      <Container className="relative flex flex-col items-start gap-6">
-        <Kicker className="text-clay-400">404</Kicker>
-        <h1 className="max-w-lg font-[family-name:var(--font-display)] text-4xl leading-[1.1] font-normal tracking-[-0.01em] sm:text-5xl">
-          <SplitText
-            trigger="mount"
-            segments={[{ text: "Cette page n'existe pas — mais votre futur site, lui, existera." }]}
-          />
-        </h1>
-        <p className="max-w-md text-lg text-sand">
-          La page que vous cherchez a été déplacée ou n&apos;a jamais existé. Retournez à l&apos;accueil ou
-          découvrez nos réalisations.
-        </p>
-        <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-          <ButtonLink href="/">
-            Retour à l&apos;accueil
-            <ArrowRight className="size-4" strokeWidth={2.5} />
-          </ButtonLink>
-          <ButtonLink href="/realisations" variant="secondary">
-            Voir les réalisations
-          </ButtonLink>
+    <>
+      <PageHero
+        kicker="Erreur 404"
+        lines={["Cette page", "n'existe pas."]}
+        intro={<p>Elle a été déplacée ou n&apos;a jamais existé. Reprenez depuis l&apos;accueil ou découvrez les projets.</p>}
+      >
+        <div className={styles.actions}>
+          <KeyLink href="/">Retour à l&apos;accueil</KeyLink>
+          <Link href="/realisations" className="step-link">
+            Voir les réalisations <span aria-hidden="true">→</span>
+          </Link>
         </div>
-        <p className="text-sm text-sand-faint">
-          Ou écrivez-moi via{" "}
-          <ContactEmailLink fallbackLabel="le formulaire de contact" className="font-medium text-white hover:underline" />
-          .
+        <p className={styles.mail}>
+          Ou écrivez-moi via <ContactEmailLink fallbackLabel="le formulaire de contact" />.
         </p>
-      </Container>
-    </section>
+      </PageHero>
+      <section className={`ds-section ds-section--mineral ${styles.apart}`} aria-hidden="true" style={{ paddingTop: 0 }}>
+        <div className="ds-wrap">
+          <Mark className={styles.mark} gap="var(--mineral)" />
+        </div>
+      </section>
+    </>
   );
 }

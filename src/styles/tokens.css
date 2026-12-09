@@ -1,0 +1,55 @@
+/* ==========================================================================
+   Design system « L'assemblage » — tokens.
+   Seule source des couleurs, de la typographie, des espacements, de la grille
+   et du mouvement.
+
+   Points de rupture (les media queries ne lisent pas les variables CSS) :
+     sm  640px   deux colonnes simples
+     md  960px   grandes compositions asymétriques
+     lg 1100px   hero complet (sélecteur de projets en haut à droite)
+   ========================================================================== */
+:root {
+  /* Couleurs de marque */
+  --graphite: #141414;
+  --graphite-2: #1f1f1d;
+  --graphite-line: #363632;
+  --mineral: #f5f4f0;
+  --mineral-2: #eae9e3;
+  --white: #ffffff;
+  --stone: #a4a4a0;      /* texte secondaire sur graphite : 7,4:1 */
+  --stone-ink: #585853;  /* texte secondaire sur minéral : 6,5:1 */
+  --line: #d6d5ce;
+  --key: #d4f542;        /* réservé à l'action et à la clef */
+  --key-ink: #141414;
+  --danger: #8e2b12;
+
+  /* Typographie */
+  --font-title: var(--font-funnel-display), ui-sans-serif, system-ui, sans-serif;
+  --font-text: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
+  --text-display: clamp(3rem, 8.4vw, 8rem);
+  --text-h2: clamp(2.375rem, 5.6vw, 5.25rem);
+  --text-h3: clamp(1.625rem, 2.8vw, 2.625rem);
+  --text-lead: clamp(1.0625rem, 0.9rem + 0.45vw, 1.3125rem);
+  --text-body: 1.0625rem;
+  --text-small: 0.875rem;
+  --tracking-title: -0.038em;
+
+  /* Espacements et grille */
+  --pad: clamp(1.25rem, 0.2rem + 4.4vw, 4rem);
+  --gap: clamp(1rem, 2.2vw, 2rem);
+  --space-section: clamp(5rem, 10vw, 9.5rem);
+  --space-block: clamp(2.5rem, 5vw, 4.5rem);
+  --wrap: 88rem;
+  --header-h: 4.5rem;
+
+  /* La coupe : pente commune au symbole et aux séparations */
+  --cut-gap: 0.75rem;
+
+  /* Mouvement */
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 700ms;
+  --dur-reveal: 900ms;
+  --ease-out: cubic-bezier(0.2, 0.75, 0.15, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}

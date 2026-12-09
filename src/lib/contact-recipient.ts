@@ -12,14 +12,15 @@ export const BLOCKED_EMAIL_DOMAINS = ["webuild.fr"] as const;
 
 const EMAIL_PATTERN = /^[^\s@<>,]+@[^\s@<>,]+\.[^\s@<>,]+$/;
 
-/** Vrai si l'adresse appartient à un domaine bloqué (ou à l'un de ses sous-domaines). */
-export function isBlockedEmailAddress(address: string): boolean {
-  const domain = address
-    .slice(address.lastIndexOf("@") + 1)
-    .trim()
-    .toLowerCase()
-    .replace(/\.$/, "");
+/** Vrai si le nom d'hôte est un domaine bloqué (ou l'un de ses sous-domaines). */
+export function isBlockedDomain(host: string): boolean {
+  const domain = host.trim().toLowerCase().replace(/\.$/, "");
   return BLOCKED_EMAIL_DOMAINS.some((blocked) => domain === blocked || domain.endsWith(`.${blocked}`));
+}
+
+/** Vrai si l'adresse appartient à un domaine bloqué. */
+export function isBlockedEmailAddress(address: string): boolean {
+  return isBlockedDomain(address.slice(address.lastIndexOf("@") + 1));
 }
 
 export type ContactRecipientCheck =

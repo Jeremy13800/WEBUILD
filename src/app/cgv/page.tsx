@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { canonicalFor } from "@/lib/seo";
 import { siteConfig } from "@/data/site";
 import { pricingTiers, maintenancePlan } from "@/data/pricing";
-import { Container } from "@/components/ui/container";
+import { LegalPage } from "@/components/pages/legal-page";
 import { ContactEmailLink } from "@/components/ui/contact-email-link";
 
 export const metadata: Metadata = {
+  alternates: canonicalFor("/cgv"),
   title: "Conditions générales de vente",
   robots: { index: false, follow: true },
 };
@@ -24,19 +26,15 @@ export const metadata: Metadata = {
  */
 export default function CgvPage() {
   return (
-    <section className="bg-paper py-20 sm:py-28">
-      <Container className="max-w-2xl">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-normal text-ink">
-          Conditions générales de vente
-        </h1>
-        <p className="mt-4 text-sm text-ink-faint">
+    <LegalPage title="Conditions générales de vente">
+        <p>
           Ce document est en cours de finalisation avec un professionnel du droit et sera complété avant tout
           premier contrat signé.
         </p>
 
-        <div className="mt-10 flex flex-col gap-8 text-sm leading-relaxed text-ink-soft">
+        <div>
           <div>
-            <h2 className="mb-2 text-base font-semibold text-ink">1. Objet</h2>
+            <h2>1. Objet</h2>
             <p>
               Les présentes conditions régissent les prestations de création de site internet et
               d&apos;accompagnement proposées par {siteConfig.legalName} à des artisans et entreprises du bâtiment.
@@ -45,7 +43,7 @@ export default function CgvPage() {
           </div>
 
           <div>
-            <h2 className="mb-2 text-base font-semibold text-ink">2. Devis et commande</h2>
+            <h2>2. Devis et commande</h2>
             <p>
               Chaque prestation fait l&apos;objet d&apos;un devis préalable détaillant le périmètre, le prix et le
               délai indicatif. La commande est considérée comme ferme à réception de l&apos;acompte mentionné à
@@ -54,10 +52,10 @@ export default function CgvPage() {
           </div>
 
           <div>
-            <h2 className="mb-2 text-base font-semibold text-ink">3. Tarifs et modalités de paiement</h2>
+            <h2>3. Tarifs et modalités de paiement</h2>
             <p>
               Les tarifs indicatifs des offres de création sont publiés sur la page{" "}
-              <a href="/offres" className="font-medium text-clay-600 hover:underline">
+              <a href="/offres">
                 Offres &amp; tarifs
               </a>{" "}
               ({pricingTiers.map((t) => `${t.name} à partir de ${t.fromPrice} €`).join(", ")}). Le paiement
@@ -69,7 +67,7 @@ export default function CgvPage() {
           </div>
 
           <div>
-            <h2 className="mb-2 text-base font-semibold text-ink">4. Accompagnement mensuel</h2>
+            <h2>4. Accompagnement mensuel</h2>
             <p>
               La formule &laquo; {maintenancePlan.name} &raquo; (à partir de {maintenancePlan.fromPrice} €/
               {maintenancePlan.period}) est optionnelle et reconductible tacitement. Elle peut être résiliée à tout
@@ -79,7 +77,7 @@ export default function CgvPage() {
           </div>
 
           <div>
-            <h2 className="mb-2 text-base font-semibold text-ink">5. Délais de réalisation</h2>
+            <h2>5. Délais de réalisation</h2>
             <p>
               Un calendrier indicatif est communiqué au démarrage du projet. Les délais dépendent notamment de la
               disponibilité et de la rapidité de transmission des contenus (textes, photos, logo) par le client.
@@ -87,7 +85,7 @@ export default function CgvPage() {
           </div>
 
           <div>
-            <h2 className="mb-2 text-base font-semibold text-ink">6. Propriété du site livré</h2>
+            <h2>6. Propriété du site livré</h2>
             <p>
               Une fois le projet livré et le solde réglé, le site et son contenu appartiennent entièrement au
               client.
@@ -95,7 +93,7 @@ export default function CgvPage() {
           </div>
 
           <div>
-            <h2 className="mb-2 text-base font-semibold text-ink">7. Droit de rétractation</h2>
+            <h2>7. Droit de rétractation</h2>
             <p>
               L&apos;applicabilité d&apos;un droit de rétractation dépend de la qualification exacte du client
               (particulier ou professionnel) et, pour un professionnel, du lien entre la prestation commandée et son
@@ -105,7 +103,7 @@ export default function CgvPage() {
           </div>
 
           <div>
-            <h2 className="mb-2 text-base font-semibold text-ink">8. Responsabilité</h2>
+            <h2>8. Responsabilité</h2>
             <p>
               La clause de limitation de responsabilité (notamment en cas d&apos;indisponibilité de l&apos;hébergeur
               tiers ou de contenu fourni par le client) est en cours de rédaction avec un professionnel du droit.
@@ -113,7 +111,7 @@ export default function CgvPage() {
           </div>
 
           <div>
-            <h2 className="mb-2 text-base font-semibold text-ink">9. Droit applicable et litiges</h2>
+            <h2>9. Droit applicable et litiges</h2>
             <p>
               Le droit applicable et la juridiction compétente seront précisés une fois la forme juridique
               définitive de {siteConfig.legalName} arrêtée.
@@ -121,18 +119,16 @@ export default function CgvPage() {
           </div>
 
           <div>
-            <h2 className="mb-2 text-base font-semibold text-ink">10. Contact</h2>
+            <h2>10. Contact</h2>
             <p>
               Pour toute question relative à ces conditions, contactez-nous via{" "}
               <ContactEmailLink
                 fallbackLabel="le formulaire de contact"
-                className="font-medium text-clay-600 hover:underline"
               />
               .
             </p>
           </div>
         </div>
-      </Container>
-    </section>
+      </LegalPage>
   );
 }

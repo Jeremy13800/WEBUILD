@@ -1,0 +1,26 @@
+.layout { display: grid; gap: var(--space-block) var(--gap); align-items: start; }
+.intro { display: grid; gap: 1.75rem; }
+.title {
+  font-family: var(--font-title);
+  font-size: clamp(3rem, 8.2vw, 8rem);
+  font-weight: 560;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+}
+.lead { display: grid; gap: 0.75rem; max-width: 34ch; font-size: var(--text-lead); }
+.lead a { text-underline-offset: 0.3em; }
+/* Le formulaire : une pièce minérale dont le coin est découpé en marche. */
+.panel {
+  position: relative;
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+  padding: clamp(2.75rem, 5vw, 4rem) clamp(1.25rem, 3.5vw, 3rem) clamp(1.75rem, 3.5vw, 3rem);
+  background: var(--mineral);
+  color: var(--graphite);
+  clip-path: polygon(0 1.75rem, 38% 0.875rem, 38% 0, 100% 0, 100% 100%, 0 100%);
+}
+.loading { min-height: 24rem; }
+
+@media (min-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
+  .intro { position: sticky; top: calc(var(--header-h) + 3rem); }
+}

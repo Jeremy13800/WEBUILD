@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, Lock, Send } from "lucide-react";
+import { ArrowLeft, Lock } from "lucide-react";
+import { KeyButton } from "@/components/ui/key-cta";
 import { pricingTiers } from "@/data/pricing";
 import {
   budgetLabel,
@@ -21,14 +22,7 @@ import {
   type ContactField,
 } from "@/lib/contact-validation";
 import { cn } from "@/lib/utils";
-
-// `+10%` sur la taille/l'espacement des champs par rapport à un input
-// standard du site (voir ui/button.tsx `size: "default"` = h-12) : ce
-// formulaire vit maintenant dans un grand panneau premium (voir
-// app/contact/page.tsx) où des champs de gabarit courant se perdaient —
-// "grosse carte, petits champs".
-const inputClass =
-  "w-full rounded-[11px] border border-line bg-paper px-5 py-3.5 text-base text-ink placeholder:text-ink-faint transition-all focus:border-clay-400 focus:outline-none focus:shadow-[0_0_0_3px_rgba(199,108,52,0.14)]";
+import styles from "./contact-form.module.css";
 
 const steps = ["Vous", "Votre activité", "Votre projet", "Derniers détails"];
 
@@ -133,6 +127,15 @@ export function ContactForm() {
     startedAt.current = Date.now();
   }, []);
 
+  // Après un changement d'étape demandé par la personne, le focus suit.
+  const stepRef = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    stepRef.current?.querySelector<HTMLElement>("input, select, textarea")?.focus({ preventScroll: true });
+  }, [step]);
+
   function update<K extends keyof FormState>(field: K) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
       setForm((f) => ({ ...f, [field]: e.target.value }));
@@ -153,11 +156,13 @@ export function ContactForm() {
       return;
     }
     setError("");
+    moved.current = true;
     setStep((s) => Math.min(s + 1, steps.length - 1));
   }
 
   function goBack() {
     setError("");
+    moved.current = true;
     setStep((s) => Math.max(s - 1, 0));
   }
 
@@ -217,21 +222,17 @@ export function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div className="flex h-full min-h-[360px] flex-col items-center justify-center gap-4 text-center">
-        <div className="grid size-12 place-items-center rounded-full bg-clay-50 text-clay-600">
-          <CheckCircle2 className="size-6" strokeWidth={2} />
-        </div>
-        <div>
-          <p className="font-semibold text-ink">Votre demande est bien partie</p>
-          <p className="mt-1 max-w-sm text-sm text-ink-soft">Je vous réponds généralement sous 24 à 48h.</p>
-        </div>
+      <div className={styles.success} role="status">
+        <span className={styles.key} aria-hidden="true" />
+        <p>Votre demande est bien partie</p>
+        <p>Je vous réponds généralement sous 24 à 48h.</p>
         <button
           type="button"
           onClick={() => {
             setStatus("idle");
             setStep(0);
           }}
-          className="text-sm font-medium text-clay-600 underline-offset-4 hover:underline"
+          className="step-link"
         >
           Modifier ma demande
         </button>
@@ -247,6 +248,7 @@ export function ContactForm() {
   // Interceptée ici pour avancer d'une étape à la place, tant qu'on n'est
   // pas sur la dernière (où Entrée doit continuer à soumettre normalement).
   function handleKeyDown(e: React.KeyboardEvent<HTMLFormElement>) {
+    if ((e.target as HTMLElement).closest("button, a")) return;
     if (e.key === "Enter" && step < steps.length - 1) {
       e.preventDefault();
       goNext();
@@ -254,7 +256,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} className="flex w-full flex-col gap-7">
+    <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} className={styles.form}>
       {/* Champ piège : hors écran (pas `display:none`, que certains robots
           savent ignorer), retiré de la tabulation et des lecteurs d'écran. */}
       <div aria-hidden style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
@@ -272,232 +274,218 @@ export function ContactForm() {
       </div>
       {/* Progression */}
       <div>
-        <div className="flex items-center justify-between text-sm font-medium text-ink-faint">
+        <p className={styles.progressText} aria-live="polite">
           <span>
             Étape {step + 1} / {steps.length}
           </span>
           <span>{steps[step]}</span>
-        </div>
-        <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-line">
-          <div
-            className="h-full rounded-full bg-clay-600 transition-all duration-300"
-            style={{ width: `${((step + 1) / steps.length) * 100}%` }}
-          />
+        </p>
+        <div className={styles.progress} aria-hidden="true">
+          {steps.map((label, i) => (
+            <i key={label} data-done={i <= step || undefined} />
+          ))}
         </div>
       </div>
 
-      {step === 0 && (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <Field label="Nom complet" required>
-            <input
-              type="text"
-              required
-              maxLength={contactFieldRules.nom.max}
-              value={form.nom}
-              onChange={update("nom")}
-              placeholder="Jean Dupont"
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Entreprise">
-            <input
-              type="text"
-              maxLength={contactFieldRules.entreprise.max}
-              value={form.entreprise}
-              onChange={update("entreprise")}
-              placeholder="Nom de votre entreprise"
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Téléphone">
-            <input
-              type="tel"
-              maxLength={contactFieldRules.telephone.max}
-              value={form.telephone}
-              onChange={update("telephone")}
-              placeholder="06 12 34 56 78"
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Email">
-            <input
-              type="email"
-              maxLength={contactFieldRules.email.max}
-              value={form.email}
-              onChange={update("email")}
-              placeholder="vous@exemple.fr"
-              className={inputClass}
-            />
-          </Field>
-        </div>
-      )}
+      <div key={step} ref={stepRef} className={cn(styles.step, step < steps.length - 1 && styles.two)}>
+        {step === 0 && (
+          <>
+            <Field label="Nom complet" required>
+              <input
+                type="text"
+                required
+                autoComplete="name"
+                maxLength={contactFieldRules.nom.max}
+                value={form.nom}
+                onChange={update("nom")}
+                placeholder="Jean Dupont"
+                className={styles.input}
+              />
+            </Field>
+            <Field label="Entreprise">
+              <input
+                type="text"
+                autoComplete="organization"
+                maxLength={contactFieldRules.entreprise.max}
+                value={form.entreprise}
+                onChange={update("entreprise")}
+                placeholder="Nom de votre entreprise"
+                className={styles.input}
+              />
+            </Field>
+            <Field label="Téléphone">
+              <input
+                type="tel"
+                autoComplete="tel"
+                maxLength={contactFieldRules.telephone.max}
+                value={form.telephone}
+                onChange={update("telephone")}
+                placeholder="06 12 34 56 78"
+                className={styles.input}
+              />
+            </Field>
+            <Field label="Email">
+              <input
+                type="email"
+                autoComplete="email"
+                maxLength={contactFieldRules.email.max}
+                value={form.email}
+                onChange={update("email")}
+                placeholder="vous@exemple.fr"
+                className={styles.input}
+              />
+            </Field>
+          </>
+        )}
 
-      {step === 1 && (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <Field label="Votre métier" required>
-            <select value={form.metier} onChange={update("metier")} className={cn(inputClass, "appearance-none")}>
-              <option value="">Sélectionnez votre métier</option>
-              {metierOptions.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Ville" required>
-            <input
-              type="text"
-              required
-              maxLength={contactFieldRules.ville.max}
-              value={form.ville}
-              onChange={update("ville")}
-              placeholder="Istres"
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Zone d'intervention">
-            <input
-              type="text"
-              maxLength={contactFieldRules.zoneIntervention.max}
-              value={form.zoneIntervention}
-              onChange={update("zoneIntervention")}
-              placeholder="Ex : Istres, Fos-sur-Mer, Martigues…"
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Site actuel (si vous en avez un)">
-            <input
-              type="text"
-              maxLength={contactFieldRules.siteActuel.max}
-              value={form.siteActuel}
-              onChange={update("siteActuel")}
-              placeholder="URL ou « aucun pour l'instant »"
-              className={inputClass}
-            />
-          </Field>
-        </div>
-      )}
+        {step === 1 && (
+          <>
+            <Field label="Votre métier" required>
+              <select value={form.metier} onChange={update("metier")} className={styles.input}>
+                <option value="">Sélectionnez votre métier</option>
+                {metierOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Ville" required>
+              <input
+                type="text"
+                required
+                autoComplete="address-level2"
+                maxLength={contactFieldRules.ville.max}
+                value={form.ville}
+                onChange={update("ville")}
+                placeholder="Istres"
+                className={styles.input}
+              />
+            </Field>
+            <Field label="Zone d'intervention">
+              <input
+                type="text"
+                maxLength={contactFieldRules.zoneIntervention.max}
+                value={form.zoneIntervention}
+                onChange={update("zoneIntervention")}
+                placeholder="Ex : Istres, Fos-sur-Mer, Martigues…"
+                className={styles.input}
+              />
+            </Field>
+            <Field label="Site actuel (si vous en avez un)">
+              <input
+                type="text"
+                maxLength={contactFieldRules.siteActuel.max}
+                value={form.siteActuel}
+                onChange={update("siteActuel")}
+                placeholder="URL ou « aucun pour l'instant »"
+                className={styles.input}
+              />
+            </Field>
+          </>
+        )}
 
-      {step === 2 && (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <Field label="Objectif principal">
-            <select value={form.objectif} onChange={update("objectif")} className={cn(inputClass, "appearance-none")}>
-              <option value="">Sélectionnez un objectif</option>
-              {objectifOptions.map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Budget indicatif">
-            <select value={form.budget} onChange={update("budget")} className={cn(inputClass, "appearance-none")}>
-              <option value="">Sélectionnez une fourchette</option>
-              {budgetOptions.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Délai souhaité" className="sm:col-span-2">
-            <select value={form.delai} onChange={update("delai")} className={cn(inputClass, "appearance-none")}>
-              <option value="">Sélectionnez un délai</option>
-              {delaiOptions.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-      )}
+        {step === 2 && (
+          <>
+            <Field label="Objectif principal">
+              <select value={form.objectif} onChange={update("objectif")} className={styles.input}>
+                <option value="">Sélectionnez un objectif</option>
+                {objectifOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Budget indicatif">
+              <select value={form.budget} onChange={update("budget")} className={styles.input}>
+                <option value="">Sélectionnez une fourchette</option>
+                {budgetOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Délai souhaité" className={styles.wide}>
+              <select value={form.delai} onChange={update("delai")} className={styles.input}>
+                <option value="">Sélectionnez un délai</option>
+                {delaiOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </>
+        )}
 
-      {step === 3 && (
-        <div className="flex flex-col gap-5">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-            <RadioField label="Fiche Google Business ?" name="googleBusiness" value={form.googleBusiness} onChange={update("googleBusiness")} />
-            <RadioField label="Logo disponible ?" name="logo" value={form.logo} onChange={update("logo")} />
-            <RadioField label="Photos disponibles ?" name="photos" value={form.photos} onChange={update("photos")} />
-          </div>
-          <Field label="Comment nous avez-vous connus ?">
-            <select value={form.source} onChange={update("source")} className={cn(inputClass, "appearance-none")}>
-              <option value="">Sélectionnez une réponse</option>
-              {sourceOptions.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Un commentaire à ajouter ?">
-            <textarea
-              rows={4}
-              maxLength={contactFieldRules.commentaires.max}
-              value={form.commentaires}
-              onChange={update("commentaires")}
-              placeholder="Tout ce qui peut m'aider à comprendre votre projet…"
-              className={cn(inputClass, "resize-none")}
-            />
-          </Field>
-        </div>
-      )}
+        {step === 3 && (
+          <>
+            <div className={styles.three}>
+              <RadioField label="Fiche Google Business ?" name="googleBusiness" value={form.googleBusiness} onChange={update("googleBusiness")} />
+              <RadioField label="Logo disponible ?" name="logo" value={form.logo} onChange={update("logo")} />
+              <RadioField label="Photos disponibles ?" name="photos" value={form.photos} onChange={update("photos")} />
+            </div>
+            <Field label="Comment m'avez-vous connu ?">
+              <select value={form.source} onChange={update("source")} className={styles.input}>
+                <option value="">Sélectionnez une réponse</option>
+                {sourceOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Un commentaire à ajouter ?">
+              <textarea
+                rows={4}
+                maxLength={contactFieldRules.commentaires.max}
+                value={form.commentaires}
+                onChange={update("commentaires")}
+                placeholder="Tout ce qui peut m'aider à comprendre votre projet…"
+                className={styles.input}
+              />
+            </Field>
+          </>
+        )}
+      </div>
 
       {error && (
-        <p role="alert" className="text-sm font-medium text-clay-700">
+        <p role="alert" className={styles.error}>
           {error}
         </p>
       )}
 
-      <div className="flex items-center justify-between pt-2">
-        {step > 0 ? (
-          <button
-            type="button"
-            onClick={goBack}
-            className="inline-flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink"
-          >
-            <ArrowLeft className="size-4" strokeWidth={2.5} />
+      <div className={styles.actions}>
+        {step > 0 && (
+          <button type="button" onClick={goBack} className={styles.back}>
+            <ArrowLeft className="size-4" strokeWidth={2.5} aria-hidden="true" />
             Retour
           </button>
-        ) : (
-          <span />
         )}
 
         {step < steps.length - 1 ? (
-          <button
-            key="continue-btn"
-            type="button"
-            onClick={goNext}
-            className="inline-flex h-14 items-center justify-center gap-2 rounded-md bg-clay-600 px-7 text-base font-semibold text-white shadow-[var(--shadow-sm)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-glow-clay)] active:translate-y-0"
-          >
+          <KeyButton key="continue-btn" type="button" onClick={goNext} ink>
             Continuer
-            <ArrowRight className="size-4" strokeWidth={2.5} />
-          </button>
+          </KeyButton>
         ) : (
-          <button
-            key="submit-btn"
-            type="submit"
-            disabled={status === "sending"}
-            className="inline-flex h-14 items-center justify-center gap-2 rounded-md bg-clay-600 px-7 text-base font-semibold text-white shadow-[var(--shadow-sm)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-glow-clay)] active:translate-y-0 disabled:pointer-events-none disabled:opacity-60"
-          >
-            <Send className="size-4" strokeWidth={2.5} />
+          <KeyButton key="submit-btn" type="submit" disabled={status === "sending"} ink>
             {status === "sending" ? "Envoi en cours…" : "Envoyer ma demande"}
-          </button>
+          </KeyButton>
         )}
       </div>
 
-      {/* Réassurance discrète, visible à chaque étape — pas une case à
-          cocher RGPD (aucun traitement tiers ici, voir api/contact/route.ts
-          qui n'envoie qu'un email), juste la promesse simple demandée,
-          reliée à la vraie page de politique de confidentialité. */}
-      <p className="flex items-center gap-2 text-xs text-ink-faint">
-        <Lock className="size-3.5 shrink-0" strokeWidth={2} />
+      {/* Réassurance discrète, visible à chaque étape, reliée à la page de
+          politique de confidentialité. Formulation volontairement exacte :
+          les données transitent par des prestataires techniques (envoi
+          d'email, hébergement), elles ne sont simplement utilisées pour rien
+          d'autre que la réponse. */}
+      <p className={styles.privacy}>
+        <Lock className="size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
         <span>
-          Vos informations ne seront jamais partagées —{" "}
-          <Link href="/politique-de-confidentialite" className="underline underline-offset-2 hover:text-ink-soft">
-            politique de confidentialité
-          </Link>
-          .
+          Vos informations servent uniquement à répondre à votre demande —{" "}
+          <Link href="/politique-de-confidentialite">politique de confidentialité</Link>.
         </span>
       </p>
     </form>
@@ -516,12 +504,12 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className={cn("flex flex-col gap-1.5 text-sm", className)}>
-      <span className="font-medium text-ink">
+    <label className={cn(styles.field, className)}>
+      <span>
         {label}
-        {required && <span className="text-clay-600"> *</span>}
+        {required && <span aria-hidden="true"> *</span>}
       </span>
-      {children}
+      <span className={styles.control}>{children}</span>
     </label>
   );
 }
@@ -538,23 +526,14 @@ function RadioField({
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }) {
   return (
-    <div className="flex flex-col gap-2 text-sm">
-      <span className="font-medium text-ink">{label}</span>
-      <div className="flex flex-col gap-1.5">
-        {yesNoOptions.map((opt) => (
-          <label key={opt} className="flex items-center gap-2 text-ink-soft">
-            <input
-              type="radio"
-              name={name}
-              value={opt}
-              checked={value === opt}
-              onChange={onChange}
-              className="accent-[var(--color-clay-600)]"
-            />
-            {opt}
-          </label>
-        ))}
-      </div>
-    </div>
+    <fieldset className={styles.radios}>
+      <legend>{label}</legend>
+      {yesNoOptions.map((option) => (
+        <label key={option}>
+          <input type="radio" name={name} value={option} checked={value === option} onChange={onChange} />
+          {option}
+        </label>
+      ))}
+    </fieldset>
   );
 }

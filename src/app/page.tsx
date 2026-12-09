@@ -1,25 +1,33 @@
-import { Hero } from "@/components/sections/hero";
-import { Problem } from "@/components/sections/problem";
-import { PortfolioPreview } from "@/components/sections/portfolio-preview";
-import { Benefits } from "@/components/sections/benefits";
-import { Process } from "@/components/sections/process";
-import { AboutTeaser } from "@/components/sections/about-teaser";
-import { PricingPreview } from "@/components/sections/pricing-preview";
-import { FaqPreview } from "@/components/sections/faq-preview";
-import { FinalCta } from "@/components/sections/final-cta";
+import type { Metadata } from "next";
+import { canonicalFor } from "@/lib/seo";
+import { getShowcase } from "@/lib/showcase.server";
+import { Hero } from "@/components/home/hero";
+import { Projects } from "@/components/home/projects";
+import { Services } from "@/components/home/services";
+import { Philosophy } from "@/components/home/philosophy";
+import { Method } from "@/components/home/method";
+import { Sectors } from "@/components/home/sectors";
+import { About } from "@/components/home/about";
+import { Contact } from "@/components/home/contact";
+
+export const metadata: Metadata = {
+  alternates: canonicalFor("/"),
+};
 
 export default function HomePage() {
+  // Seuls les projets autorisés sortent en public (voir lib/showcase.ts).
+  const projects = getShowcase();
+
   return (
     <>
-      <Hero />
-      <Problem />
-      <PortfolioPreview />
-      <Benefits />
-      <Process />
-      <AboutTeaser />
-      <PricingPreview />
-      <FaqPreview />
-      <FinalCta />
+      <Hero projects={projects} />
+      <Projects projects={projects} />
+      <Services />
+      <Philosophy />
+      <Method />
+      <Sectors />
+      <About />
+      <Contact />
     </>
   );
 }

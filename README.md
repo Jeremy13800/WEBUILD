@@ -1,11 +1,12 @@
-# WeBuild — sites web pour artisans
+# Studio — sites internet sur mesure
 
-Site vitrine de l'activité de création de sites internet premium pour
-artisans du bâtiment (plombiers, électriciens, chauffagistes, couvreurs…).
+Site d'un studio indépendant de conception et de développement de sites
+internet. Le nom commercial n'est pas arrêté : le nom affiché est provisoire.
 
 ## Stack
 
-Next.js (App Router) · TypeScript strict · Tailwind CSS v4 · Framer Motion.
+Next.js (App Router) · TypeScript strict · CSS Modules, avec Tailwind CSS v4 pour le formulaire.
+Animations en CSS et IntersectionObserver, sans bibliothèque d'animation.
 
 ## Démarrer
 
@@ -14,11 +15,49 @@ npm install
 npm run dev
 ```
 
+## Vérifier
+
+```bash
+npm run lint
+npm run typecheck
+npm test          # node:test, sans dépendance (Node 22.18 ou plus récent)
+npm run build
+```
+
+## Marque et design system « L'assemblage »
+
+| Quoi | Où |
+|---|---|
+| Nom, promesse, accroche, action principale | `src/config/brand.ts` |
+| Navigation | `src/config/navigation.ts` |
+| Couleurs, typographie, espacements, mouvement, points de rupture | `src/styles/tokens.css` |
+| Boutons, liens, titres, révélations au défilement | `src/styles/system.css` |
+| Symbole | `src/components/brand/mark.tsx` (et `app/icon.tsx`) |
+| Sections de l'accueil | `src/components/home/` |
+| Textes des sections | `src/data/studio/content.ts` |
+| Polices (SIL OFL) | `src/fonts/` |
+
+Le vert acide est réservé à l'action et à la clef. Aucune animation ne
+conditionne l'accès au contenu.
+
+## Projets présentés et autorisations
+
+`src/data/studio/showcase.ts`. Un projet n'apparaît en public que si
+`publication.approved` vaut `true`.
+
+- Médias non autorisés : `public/preview/<slug>/`, **ignorés par Git**.
+- Une fois l'accord écrit obtenu : déplacer les trois fichiers dans
+  `public/projects/<slug>/`, renseigner `nature` et `publication`.
+- Aperçu interne : actif avec `npm run dev` ; sur un build local, ajouter
+  `SHOW_UNAPPROVED_PROJECTS=true`. Toujours coupé sur la production Vercel.
+- Le dossier `public/preview` reste servi par toute machine qui le contient :
+  ne pas déployer en envoyant les fichiers locaux sans l'exclure.
+
 ## Où modifier le contenu business
 
 Tout le contenu commercial est centralisé dans `src/data/` :
 
-- `site.ts` — nom, coordonnées, identité du fondateur (`founder`), navigation, positionnement.
+- `site.ts` — coordonnées, identité du fondateur (`founder`), raison sociale déclarée.
 - `pricing.ts` — offres, tarifs et formule de maintenance (facilement modifiables).
 - `projects.ts` — réalisations du portfolio.
 - `faq.ts` — questions fréquentes.
@@ -30,7 +69,7 @@ composants : ils lisent tous ces fichiers.
 
 ## Formulaire de contact
 
-Le formulaire (`/contact`) envoie uniquement via Resend, depuis
+Le formulaire (accueil et `/contact`) envoie uniquement via Resend, depuis
 `src/app/api/contact/route.ts`. `RESEND_API_KEY` et `CONTACT_TO_EMAIL` sont
 obligatoires — copiez `.env.example` en `.env.local` (voir
 [resend.com/api-keys](https://resend.com/api-keys)). Sans configuration
@@ -52,7 +91,9 @@ sans relecture par un professionnel du droit — en particulier les CGV
 ## Indexation par les moteurs de recherche
 
 Bloquée par défaut (`robots.ts`) tant que `NEXT_PUBLIC_SITE_READY` n'est
-pas explicitement à `"true"` dans les variables d'env Vercel — sécurité
+pas explicitement à `"true"` et que `NEXT_PUBLIC_SITE_URL` n'est pas une URL
+`https://` valide (aucune valeur de repli ; sans elle, ni canonical ni
+sitemap), dans les variables d'env Vercel — sécurité
 volontaire pour ne pas indexer une version encore incomplète. À activer
 seulement une fois le domaine définitif branché et les pages légales
 complétées.

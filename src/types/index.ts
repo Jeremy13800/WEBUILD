@@ -84,15 +84,3 @@ export interface FaqItem {
   question: string;
   answer: string;
 }
-
-export interface ProcessStep {
-  number: string;
-  title: string;
-  description: string;
-}
-
-export interface BenefitItem {
-  title: string;
-  description: string;
-  icon: "smartphone" | "search" | "zap" | "shield" | "phone" | "trophy" | "clock" | "sparkles";
-}

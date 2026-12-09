@@ -1,48 +1,58 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Geist } from "next/font/google";
+import localFont from "next/font/local";
 import { siteConfig } from "@/data/site";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { ScrollProgress } from "@/components/motion/scroll-progress";
+import { MotionSystem } from "@/components/motion/motion-system";
 import "./globals.css";
 
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
+// Polices auto-hébergées (SIL OFL, licences dans src/fonts/licences).
+const funnelDisplay = localFont({
+  src: "../fonts/funnel-display.woff2",
+  variable: "--font-funnel-display",
+  weight: "300 800",
   display: "swap",
 });
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const funnelSans = localFont({
+  src: "../fonts/funnel-sans.woff2",
+  variable: "--font-funnel-sans",
+  weight: "300 800",
   display: "swap",
 });
+
+/**
+ * Active les animations avant le premier affichage, uniquement si elles sont
+ * souhaitées. Si l'application ne démarre pas, l'état masqué est levé.
+ */
+const motionBootstrap = `(function(){var r=document.documentElement;
+if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+r.setAttribute("data-motion","on");
+setTimeout(function(){if(!window.__motionReady)r.removeAttribute("data-motion")},4000)})()`;
 
 export const viewport: Viewport = {
-  themeColor: "#1c1712",
+  themeColor: "#141414",
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
+  // Sans URL configurée, Next.js déduit lui-même la base (variables Vercel,
+  // sinon localhost) pour les images de partage.
+  ...(siteConfig.url ? { metadataBase: new URL(siteConfig.url) } : {}),
   title: {
     default: `${siteConfig.name} — ${siteConfig.tagline}`,
     template: `%s — ${siteConfig.name}`,
   },
   description: siteConfig.description,
   keywords: [
-    "création site internet artisan",
-    "création site web artisan",
-    "site internet plombier",
-    "site internet électricien",
-    "création site artisan Istres",
+    "création de site internet",
+    "site internet sur mesure",
+    "refonte de site internet",
+    "studio web Istres",
     "création site internet Bouches-du-Rhône",
   ],
   openGraph: {
     type: "website",
     locale: "fr_FR",
-    url: siteConfig.url,
     siteName: siteConfig.name,
     title: `${siteConfig.name} — ${siteConfig.tagline}`,
     description: siteConfig.description,
@@ -52,9 +62,6 @@ export const metadata: Metadata = {
     title: `${siteConfig.name} — ${siteConfig.tagline}`,
     description: siteConfig.description,
   },
-  alternates: {
-    canonical: siteConfig.url,
-  },
 };
 
 const professionalServiceJsonLd = {
@@ -62,7 +69,7 @@ const professionalServiceJsonLd = {
   "@type": "ProfessionalService",
   name: siteConfig.name,
   description: siteConfig.description,
-  url: siteConfig.url,
+  ...(siteConfig.url ? { url: siteConfig.url } : {}),
   areaServed: siteConfig.serviceArea,
   address: {
     "@type": "PostalAddress",
@@ -71,7 +78,7 @@ const professionalServiceJsonLd = {
     addressCountry: "FR",
   },
   makesOffer: [
-    { "@type": "Offer", itemOffered: { "@type": "Service", name: "Création de site internet pour artisans" } },
+    { "@type": "Offer", itemOffered: { "@type": "Service", name: "Création de site internet sur mesure" } },
   ],
 };
 
@@ -81,19 +88,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr">
-      <body className={`${instrumentSerif.variable} ${geistSans.variable} antialiased`}>
+    // Variables de police posées sur <html> : les tokens `--font-*` sont
+    // résolus à la racine et ne verraient pas des variables définies plus bas.
+    <html lang="fr" className={`${funnelDisplay.variable} ${funnelSans.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionBootstrap }} />
+      </head>
+      <body className="antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(professionalServiceJsonLd) }}
         />
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:rounded-md focus:bg-clay-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:outline-2 focus:outline-offset-2 focus:outline-white"
-        >
+        <a href="#main-content" className="skip-link">
           Aller au contenu
         </a>
-        <ScrollProgress />
+        <MotionSystem />
         <Header />
         <main id="main-content">{children}</main>
         <Footer />

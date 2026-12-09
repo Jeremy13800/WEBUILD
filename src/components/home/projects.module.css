@@ -1,0 +1,145 @@
+/* ==========================================================================
+   Galerie éditoriale : trois compositions différentes, une même grammaire
+   (la coupe en marche, la matière du projet, les deux écrans).
+   ========================================================================== */
+.list { display: grid; }
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 2rem;
+  padding: clamp(2rem, 6vw, 5rem);
+  border: 2px dashed var(--graphite);
+}
+.empty p { max-width: 24ch; }
+
+.work {
+  position: relative;
+  display: grid;
+  background: var(--material);
+  color: var(--ink);
+}
+.text {
+  display: grid;
+  align-content: start;
+  gap: 1.75rem;
+  padding: clamp(2.75rem, 6vw, 5.5rem) var(--pad) clamp(1.5rem, 3vw, 2.75rem);
+}
+.name {
+  font-family: var(--font-title);
+  font-size: clamp(2.5rem, 7vw, 6.75rem);
+  font-weight: 560;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  overflow-wrap: anywhere;
+}
+.pending { margin-top: 1.25rem; }
+.text :global(.step-link) { margin-top: 1rem; }
+
+.stage { position: relative; min-width: 0; }
+.curtain { position: absolute; inset: 0; }
+.scene { position: absolute; inset: 0; overflow: hidden; }
+.picture { position: absolute; inset: 0; }
+.picture img,
+.half img { object-fit: cover; }
+.key {
+  position: absolute;
+  width: clamp(2.75rem, 6vw, 5.75rem);
+  aspect-ratio: 1;
+  background: var(--key);
+  transition: transform var(--dur-reveal) var(--ease-out) 300ms;
+}
+.work:hover .key { transform: rotate(90deg); }
+
+.screens { position: relative; padding: clamp(1.25rem, 3vw, 2.5rem) var(--pad) clamp(2.75rem, 6vw, 5.5rem); }
+.desktop,
+.phone {
+  position: relative;
+  overflow: hidden;
+  background: var(--graphite);
+  box-shadow: 0 2.5rem 3.5rem -1.75rem rgba(0, 0, 0, 0.5);
+}
+.desktop { width: 86%; aspect-ratio: 16 / 10; }
+.phone {
+  position: absolute;
+  right: var(--pad);
+  bottom: clamp(1.5rem, 4vw, 3.5rem);
+  width: 23%;
+  max-width: 15rem;
+  aspect-ratio: 390 / 844;
+  border: clamp(3px, 0.45vw, 7px) solid var(--graphite);
+}
+.desktop img,
+.phone img { object-fit: cover; object-position: top center; transition: transform var(--dur-reveal) var(--ease-out); }
+.desktop:hover img,
+.phone:hover img { transform: scale(1.035); }
+.screens { min-height: 0; }
+
+/* ---------- Audiovisuel : une bande panoramique, coupe presque plate ---------- */
+.panorama .stage { aspect-ratio: 4 / 3; }
+.panorama .scene { clip-path: polygon(0 2.5rem, 58% 2.5rem, 62% 1.5rem, 62% 0, 100% 0, 100% 100%, 0 100%); }
+.panorama .picture { filter: brightness(1.85) saturate(1.05); }
+.panorama .key { top: 0; left: calc(62% - clamp(1.375rem, 3vw, 2.875rem)); }
+
+/* ---------- Artisanat : image macro, coupe cousue ---------- */
+.stitched .stage { aspect-ratio: 4 / 5; order: -1; }
+.stitched .scene { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3rem), 56% calc(100% - 2rem), 56% 100%, 0 calc(100% - 1rem)); }
+.stitched .picture img { object-position: 76% center; }
+.stitch { display: none; }
+
+/* ---------- Application et lancement : deux pièces qui se rejoignent ---------- */
+.duo .stage { aspect-ratio: 4 / 5; }
+.duo .picture,
+.duo .half { filter: saturate(1.08); }
+.duo .picture { clip-path: polygon(0 0, 66% 0, 61% 44%, 70% 44%, 65% 100%, 0 100%); }
+.half {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(calc(66% + 0.625rem) 0, 100% 0, 100% 100%, calc(65% + 0.625rem) 100%, calc(70% + 0.625rem) 44%, calc(61% + 0.625rem) 44%);
+  transition: transform var(--dur-reveal) var(--ease-out) 200ms;
+}
+.duo .picture img,
+.half img { object-position: 82% center; }
+.duo .key { left: calc(65.5% - clamp(1.375rem, 3vw, 2.875rem) + 0.3125rem); top: calc(44% - clamp(1.375rem, 3vw, 2.875rem)); }
+/* La profondeur au défilement désalignerait les deux moitiés. */
+.duo .picture { animation: none; }
+:global(html[data-motion="on"]) .duo .stage:not([data-visible]) .half { transform: translate3d(3rem, 0, 0); }
+:global(html[data-motion="on"]) .duo .stage:not([data-visible]) .key { transform: rotate(-90deg) scale(0.4); }
+
+@media (min-width: 960px) {
+  .panorama {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+    grid-template-areas: "text text" "stage stage" "screens screens";
+  }
+  .panorama .text { grid-area: text; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 3rem; }
+  .panorama .stage { grid-area: stage; aspect-ratio: 2.39 / 1; }
+  .panorama .scene { clip-path: polygon(0 3.5rem, 58% 3.5rem, 62% 2rem, 62% 0, 100% 0, 100% 100%, 0 100%); }
+  .panorama .screens { grid-area: screens; width: 100%; max-width: 80rem; margin-inline: auto; }
+  .panorama .desktop { width: 80%; }
+
+  .stitched {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr;
+  }
+  .stitched .stage { grid-column: 1; grid-row: 1 / 3; aspect-ratio: auto; min-height: 46rem; order: 0; }
+  .stitched .text { grid-column: 2; grid-row: 1; padding-left: calc(var(--pad) * 0.8); }
+  .stitched .screens { grid-column: 2; grid-row: 2; align-self: center; padding-left: calc(var(--pad) * 0.8); }
+  .stitched .scene { clip-path: polygon(0 0, 100% 0, calc(100% - 3.5rem) 44%, 100% 44%, calc(100% - 3.5rem) 100%, 0 100%); }
+  .stitch { display: block; position: absolute; top: 0; right: 0.75rem; width: 3.5rem; height: 100%; overflow: visible; }
+  .stitch path {
+    fill: none;
+    stroke: #8a4b33;
+    stroke-width: 2.5;
+    stroke-dasharray: 12 10;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .duo {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+  }
+  .duo .text { grid-column: 1; grid-row: 1; }
+  .duo .screens { grid-column: 1; grid-row: 2; align-self: end; }
+  .duo .stage { grid-column: 2; grid-row: 1 / 3; aspect-ratio: auto; min-height: 48rem; }
+  .duo .name { font-size: clamp(2.5rem, 5.2vw, 5.25rem); }
+}

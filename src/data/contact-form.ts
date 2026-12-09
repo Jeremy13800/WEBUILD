@@ -8,7 +8,18 @@ import { pricingTiers } from "@/data/pricing";
  * absente de ces listes.
  */
 
-export const metierOptions: readonly string[] = [...siteConfig.metiers, "Autre"];
+/** Profils généraux, en plus des métiers du bâtiment déjà proposés. */
+export const profileOptions = [
+  "Commerçants",
+  "Indépendants",
+  "Professions libérales",
+  "TPE et PME",
+  "Entrepreneurs",
+  "Créateurs",
+  "Porteurs de projet",
+];
+
+export const metierOptions: readonly string[] = [...profileOptions, ...siteConfig.metiers, "Autre"];
 
 export const objectifOptions = [
   "Être trouvé sur Google",
@@ -19,7 +30,7 @@ export const objectifOptions = [
 ];
 
 export function budgetLabel(tier: { name: string; fromPrice: number }) {
-  return `${tier.name} — à partir de ${tier.fromPrice} €`;
+  return `${tier.name} — à partir de ${tier.fromPrice} € TTC`;
 }
 
 export const budgetOptions = pricingTiers.map(budgetLabel).concat("Je ne sais pas encore");

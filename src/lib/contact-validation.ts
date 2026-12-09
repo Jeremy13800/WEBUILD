@@ -63,7 +63,7 @@ export const contactFieldRules: Record<ContactField, FieldRule> = {
   googleBusiness: { label: "Fiche Google Business", max: 20, options: yesNoOptions },
   logo: { label: "Logo disponible", max: 20, options: yesNoOptions },
   photos: { label: "Photos disponibles", max: 20, options: yesNoOptions },
-  source: { label: "Comment nous avez-vous connus", max: 60, options: sourceOptions },
+  source: { label: "Comment m'avez-vous connu", max: 60, options: sourceOptions },
   commentaires: { label: "Commentaire", max: 3000, multiline: true },
 };
 

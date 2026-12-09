@@ -1,0 +1,10 @@
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem 2.5rem; }
+.mail { margin-top: 1.5rem; font-size: var(--text-small); color: var(--stone); }
+.mail a { text-underline-offset: 0.25em; }
+/* Le symbole, pièces écartées : l'assemblage qui ne s'emboîte pas. */
+.apart { padding-bottom: clamp(3rem, 6vw, 5rem); }
+.mark { width: clamp(5rem, 14vw, 10rem); color: var(--graphite); }
+.mark path:first-child { transform: translate3d(0, -0.75rem, 0); }
+.mark path:nth-child(2) { transform: translate3d(0, 0.75rem, 0); }
+.mark path, .mark rect { transition: transform var(--dur-slow) var(--ease-out); }
+.mark:hover path:first-child, .mark:hover path:nth-child(2) { transform: none; }

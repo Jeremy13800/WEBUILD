@@ -8,7 +8,7 @@ export const faqItems: FaqItem[] = [
   {
     question: "Combien coûte un site internet ?",
     answer:
-      "Les tarifs démarrent à 690 € pour un site essentiel et s'adaptent à vos besoins réels. Vous trouverez le détail des trois offres sur la page Offres, sans surprise ni ligne cachée.",
+      "Les tarifs démarrent à 690 € TTC pour un site essentiel et s'adaptent à vos besoins réels. Vous trouverez le détail des trois offres sur la page Offres, sans surprise ni ligne cachée.",
   },
   {
     question: "Combien de temps faut-il pour créer mon site ?",
@@ -21,7 +21,7 @@ export const faqItems: FaqItem[] = [
       "Non. Vous me parlez de votre activité, je m'occupe de rédiger des textes clairs et professionnels qui vous ressemblent. Vous gardez évidemment le dernier mot sur tout.",
   },
   {
-    question: "Je n'ai pas de photos de mes chantiers, est-ce un problème ?",
+    question: "Je n'ai pas de photos de mes réalisations, est-ce un problème ?",
     answer:
       "Pas du tout. On peut démarrer avec des visuels adaptés à votre métier et les remplacer progressivement par vos propres photos dès qu'elles sont disponibles.",
   },
@@ -33,7 +33,7 @@ export const faqItems: FaqItem[] = [
   {
     question: "Le site fonctionnera-t-il bien sur téléphone ?",
     answer:
-      "Oui, systématiquement. La majorité de vos futurs clients vous chercheront depuis leur téléphone : chaque site est pensé et testé en priorité sur mobile.",
+      "Oui. Chaque site est conçu et vérifié sur mobile en priorité.",
   },
   {
     question: "Pourrai-je demander des modifications après la mise en ligne ?",

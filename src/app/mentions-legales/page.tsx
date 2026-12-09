@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { canonicalFor } from "@/lib/seo";
 import { siteConfig } from "@/data/site";
-import { Container } from "@/components/ui/container";
+import { LegalPage } from "@/components/pages/legal-page";
 import { ContactEmailLink } from "@/components/ui/contact-email-link";
 
 export const metadata: Metadata = {
+  alternates: canonicalFor("/mentions-legales"),
   title: "Mentions légales",
   robots: { index: false, follow: true },
 };
@@ -17,17 +19,15 @@ export const metadata: Metadata = {
  */
 export default function MentionsLegalesPage() {
   return (
-    <section className="bg-paper py-20 sm:py-28">
-      <Container className="max-w-2xl">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-normal text-ink">Mentions légales</h1>
-        <p className="mt-4 text-sm text-ink-faint">
+    <LegalPage title="Mentions légales">
+        <p>
           Certaines informations administratives (forme juridique, SIRET, adresse du siège) sont en cours de
           finalisation et seront complétées avant tout premier contrat signé.
         </p>
 
-        <div className="mt-10 flex flex-col gap-8 text-sm leading-relaxed text-ink-soft">
+        <div>
           <div>
-            <h2 className="mb-2 text-base font-semibold text-ink">Éditeur du site</h2>
+            <h2>Éditeur du site</h2>
             <p>
               {siteConfig.legalName}
               <br />
@@ -40,38 +40,36 @@ export default function MentionsLegalesPage() {
               Contact :{" "}
               <ContactEmailLink
                 fallbackLabel="formulaire de contact"
-                className="font-medium text-clay-600 hover:underline"
               />
             </p>
           </div>
 
           <div>
-            <h2 className="mb-2 text-base font-semibold text-ink">Directeur de la publication</h2>
+            <h2>Directeur de la publication</h2>
             <p>{siteConfig.founder.name}</p>
           </div>
 
           <div>
-            <h2 className="mb-2 text-base font-semibold text-ink">Hébergement</h2>
+            <h2>Hébergement</h2>
             <p>
               Vercel Inc.
               <br />
               340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis
               <br />
-              <a href="https://vercel.com" className="font-medium text-clay-600 hover:underline">
+              <a href="https://vercel.com">
                 vercel.com
               </a>
             </p>
           </div>
 
           <div>
-            <h2 className="mb-2 text-base font-semibold text-ink">Propriété intellectuelle</h2>
+            <h2>Propriété intellectuelle</h2>
             <p>
               L&apos;ensemble des contenus présents sur ce site (textes, visuels, logo) est protégé par le droit
               d&apos;auteur. Toute reproduction sans autorisation préalable est interdite.
             </p>
           </div>
         </div>
-      </Container>
-    </section>
+      </LegalPage>
   );
 }

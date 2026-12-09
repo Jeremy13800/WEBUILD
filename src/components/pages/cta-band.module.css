@@ -1,0 +1,14 @@
+.band { padding-block: clamp(4rem, 8vw, 7.5rem); }
+.layout { display: grid; gap: var(--space-block) var(--gap); align-items: end; }
+.title {
+  font-family: var(--font-title);
+  font-size: clamp(2.75rem, 7.4vw, 7rem);
+  font-weight: 560;
+  letter-spacing: -0.05em;
+  line-height: 0.94;
+}
+.side { display: grid; gap: 1.5rem; justify-items: start; max-width: 32ch; font-size: var(--text-lead); }
+@media (min-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+  .side { justify-self: end; }
+}

@@ -9,12 +9,17 @@
  * portfolio.
  */
 
+import { brand } from "@/config/brand";
+import { resolveSiteUrl } from "@/lib/site-url";
+
 export const siteConfig = {
-  name: "WeBuild",
+  // Nom affiché : provisoire, défini dans config/brand.ts.
+  name: brand.name,
+  // Nom déclaré dans les pages juridiques : volontairement inchangé tant que
+  // l'éditeur définitif n'est pas arrêté.
   legalName: "WeBuild",
-  tagline: "Des sites web pensés pour les artisans.",
-  positioning:
-    "Création de sites internet sur mesure pour les artisans et entreprises du bâtiment.",
+  tagline: brand.promise,
+  positioning: brand.intro,
 
   // Identité de la personne derrière WeBuild — activité solo (pas d'équipe,
   // jamais de "nous" impliquant plusieurs personnes). Source unique pour
@@ -26,17 +31,12 @@ export const siteConfig = {
     location: "Istres, Bouches-du-Rhône",
   },
 
-  // TODO(client) : nom de domaine définitif — placeholder tant qu'aucun
-  // domaine n'est réellement possédé/réservé. Piloté par une variable
-  // d'env plutôt qu'en dur : tant que webuild.fr n'est pas branché, les
-  // partages sur les réseaux (og:image, canonical…) pointaient vers un
-  // domaine mort. Ajouter NEXT_PUBLIC_SITE_URL dans les variables d'env
-  // Vercel (ex. https://webuild-nine.vercel.app en attendant le vrai
-  // domaine) corrige ça sans nouveau déploiement — juste un redeploy.
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://webuild.fr",
+  // TODO(client) : nom de domaine définitif. Piloté uniquement par la
+  // variable d'env NEXT_PUBLIC_SITE_URL, sans valeur de repli : `null` tant
+  // qu'aucune URL fiable n'est configurée (voir lib/site-url.ts).
+  url: resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
 
-  description:
-    "WeBuild conçoit des sites internet modernes et professionnels pour les artisans du bâtiment : plombiers, électriciens, chauffagistes, couvreurs, menuisiers, paysagistes… Un site qui inspire confiance, se trouve sur Google et transforme vos visiteurs en appels.",
+  description: brand.description,
 
   email: {
     // TODO(client) : adresse email publique définitive (nouveau nom de
@@ -101,7 +101,7 @@ export const siteConfig = {
   ],
 
   ctaPrimary: { label: "Découvrir mes réalisations", href: "/realisations" },
-  ctaSecondary: { label: "Parler de mon projet", href: "/contact" },
+  ctaSecondary: { label: brand.cta, href: "/contact" },
 
   footerNav: {
     site: [

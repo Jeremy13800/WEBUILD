@@ -5,6 +5,7 @@ import type { PricingTier } from "@/types";
  * sur le site (accueil, /offres, FAQ) viennent de ce fichier.
  *
  * Prix de base fournis à titre indicatif par le brief, à ajuster librement.
+ * Les prix des offres de création sont TTC (affiché à côté de chaque prix).
  */
 
 export const pricingTiers: PricingTier[] = [
@@ -18,7 +19,7 @@ export const pricingTiers: PricingTier[] = [
       { label: "Site one-page ou multi-pages simple", included: true },
       { label: "Présentation de votre activité et vos services", included: true },
       { label: "Design sur mesure adapté à votre métier", included: true },
-      { label: "Parfaitement lisible sur mobile", included: true },
+      { label: "Adapté au mobile", included: true },
       { label: "Formulaire de contact", included: true },
       { label: "Mise en ligne incluse", included: true },
       { label: "Galerie de réalisations", included: false },
@@ -31,7 +32,7 @@ export const pricingTiers: PricingTier[] = [
     fromPrice: 990,
     recommended: true,
     description:
-      "L'offre la plus choisie : un site complet orienté visibilité et prise de contact.",
+      "Celle que je recommande à la plupart des professionnels : un site complet, pensé pour être trouvé et pour faciliter la prise de contact.",
     features: [
       { label: "Tout ce qui est inclus dans Essentiel", included: true },
       { label: "Site multi-pages complet", included: true },
@@ -48,7 +49,7 @@ export const pricingTiers: PricingTier[] = [
     name: "Premium",
     fromPrice: 1490,
     description:
-      "Pour les entreprises qui veulent une présence digitale complète et la meilleure conversion possible.",
+      "Pour les entreprises qui veulent une présence complète : pages dédiées par service ou par ville et parcours de contact soigné.",
     features: [
       { label: "Tout ce qui est inclus dans Business", included: true },
       { label: "Pages dédiées par service ou par ville", included: true },
@@ -67,7 +68,7 @@ export const maintenancePlan = {
   fromPrice: 39,
   period: "mois",
   description:
-    "Hébergement, nom de domaine, mises à jour de contenu et disponibilité assurée — pour ne plus jamais avoir à vous soucier de votre site.",
+    "Hébergement, nom de domaine, mises à jour de contenu et suivi technique — pour déléguer l'entretien de votre site.",
   features: [
     "Hébergement et nom de domaine gérés pour vous",
     "Modifications de texte et de photos incluses",

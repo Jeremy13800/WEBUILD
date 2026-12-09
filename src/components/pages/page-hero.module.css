@@ -1,0 +1,71 @@
+.hero {
+  position: relative;
+  overflow: clip;
+  background: var(--graphite);
+  color: var(--mineral);
+  padding-block: clamp(3.5rem, 7vw, 6.5rem) clamp(6rem, 10vw, 10rem);
+}
+.inner { position: relative; display: grid; gap: 0; }
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+.kicker::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--key);
+  /* La clef du symbole : un quart de tour quand la page se pose. */
+  animation: key-turn 1.1s var(--ease-out) 0.2s backwards;
+}
+.title {
+  margin-top: 1.75rem;
+  max-width: 13em;
+  font-family: var(--font-title);
+  font-size: clamp(2.875rem, 7.6vw, 7.25rem);
+  font-weight: 560;
+  letter-spacing: -0.048em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.intro { margin-top: clamp(1.75rem, 3vw, 2.75rem); color: var(--stone); max-width: 42ch; }
+.intro p + p { margin-top: 0.75rem; }
+.extra { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+
+/* La marche : la section suivante (minérale) s'emboîte sous le titre. */
+.step {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: clamp(2.25rem, 4.5vw, 4rem);
+  background: var(--mineral);
+  clip-path: polygon(0 100%, 0 58%, 56% 58%, 58.4% 0, 100% 0, 100% 100%);
+}
+
+/* Entrée en CSS pur : ces éléments sont au premier écran, ils ne doivent pas
+   attendre le JavaScript pour apparaître (premier affichage du contenu). */
+.title > span { display: block; overflow: hidden; padding-block: 0.06em; margin-block: -0.06em; }
+.title > span > span { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .title > span > span { animation: hero-line 0.9s var(--ease-out) 0.08s both; }
+  .title > span:nth-child(2) > span { animation-delay: 0.17s; }
+  .title > span:nth-child(3) > span { animation-delay: 0.26s; }
+  .intro { animation: hero-rise 0.8s var(--ease-out) 0.22s both; }
+  .extra { animation: hero-rise 0.8s var(--ease-out) 0.32s both; }
+}
+@keyframes hero-line { from { transform: translate3d(0, 112%, 0); } }
+@keyframes hero-rise { from { opacity: 0; transform: translate3d(0, 1.5rem, 0); } }
+
+@keyframes key-turn {
+  from { transform: rotate(-90deg) scale(0.4); opacity: 0; }
+}
+
+.hero[data-compact] { padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(4.5rem, 7vw, 6.5rem); }
+.hero[data-compact] .title { font-size: clamp(2.25rem, 5vw, 4.5rem); }
