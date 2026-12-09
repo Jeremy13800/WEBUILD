@@ -104,7 +104,7 @@
 .heroSig { position: relative; min-height: clamp(32rem, 56cqw, 50rem); display: flex; flex-direction: column; justify-content: flex-end; color: #f4f3ee; background: var(--sp-bg); overflow: hidden; }
 .heroSigShade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.15) 35%, rgb(0 0 0 / 0.85)); }
 .heroSigBody { position: relative; display: grid; gap: clamp(1rem, 2cqw, 1.75rem); padding: 6rem var(--pad) clamp(2rem, 4.5cqw, 4rem); }
-.heroSigTitle { font-family: var(--sp-font-title); font-weight: var(--sp-title-weight); text-transform: var(--sp-title-case); letter-spacing: var(--sp-title-tracking); font-size: clamp(2.4rem, 8.4cqw, 7.5rem); line-height: 0.96; max-width: 14ch; text-wrap: balance; overflow-wrap: anywhere; }
+.heroSigTitle { font-family: var(--sp-font-title); font-weight: var(--sp-title-weight); text-transform: var(--sp-title-case); letter-spacing: var(--sp-title-tracking); font-size: calc(clamp(2.4rem, 8.4cqw, 7.5rem) * var(--fit, 1)); line-height: 0.96; max-width: 14ch; text-wrap: balance; overflow-wrap: anywhere; }
 .heroSigFoot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem 3rem; padding-top: 1.25rem; border-top: 1px solid rgb(255 255 255 / 0.28); }
 .heroSigFoot .lead { color: rgb(244 243 238 / 0.9); }
 .heroSig .eyebrow { color: var(--sp-primary); }
@@ -117,7 +117,7 @@
 /* ---------- Hero 02 · Minimal ---------- */
 .heroMin { display: grid; gap: clamp(2rem, 5cqw, 4.5rem); padding: clamp(3rem, 8cqw, 7rem) var(--pad) 0; }
 .heroMinText { display: grid; justify-items: start; gap: clamp(1rem, 2cqw, 1.75rem); max-width: 46rem; }
-.heroMinTitle { font-family: var(--sp-font-title); font-weight: calc(var(--sp-title-weight) - 150); text-transform: var(--sp-title-case); letter-spacing: var(--sp-title-tracking); font-size: clamp(2.3rem, 7.2cqw, 6.4rem); line-height: 1; text-wrap: balance; overflow-wrap: anywhere; }
+.heroMinTitle { font-family: var(--sp-font-title); font-weight: calc(var(--sp-title-weight) - 150); text-transform: var(--sp-title-case); letter-spacing: var(--sp-title-tracking); font-size: calc(clamp(2.3rem, 7.2cqw, 6.4rem) * var(--fit, 1)); line-height: 1; text-wrap: balance; overflow-wrap: anywhere; }
 .heroMin .eyebrow { color: var(--sp-muted); }
 .heroMinImage { position: relative; aspect-ratio: 16 / 8.2; overflow: hidden; border-radius: var(--rad); }
 
@@ -125,14 +125,14 @@
 .heroEdi { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: clamp(0.75rem, 2cqw, 1.75rem); padding: 1.5rem var(--pad) clamp(3rem, 7cqw, 6rem); }
 .heroEdiMeta { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 0.9rem; margin-bottom: clamp(1.5rem, 3cqw, 2.5rem); border-bottom: 1px solid var(--sp-ink); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; }
 .heroEdiImage { position: relative; grid-column: 7 / -1; grid-row: 2 / span 2; aspect-ratio: 4 / 5; overflow: hidden; }
-.heroEdiTitle { position: relative; z-index: 2; grid-column: 1 / 9; grid-row: 2; align-self: start; font-family: var(--sp-font-title); font-weight: var(--sp-title-weight); letter-spacing: var(--sp-title-tracking); text-transform: var(--sp-title-case); font-size: clamp(2.5rem, 8.6cqw, 8rem); line-height: 0.94; text-wrap: balance; overflow-wrap: anywhere; }
+.heroEdiTitle { position: relative; z-index: 2; grid-column: 1 / 9; grid-row: 2; align-self: start; font-family: var(--sp-font-title); font-weight: var(--sp-title-weight); letter-spacing: var(--sp-title-tracking); text-transform: var(--sp-title-case); font-size: calc(clamp(2.5rem, 8.6cqw, 8rem) * var(--fit, 1)); line-height: 0.94; text-wrap: balance; overflow-wrap: anywhere; }
 .heroEdiSide { grid-column: 1 / 6; grid-row: 3; align-self: end; display: grid; gap: 1.5rem; padding-top: 2rem; }
 .heroEdiSide .lead { border-top: 1px solid var(--sp-ink); padding-top: 1rem; }
 
 /* ---------- Hero 04 · Impact ---------- */
 .heroImp { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(1.5rem, 4cqw, 4rem); align-items: center; padding: clamp(2.5rem, 6cqw, 5rem) var(--pad) clamp(5rem, 9cqw, 8rem); background: var(--sp-hero-bg); color: var(--sp-hero-ink); clip-path: polygon(0 0, 100% 0, 100% calc(100% - clamp(1.5rem, 4cqw, 3.5rem)), 0 100%); }
 .heroImpText { display: grid; justify-items: start; gap: clamp(1rem, 2cqw, 1.5rem); }
-.heroImpTitle { font-family: var(--sp-font-title); font-weight: var(--sp-title-weight); text-transform: var(--sp-title-case); letter-spacing: var(--sp-title-tracking); font-size: clamp(2.3rem, 6.2cqw, 5.6rem); line-height: 0.94; overflow-wrap: anywhere; }
+.heroImpTitle { font-family: var(--sp-font-title); font-weight: var(--sp-title-weight); text-transform: var(--sp-title-case); letter-spacing: var(--sp-title-tracking); font-size: calc(clamp(2.3rem, 6.2cqw, 5.6rem) * var(--fit, 1)); line-height: 0.94; overflow-wrap: anywhere; }
 .heroImp .btn { border-color: var(--sp-hero-ink); box-shadow: 5px 5px 0 var(--sp-hero-ink); }
 .heroImp .btn[data-kind="primary"] { background: var(--sp-accent); color: var(--sp-on-accent); }
 .heroImp .btn[data-kind="ghost"] { background: transparent; color: var(--sp-hero-ink); }
@@ -145,7 +145,7 @@
 /* ---------- Hero 05 · Naturel ---------- */
 .heroNat { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(1.5rem, 5cqw, 5rem); align-items: center; padding: clamp(2.5rem, 7cqw, 6rem) var(--pad); background: var(--sp-hero-bg); }
 .heroNatText { display: grid; justify-items: start; gap: clamp(1rem, 2cqw, 1.5rem); }
-.heroNatTitle { font-family: var(--sp-font-title); font-weight: var(--sp-title-weight); letter-spacing: var(--sp-title-tracking); font-size: clamp(2.2rem, 6.4cqw, 5.4rem); line-height: 1.02; text-wrap: balance; overflow-wrap: anywhere; }
+.heroNatTitle { font-family: var(--sp-font-title); font-weight: var(--sp-title-weight); letter-spacing: var(--sp-title-tracking); font-size: calc(clamp(2.2rem, 6.4cqw, 5.4rem) * var(--fit, 1)); line-height: 1.02; text-wrap: balance; overflow-wrap: anywhere; }
 .heroNat .eyebrow { color: var(--sp-hero-link); }
 .heroNatArt { position: relative; aspect-ratio: 4 / 5; max-height: 40rem; }
 .heroNatBlob { position: absolute; inset: 6% -6% -5% 12%; background: var(--sp-accent); opacity: 0.45; border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; }
@@ -154,7 +154,7 @@
 /* ---------- Hero 06 · Corporate ---------- */
 .heroCor { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(1.5rem, 4cqw, 4rem); align-items: center; padding: clamp(2.5rem, 6cqw, 5rem) var(--pad) clamp(3.5rem, 8cqw, 6.5rem); background: var(--sp-hero-bg); color: var(--sp-hero-ink); }
 .heroCorText { display: grid; justify-items: start; gap: clamp(1rem, 2cqw, 1.5rem); }
-.heroCorTitle { font-family: var(--sp-font-title); font-weight: var(--sp-title-weight); letter-spacing: var(--sp-title-tracking); font-size: clamp(2.1rem, 5.6cqw, 4.8rem); line-height: 1.04; text-wrap: balance; overflow-wrap: anywhere; }
+.heroCorTitle { font-family: var(--sp-font-title); font-weight: var(--sp-title-weight); letter-spacing: var(--sp-title-tracking); font-size: calc(clamp(2.1rem, 5.6cqw, 4.8rem) * var(--fit, 1)); line-height: 1.04; text-wrap: balance; overflow-wrap: anywhere; }
 .heroCor .btn[data-kind="primary"] { background: var(--sp-accent); color: var(--sp-on-accent); }
 .heroCorPoints { display: grid; gap: 0.5rem; margin-top: 0.5rem; font-weight: 500; }
 .heroCorPoints li { position: relative; padding-left: 1.7rem; }
@@ -367,12 +367,207 @@
 /* ---------- Photographie présente : compositions qui la mettent réellement en valeur ---------- */
 /* Editorial : le titre se range à gauche et ne passe plus sur le sujet de la photographie. */
 @container sp (min-width: 721px) {
-  .heroEdi[data-photo] .heroEdiTitle { grid-column: 1 / 7; font-size: clamp(2.5rem, 7.4cqw, 6.6rem); }
+  .heroEdi[data-photo] .heroEdiTitle { grid-column: 1 / 7; font-size: calc(clamp(2.5rem, 7.4cqw, 6.6rem) * var(--fit, 1)); }
   .heroEdi[data-photo] .heroEdiImage { aspect-ratio: 4 / 4.4; }
 }
 /* Minimal : texte et image côte à côte, l'image reste entièrement dans le premier écran. */
 @container sp (min-width: 961px) {
   .heroMin[data-photo] { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); align-items: center; padding-bottom: clamp(2rem, 5cqw, 4.5rem); }
-  .heroMin[data-photo] .heroMinTitle { font-size: clamp(2.3rem, 5cqw, 4.6rem); }
+  .heroMin[data-photo] .heroMinTitle { font-size: calc(clamp(2.3rem, 5cqw, 4.6rem) * var(--fit, 1)); }
   .heroMin[data-photo] .heroMinImage { aspect-ratio: 4 / 4.3; }
 }
+
+/* ==========================================================================
+   ÉDITION STUDIO (configurateur) — six univers complets.
+   Tout ce qui suit est limité à .root[data-ed="studio"] : la démonstration de
+   l'introduction (sans data-ed) conserve son rendu à l'identique.
+   Couleurs de texte : uniquement les variables calculées (--sp-ink, --sp-muted,
+   --sp-link, --sp-on-*, --sp-hero-*), toujours lisibles quelle que soit la palette.
+   ========================================================================== */
+.root[data-ed="studio"] { counter-reset: sec; }
+.root[data-ed="studio"] .section { counter-increment: sec; }
+
+/* Emplacement de photographie à venir */
+.root[data-ed="studio"] [data-ph] { display: grid; place-content: center; justify-items: center; gap: 0.55rem; padding: 1rem; background-color: color-mix(in srgb, var(--sp-surface) 55%, var(--sp-bg)); background-image: repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--sp-line) 45%, transparent) 14px 15px); color: var(--sp-ink); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; }
+.root[data-ed="studio"] [data-ph] svg { opacity: 0.7; }
+.root[data-ed="studio"] .avatar [data-ph] span { display: none; }
+/* Plan rapproché de la photographie principale (présentation) */
+.root[data-ed="studio"] img[data-detail] { transform: scale(1.32); }
+
+/* Faits vérifiables (activité, zone) — jamais de chiffre inventé */
+.facts { display: none; }
+.root[data-ed="studio"] .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 1.5rem; width: 100%; max-width: 30rem; }
+.root[data-ed="studio"] .facts div { display: grid; gap: 0.15rem; padding-top: 0.7rem; border-top: 1px solid var(--sp-line); }
+.root[data-ed="studio"] .facts dt { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sp-muted); }
+.root[data-ed="studio"] .facts dd { font-weight: 600; }
+
+/* Listes d'exemples : traits pleins plutôt que pointillés (aspect fini) */
+.root[data-ed="studio"] :is(.team, .reviews, .pricing) li { border-style: solid; }
+
+/* ---------- 01 · Signature : cinématographique, sombre, asymétrique ---------- */
+.root[data-ed="studio"][data-dir="signature"] .heroSigTitle { font-size: calc(clamp(2.3rem, 6.6cqw, 6rem) * var(--fit, 1)); max-width: 14ch; }
+.root[data-ed="studio"][data-dir="signature"] .heroSigBody { gap: clamp(0.8rem, 1.6cqw, 1.4rem); padding-bottom: clamp(1.75rem, 3.6cqw, 3.25rem); }
+.root[data-ed="studio"][data-dir="signature"] .heroSig .eyebrow { display: inline-flex; justify-self: start; align-items: center; gap: 0.75rem; color: #f4f3ee; }
+.root[data-ed="studio"][data-dir="signature"] .heroSig .eyebrow::before { content: ""; width: 2rem; height: 2px; background: var(--sp-primary); }
+/* Liste des services : fond localisé, jamais toute la photographie assombrie */
+.root[data-ed="studio"][data-dir="signature"] .heroSigIndex { top: 5.6rem; padding: 0.8rem 1.05rem 0.8rem 1rem; background: rgb(8 8 7 / 0.66); border-left: 2px solid var(--sp-primary); color: #f4f3ee; text-align: left; }
+.root[data-ed="studio"][data-dir="signature"] .heroSigIndex b { color: inherit; opacity: 0.72; }
+.root[data-ed="studio"][data-dir="signature"] .sectionHead { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.root[data-ed="studio"][data-dir="signature"] .kicker { display: flex; align-items: center; gap: 0.75rem; color: var(--sp-link); }
+.root[data-ed="studio"][data-dir="signature"] .kicker::before { content: counter(sec, decimal-leading-zero); color: var(--sp-muted); font-variant-numeric: tabular-nums; }
+.root[data-ed="studio"][data-dir="signature"] .sectionTitle { font-size: clamp(2.1rem, 6.2cqw, 5.4rem); line-height: 0.98; max-width: 13ch; }
+.root[data-ed="studio"][data-dir="signature"] .section[data-tone="alt"] { background: color-mix(in srgb, var(--sp-bg) 88%, #fff); }
+.root[data-ed="studio"][data-dir="signature"] .aboutLead { font-size: clamp(1.2rem, 2.2cqw + 0.5rem, 2.1rem); line-height: 1.3; }
+.root[data-ed="studio"][data-dir="signature"] .services li { padding-block: clamp(1.25rem, 2.4cqw, 2rem); }
+.root[data-ed="studio"][data-dir="signature"] .serviceTitle { font-size: clamp(1.4rem, 3.4cqw, 2.8rem); }
+.root[data-ed="studio"][data-dir="signature"] .ctaBand { display: grid; justify-items: start; gap: 2rem; padding-block: clamp(4rem, 10cqw, 8rem); background: color-mix(in srgb, var(--sp-bg) 70%, #000); color: var(--sp-ink); border-top: 1px solid var(--sp-line); }
+.root[data-ed="studio"][data-dir="signature"] .ctaBand .btn[data-kind="primary"] { background: var(--sp-primary); color: var(--sp-on-primary); }
+.root[data-ed="studio"][data-dir="signature"] .ctaTitle { font-size: clamp(2.4rem, 8cqw, 7rem); max-width: 12ch; line-height: 0.95; }
+.root[data-ed="studio"][data-dir="signature"] .footer .wordmark { display: block; font-size: clamp(2.6rem, 10cqw, 9rem); line-height: 0.9; margin-bottom: 1rem; }
+@container sp (min-width: 900px) {
+  .root[data-ed="studio"][data-dir="signature"] .sectionHead { grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); align-items: end; }
+  .root[data-ed="studio"][data-dir="signature"] .about { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; }
+  .root[data-ed="studio"][data-dir="signature"] .heroSigBody > :is(.eyebrow, .heroSigTitle) { max-width: 60%; }
+}
+
+/* ---------- 02 · Minimal : grille rigoureuse, filets, beaucoup d'air ---------- */
+.root[data-ed="studio"][data-dir="minimal"] .header { border-bottom-color: transparent; }
+.root[data-ed="studio"][data-dir="minimal"] .nav { font-weight: 400; gap: 2.2rem; }
+.root[data-ed="studio"][data-dir="minimal"] .btn[data-kind="primary"] { border-radius: 0; letter-spacing: 0.06em; font-weight: 500; text-transform: none; }
+.root[data-ed="studio"][data-dir="minimal"] .headerCta .btn { background: transparent; color: var(--sp-ink); border: 1px solid var(--sp-ink); }
+.root[data-ed="studio"][data-dir="minimal"] .section { padding-block: clamp(3.5rem, 9cqw, 8rem); }
+.root[data-ed="studio"][data-dir="minimal"] .section::before { content: ""; position: absolute; top: 0; left: var(--pad); right: var(--pad); height: 1px; background: var(--sp-line); }
+.root[data-ed="studio"][data-dir="minimal"] .section[data-tone="alt"] { background: transparent; }
+.root[data-ed="studio"][data-dir="minimal"] .kicker { display: flex; gap: 0.9rem; letter-spacing: 0.18em; }
+.root[data-ed="studio"][data-dir="minimal"] .kicker::before { content: counter(sec, decimal-leading-zero); color: var(--sp-ink); }
+.root[data-ed="studio"][data-dir="minimal"] .sectionTitle { font-weight: calc(var(--sp-title-weight) - 150); font-size: clamp(1.8rem, 4cqw, 3.2rem); }
+.root[data-ed="studio"][data-dir="minimal"] :is(.team, .reviews, .pricing) li { border-width: 1px 0 0; border-radius: 0; padding-inline: 0; background: transparent; }
+.root[data-ed="studio"][data-dir="minimal"] .pricing li[data-featured] { background: transparent; color: var(--sp-ink); border-top: 2px solid var(--sp-ink); }
+.root[data-ed="studio"][data-dir="minimal"] .pricing li[data-featured] .btn[data-kind="primary"] { background: var(--sp-primary); color: var(--sp-on-primary); }
+.root[data-ed="studio"][data-dir="minimal"] .quote { display: none; }
+.root[data-ed="studio"][data-dir="minimal"] .ctaBand { display: grid; justify-items: center; text-align: center; gap: 1.75rem; background: var(--sp-bg); color: var(--sp-ink); border-top: 1px solid var(--sp-line); padding-block: clamp(4rem, 10cqw, 8rem); }
+.root[data-ed="studio"][data-dir="minimal"] .ctaBand .btn[data-kind="primary"] { background: var(--sp-primary); color: var(--sp-on-primary); }
+.root[data-ed="studio"][data-dir="minimal"] .ctaTitle { font-weight: calc(var(--sp-title-weight) - 150); }
+.root[data-ed="studio"][data-dir="minimal"] .footer { background: var(--sp-bg); border-top: 1px solid var(--sp-line); }
+@container sp (min-width: 900px) {
+  /* Titre dans une colonne étroite, contenu dans la grande colonne */
+  .root[data-ed="studio"][data-dir="minimal"] .section { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(2rem, 5cqw, 5rem); align-items: start; }
+  .root[data-ed="studio"][data-dir="minimal"] .sectionHead { margin-bottom: 0; }
+  .root[data-ed="studio"][data-dir="minimal"] .section > :not(.sectionHead):not([data-example]) { grid-column: 2; }
+  .root[data-ed="studio"][data-dir="minimal"] .about { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .root[data-ed="studio"][data-dir="minimal"] .services { grid-template-columns: 1fr; }
+  .root[data-ed="studio"][data-dir="minimal"] .contact { grid-template-columns: 1fr; }
+}
+
+/* ---------- 03 · Editorial : magazine, folios, filets, numéros ---------- */
+.root[data-ed="studio"][data-dir="editorial"] .headerBar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.root[data-ed="studio"][data-dir="editorial"] .brand { grid-column: 2; grid-row: 1; justify-content: center; }
+.root[data-ed="studio"][data-dir="editorial"] .wordmark { font-size: clamp(1.3rem, 2.4cqw, 1.9rem); font-style: italic; }
+.root[data-ed="studio"][data-dir="editorial"] .nav { grid-column: 1; grid-row: 1; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.root[data-ed="studio"][data-dir="editorial"] .headerEnd { grid-column: 3; justify-self: end; }
+.root[data-ed="studio"][data-dir="editorial"] .sectionHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; border-top: 2px solid var(--sp-ink); padding-top: 0.8rem; }
+.root[data-ed="studio"][data-dir="editorial"] .sectionHead::after { content: "N° " counter(sec, decimal-leading-zero); grid-row: 1; grid-column: 2; font-size: 0.75rem; letter-spacing: 0.14em; }
+.root[data-ed="studio"][data-dir="editorial"] .kicker { grid-row: 1; font-style: italic; text-transform: none; letter-spacing: 0.02em; font-size: 0.95rem; color: var(--sp-ink); }
+.root[data-ed="studio"][data-dir="editorial"] .sectionTitle { grid-column: 1 / -1; font-size: clamp(2.2rem, 6.4cqw, 5.6rem); line-height: 0.95; max-width: 15ch; }
+.root[data-ed="studio"][data-dir="editorial"] .section[data-tone="alt"] { background: var(--sp-bg); }
+.root[data-ed="studio"][data-dir="editorial"] .aboutLead { font-size: clamp(1.25rem, 2.4cqw + 0.4rem, 2.2rem); line-height: 1.28; }
+.root[data-ed="studio"][data-dir="editorial"] .index { color: var(--sp-accent-text, var(--sp-link)); }
+.root[data-ed="studio"][data-dir="editorial"] .reviews li { border: 0; border-top: 1px solid var(--sp-ink); border-radius: 0; background: transparent; padding-inline: 0; }
+.root[data-ed="studio"][data-dir="editorial"] .quote { font-size: 4.5rem; color: var(--sp-accent-text, var(--sp-link)); }
+.root[data-ed="studio"][data-dir="editorial"] .reviewText { font-family: var(--sp-font-title); font-style: italic; font-size: 1.2rem; color: var(--sp-ink); }
+.root[data-ed="studio"][data-dir="editorial"] .tileCaption { text-transform: none; letter-spacing: 0.02em; font-style: italic; font-size: 0.85rem; }
+.root[data-ed="studio"][data-dir="editorial"] .ctaBand { display: grid; gap: 1.5rem; justify-items: start; background: var(--sp-bg); color: var(--sp-ink); border-top: 6px double var(--sp-ink); border-bottom: 1px solid var(--sp-ink); margin-inline: var(--pad); padding-inline: 0; }
+.root[data-ed="studio"][data-dir="editorial"] .ctaBand .btn[data-kind="primary"] { background: var(--sp-primary); color: var(--sp-on-primary); }
+.root[data-ed="studio"][data-dir="editorial"] .ctaTitle { font-size: clamp(2.2rem, 7cqw, 6rem); font-style: italic; }
+.root[data-ed="studio"][data-dir="editorial"] .footer { background: var(--sp-bg); border-top: 2px solid var(--sp-ink); }
+.root[data-ed="studio"][data-dir="editorial"] .footer .wordmark { display: block; font-size: clamp(2.4rem, 8cqw, 6.5rem); font-style: italic; line-height: 1; margin-bottom: 0.75rem; }
+@container sp (min-width: 900px) {
+  .root[data-ed="studio"][data-dir="editorial"] .about { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; }
+  .root[data-ed="studio"][data-dir="editorial"] .aboutText { padding-top: 3rem; border-top: 1px solid var(--sp-ink); }
+  .root[data-ed="studio"][data-dir="editorial"] .reviews { grid-template-columns: 1.4fr 1fr 1fr; }
+}
+@container sp (max-width: 820px) {
+  .root[data-ed="studio"][data-dir="editorial"] .headerBar { grid-template-columns: minmax(0, 1fr) auto; }
+  .root[data-ed="studio"][data-dir="editorial"] .brand { grid-column: 1; justify-content: start; }
+  .root[data-ed="studio"][data-dir="editorial"] .headerEnd { grid-column: 2; }
+}
+
+/* ---------- 04 · Impact : blocs de couleur, diagonales, capitales ---------- */
+/* Valeurs d'origine mémorisées : les cartes posées sur un aplat de couleur retrouvent leur lisibilité. */
+.root[data-ed="studio"] { --sp-ink-base: var(--sp-ink); --sp-muted-base: var(--sp-muted); --sp-line-base: var(--sp-line); --sp-link-base: var(--sp-link); }
+.root[data-ed="studio"][data-dir="impact"] .section[data-tone="alt"] { --sp-ink: var(--sp-on-primary); --sp-muted: var(--sp-on-primary); --sp-line: color-mix(in srgb, var(--sp-on-primary) 40%, var(--sp-primary)); --sp-link: var(--sp-on-primary); background: var(--sp-primary); color: var(--sp-on-primary); clip-path: polygon(0 clamp(1.25rem, 3cqw, 2.75rem), 100% 0, 100% 100%, 0 100%); padding-top: calc(var(--section-y) + clamp(1.25rem, 3cqw, 2.75rem)); }
+.root[data-ed="studio"][data-dir="impact"] .section[data-tone="alt"] :is(.services li, .reviews li, .faq li, .field, .booking, .map, .days span, .btn[data-kind="ghost"]) { --sp-ink: var(--sp-ink-base); --sp-muted: var(--sp-muted-base); --sp-line: var(--sp-line-base); --sp-link: var(--sp-link-base); color: var(--sp-ink); }
+.root[data-ed="studio"][data-dir="impact"] .section[data-tone="alt"] .btn[data-kind="primary"] { background: var(--sp-accent); color: var(--sp-on-accent); }
+.root[data-ed="studio"][data-dir="impact"] .section[data-tone="alt"] .faq li { padding-inline: 1.25rem; margin-bottom: 0.75rem; background: var(--sp-bg); border: 3px solid var(--sp-ink-base); }
+.root[data-ed="studio"][data-dir="impact"] .section[data-tone="alt"] .sectionTitle { text-shadow: 3px 3px 0 color-mix(in srgb, var(--sp-on-primary) 25%, var(--sp-primary)); }
+.root[data-ed="studio"][data-dir="impact"] .sectionTitle { font-size: clamp(2.2rem, 6.6cqw, 5.8rem); line-height: 0.92; max-width: 14ch; }
+.root[data-ed="studio"][data-dir="impact"] .kicker { display: inline-flex; justify-self: start; padding: 0.3rem 0.7rem; background: var(--sp-accent); color: var(--sp-on-accent); letter-spacing: 0.1em; }
+.root[data-ed="studio"][data-dir="impact"] .aboutLead { font-weight: 800; font-size: clamp(1.2rem, 2.3cqw + 0.4rem, 2.1rem); line-height: 1.2; }
+.root[data-ed="studio"][data-dir="impact"] .ctaBand { background: var(--sp-accent); color: var(--sp-on-accent); padding-block: clamp(3rem, 8cqw, 6rem); clip-path: polygon(0 0, 100% clamp(1rem, 2.4cqw, 2.25rem), 100% 100%, 0 100%); }
+.root[data-ed="studio"][data-dir="impact"] .ctaBand .btn, .root[data-ed="studio"][data-dir="impact"] .ctaBand .btn[data-kind="primary"] { background: var(--sp-primary); color: var(--sp-on-primary); border-color: var(--sp-on-accent); box-shadow: 5px 5px 0 var(--sp-on-accent); }
+.root[data-ed="studio"][data-dir="impact"] .ctaTitle { font-size: clamp(2.2rem, 7cqw, 6rem); text-transform: uppercase; line-height: 0.92; }
+
+/* ---------- 05 · Naturel : panneaux doux, arrondis, centré ---------- */
+.root[data-ed="studio"][data-dir="naturel"] .header { border-bottom: 0; }
+.root[data-ed="studio"][data-dir="naturel"] .nav { padding: 0.55rem 1.3rem; border-radius: 999px; background: var(--sp-surface); }
+.root[data-ed="studio"][data-dir="naturel"] .section[data-tone="alt"] { margin-inline: clamp(0.5rem, 2cqw, 2rem); border-radius: clamp(1.5rem, 4cqw, 3.5rem); }
+.root[data-ed="studio"][data-dir="naturel"] .kicker { color: var(--sp-link); text-transform: none; letter-spacing: 0.02em; font-size: 1rem; font-style: italic; font-family: var(--sp-font-title); }
+.root[data-ed="studio"][data-dir="naturel"] .sectionTitle { font-size: clamp(2rem, 5.4cqw, 4.4rem); }
+.root[data-ed="studio"][data-dir="naturel"] .about { position: relative; }
+.root[data-ed="studio"][data-dir="naturel"] .aboutArt { border-radius: 999px 999px var(--rad) var(--rad); box-shadow: 1.25rem 1.25rem 0 color-mix(in srgb, var(--sp-accent) 45%, var(--sp-bg)); overflow: hidden; }
+.root[data-ed="studio"][data-dir="naturel"] :is(.team, .reviews, .pricing) li { border: 0; background: var(--sp-surface); }
+.root[data-ed="studio"][data-dir="naturel"] .section[data-tone="alt"] :is(.team, .reviews, .pricing) li { background: var(--sp-bg); }
+.root[data-ed="studio"][data-dir="naturel"] .ctaBand { margin: 0 clamp(0.5rem, 2cqw, 2rem) clamp(2rem, 5cqw, 4rem); border-radius: 999px; display: grid; justify-items: center; text-align: center; gap: 1.5rem; padding-block: clamp(3rem, 7cqw, 5.5rem); background: color-mix(in srgb, var(--sp-accent) 32%, var(--sp-bg)); color: var(--sp-ink); }
+.root[data-ed="studio"][data-dir="naturel"] .ctaBand .btn[data-kind="primary"] { background: var(--sp-primary); color: var(--sp-on-primary); }
+.root[data-ed="studio"][data-dir="naturel"] .footer { border-radius: clamp(1.5rem, 4cqw, 3.5rem) clamp(1.5rem, 4cqw, 3.5rem) 0 0; }
+@container sp (max-width: 720px) {
+  .root[data-ed="studio"][data-dir="naturel"] .ctaBand { border-radius: 2rem; }
+  .root[data-ed="studio"][data-dir="naturel"] .nav { padding: 0; background: none; }
+}
+
+/* ---------- 06 · Corporate : structure, repères, informations nettes ---------- */
+.root[data-ed="studio"][data-dir="corporate"] .kicker { color: var(--sp-link); letter-spacing: 0.12em; }
+.root[data-ed="studio"][data-dir="corporate"] .sectionHead { border-left-width: 3px; }
+.root[data-ed="studio"][data-dir="corporate"] .sectionTitle { font-size: clamp(1.9rem, 4.4cqw, 3.4rem); max-width: 22ch; }
+.root[data-ed="studio"][data-dir="corporate"] .section[data-tone="alt"] { background: var(--sp-surface); border-block: 1px solid var(--sp-line); }
+.root[data-ed="studio"][data-dir="corporate"] .facts { max-width: none; padding: 1.1rem 1.25rem; background: var(--sp-surface); border: 1px solid var(--sp-line); border-radius: var(--rad); }
+.root[data-ed="studio"][data-dir="corporate"] .facts div:first-child, .root[data-ed="studio"][data-dir="corporate"] .facts div:nth-child(2) { border-top: 0; padding-top: 0; }
+.root[data-ed="studio"][data-dir="corporate"] .services .index { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: var(--rad); background: var(--sp-primary); color: var(--sp-on-primary); font-size: 0.85rem; }
+.root[data-ed="studio"][data-dir="corporate"] :is(.team, .reviews, .pricing) li { background: var(--sp-bg); border: 1px solid var(--sp-line); }
+.root[data-ed="studio"][data-dir="corporate"] .ctaBand { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem 3rem; background: var(--sp-hero-bg); color: var(--sp-hero-ink); border-top: 4px solid var(--sp-accent); }
+.root[data-ed="studio"][data-dir="corporate"] .ctaBand .btn[data-kind="primary"] { background: var(--sp-accent); color: var(--sp-on-accent); }
+@container sp (max-width: 720px) {
+  .root[data-ed="studio"][data-dir="corporate"] .ctaBand { grid-template-columns: 1fr; }
+}
+@container sp (max-width: 520px) {
+  .root[data-ed="studio"] .facts { grid-template-columns: 1fr; }
+}
+
+/* Signature (studio) : la photographie s'estompe vers le bas dans le fond sombre. Le titre repose sur
+   cette zone sombre ; les visages, le véhicule ou le sujet restent dans la partie haute, lisibles. */
+.root[data-ed="studio"][data-dir="signature"] .heroSig { min-height: clamp(34rem, 60cqw, 54rem); }
+.root[data-ed="studio"][data-dir="signature"] .heroSig .fill { bottom: 0; -webkit-mask-image: linear-gradient(180deg, #000 0, #000 52%, rgb(0 0 0 / 0.55) 72%, transparent 96%); mask-image: linear-gradient(180deg, #000 0, #000 52%, rgb(0 0 0 / 0.55) 72%, transparent 96%); }
+.root[data-ed="studio"][data-dir="signature"] .heroSigShade[data-photo] { background: linear-gradient(90deg, rgb(0 0 0 / calc(0.62 + var(--photo-scrim, 0) * 0.5)) 0, rgb(0 0 0 / calc(0.5 + var(--photo-scrim, 0) * 0.5)) 30%, rgb(0 0 0 / calc(0.18 + var(--photo-scrim, 0) * 0.6)) 58%, rgb(0 0 0 / calc(var(--photo-scrim, 0) * 0.4)) 84%), linear-gradient(180deg, rgb(0 0 0 / calc(0.36 + var(--photo-scrim, 0) * 0.3)), rgb(0 0 0 / calc(var(--photo-scrim, 0) * 0.2)) 26%, rgb(0 0 0 / calc(var(--photo-scrim, 0) * 0.5)) 62%); }
+.root[data-ed="studio"][data-dir="signature"] .heroSigShade[data-photo]::after { display: none; }
+.root[data-ed="studio"][data-dir="signature"] .heroSigBody { padding-top: clamp(10rem, 24cqw, 21rem); }
+@container sp (max-width: 960px) {
+  .root[data-ed="studio"][data-dir="signature"] .heroSigTitle { max-width: none; }
+  .root[data-ed="studio"][data-dir="signature"] .heroSigShade[data-photo] { background: linear-gradient(180deg, rgb(0 0 0 / 0.42), rgb(0 0 0 / calc(0.2 + var(--photo-scrim, 0) * 0.3)) 18%, rgb(0 0 0 / calc(0.52 + var(--photo-scrim, 0) * 0.35)) 36%, rgb(0 0 0 / calc(0.66 + var(--photo-scrim, 0) * 0.3)) 54%, rgb(0 0 0 / calc(0.8 + var(--photo-scrim, 0) * 0.2)) 82%); }
+  .root[data-ed="studio"][data-dir="signature"] .heroSig { min-height: clamp(34rem, 150cqw, 44rem); }
+  .root[data-ed="studio"][data-dir="signature"] .heroSigBody { padding-top: 12rem; }
+}
+
+@container sp (min-width: 721px) {
+  .root[data-ed="studio"][data-dir="signature"] .aboutArt { aspect-ratio: 4 / 4.4; }
+  .root[data-ed="studio"][data-dir="editorial"] .aboutArt { aspect-ratio: 3 / 4; }
+}
+.root[data-ed="studio"] .tiles [data-ph] span, .root[data-ed="studio"] .products [data-ph] span { display: none; }
+
+/* Titres : jamais de mot coupé au milieu sans trait d'union (césure française), tailles resserrées quand la colonne est étroite. */
+.root[data-ed="studio"] :is(.heroSigTitle, .heroMinTitle, .heroEdiTitle, .heroImpTitle, .heroNatTitle, .heroCorTitle, .sectionTitle, .ctaTitle, .serviceTitle) { hyphens: auto; overflow-wrap: anywhere; }
+@container sp (min-width: 721px) {
+  .root[data-ed="studio"] .heroEdi[data-photo] .heroEdiTitle { font-size: calc(clamp(2.3rem, 5.6cqw, 5.2rem) * var(--fit, 1)); }
+}
+
+/* Texte clair posé sur photographie (Signature) : léger halo local, en complément du dégradé. */
+.root[data-ed="studio"][data-dir="signature"] :is(.heroSig .eyebrow, .heroSig .lead, .heroSigTitle) { text-shadow: 0 1px 14px rgb(0 0 0 / 0.45); }

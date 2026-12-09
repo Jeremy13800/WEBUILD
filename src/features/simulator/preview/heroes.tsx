@@ -1,25 +1,28 @@
 import type { DirectionId } from "../types";
+import { personalScrim } from "../utils/media";
 import { Photo, Visual } from "./art";
-import { Actions, Btn, Eyebrow } from "./shared";
+import { Actions, Btn, Eyebrow, fitStyle } from "./shared";
 import type { PreviewProps } from "./shared";
 import s from "./preview.module.css";
 
 /** 01 — Signature : plein cadre sombre, titre monumental en bas à gauche. */
 function Signature(p: PreviewProps) {
   const { config, media, r } = p;
+  // Voile de lisibilité : propre à chaque photographie sectorielle, ou calculé d'après la luminosité de celle du visiteur.
+  const scrim = media.hero ? personalScrim(media.hero.brightness) : (p.demo?.scrim ?? 0);
   return (
     <section className={s.heroSig}>
       <div className={s.fill} aria-hidden="true">
-        <Photo asset={media.hero} demo={p.demo} small={p.small} seed={1} focus={config.heroFocus} className={s.cover} />
+        <Photo asset={media.hero} demo={p.demo} small={p.small} seed={1} focus={config.heroFocus} className={s.cover} studio={p.studio} />
         <span
           className={s.heroSigShade}
           data-photo={media.hero || p.demo ? "" : undefined}
-          style={!media.hero && p.demo?.scrim ? ({ "--photo-scrim": p.demo.scrim } as React.CSSProperties) : undefined}
+          style={scrim ? ({ "--photo-scrim": scrim } as React.CSSProperties) : undefined}
         />
       </div>
       <div className={s.heroSigBody}>
         <Eyebrow r={r} />
-        <div className={s.heroSigTitle}>{r.headline}</div>
+        <div className={s.heroSigTitle} style={fitStyle(r.headline, p.studio)}>{r.headline}</div>
         <div className={s.heroSigFoot}>
           <p className={s.lead}>{r.subheadline}</p>
           <Actions {...p} />
@@ -44,12 +47,12 @@ function Minimal(p: PreviewProps) {
     <section className={s.heroMin} data-photo={media.hero || p.demo ? "" : undefined}>
       <div className={s.heroMinText}>
         <Eyebrow r={r} />
-        <div className={s.heroMinTitle}>{r.headline}</div>
+        <div className={s.heroMinTitle} style={fitStyle(r.headline, p.studio)}>{r.headline}</div>
         <p className={s.lead}>{r.subheadline}</p>
         <Actions {...p} />
       </div>
       <div className={s.heroMinImage}>
-        <Photo asset={media.hero} demo={p.demo} small={p.small} seed={4} focus={config.heroFocus} className={s.cover} />
+        <Photo asset={media.hero} demo={p.demo} small={p.small} seed={4} focus={config.heroFocus} className={s.cover} studio={p.studio} />
       </div>
     </section>
   );
@@ -66,10 +69,10 @@ function Editorial(p: PreviewProps) {
         <span>{r.city || "Édition"}</span>
       </p>
       <div className={s.heroEdiImage}>
-        <Photo asset={media.hero} demo={p.demo} small={p.small} seed={2} focus={config.heroFocus} className={s.cover} />
+        <Photo asset={media.hero} demo={p.demo} small={p.small} seed={2} focus={config.heroFocus} className={s.cover} studio={p.studio} />
         <span className={s.caption}>{r.name}</span>
       </div>
-      <div className={s.heroEdiTitle}>{r.headline}</div>
+      <div className={s.heroEdiTitle} style={fitStyle(r.headline, p.studio)}>{r.headline}</div>
       <div className={s.heroEdiSide}>
         <p className={s.lead}>{r.subheadline}</p>
         <Actions {...p} />
@@ -85,13 +88,13 @@ function Impact(p: PreviewProps) {
     <section className={s.heroImp}>
       <div className={s.heroImpText}>
         <Eyebrow r={r} />
-        <div className={s.heroImpTitle}>{r.headline}</div>
+        <div className={s.heroImpTitle} style={fitStyle(r.headline, p.studio)}>{r.headline}</div>
         <p className={s.lead}>{r.subheadline}</p>
         <Actions {...p} />
       </div>
       <div className={s.heroImpImage}>
         <span className={s.heroImpOffset} aria-hidden="true" />
-        <Photo asset={media.hero} demo={p.demo} small={p.small} seed={3} focus={config.heroFocus} className={s.cover} />
+        <Photo asset={media.hero} demo={p.demo} small={p.small} seed={3} focus={config.heroFocus} className={s.cover} studio={p.studio} />
       </div>
       <p className={s.heroImpStrip} aria-hidden="true">
         {r.services.slice(0, 4).map((x, i) => (
@@ -109,14 +112,14 @@ function Naturel(p: PreviewProps) {
     <section className={s.heroNat}>
       <div className={s.heroNatText}>
         <Eyebrow r={r} />
-        <div className={s.heroNatTitle}>{r.headline}</div>
+        <div className={s.heroNatTitle} style={fitStyle(r.headline, p.studio)}>{r.headline}</div>
         <p className={s.lead}>{r.subheadline}</p>
         <Actions {...p} />
       </div>
       <div className={s.heroNatArt}>
         <span className={s.heroNatBlob} aria-hidden="true" />
         <div className={s.heroNatArch}>
-          <Photo asset={media.hero} demo={p.demo} small={p.small} seed={5} focus={config.heroFocus} className={s.cover} />
+          <Photo asset={media.hero} demo={p.demo} small={p.small} seed={5} focus={config.heroFocus} className={s.cover} studio={p.studio} />
         </div>
       </div>
     </section>
@@ -130,7 +133,7 @@ function Corporate(p: PreviewProps) {
     <section className={s.heroCor}>
       <div className={s.heroCorText}>
         <Eyebrow r={r} />
-        <div className={s.heroCorTitle}>{r.headline}</div>
+        <div className={s.heroCorTitle} style={fitStyle(r.headline, p.studio)}>{r.headline}</div>
         <p className={s.lead}>{r.subheadline}</p>
         <Actions {...p} />
         <ul className={s.heroCorPoints}>
@@ -141,7 +144,7 @@ function Corporate(p: PreviewProps) {
       </div>
       <div className={s.heroCorArt}>
         <div className={s.heroCorImage}>
-          <Photo asset={media.hero} demo={p.demo} small={p.small} seed={0} focus={config.heroFocus} className={s.cover} />
+          <Photo asset={media.hero} demo={p.demo} small={p.small} seed={0} focus={config.heroFocus} className={s.cover} studio={p.studio} />
         </div>
         <div className={s.heroCorCard} aria-hidden="true">
           <b>{has("devis") ? "Demande de devis" : "Contact rapide"}</b>

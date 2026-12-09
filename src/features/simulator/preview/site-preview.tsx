@@ -100,6 +100,12 @@ export interface SitePreviewProps {
   media: MediaState;
   /** Variante légère des visuels de démonstration (cadres étroits). */
   small?: boolean;
+  /**
+   * Édition « studio » (configurateur) : compositions de sections propres à chaque
+   * direction et appels à l'action sectoriels. Sans elle, le rendu historique est
+   * conservé à l'identique (démonstration de l'introduction).
+   */
+  studio?: boolean;
 }
 
 /**
@@ -107,13 +113,13 @@ export interface SitePreviewProps {
  * Mis en page par des container queries (la largeur simulée, pas celle de la
  * fenêtre, décide du layout). Aucun lien, formulaire ni script n'y est actif.
  */
-export const SitePreview = memo(function SitePreview({ config, media, small = false }: SitePreviewProps) {
+export const SitePreview = memo(function SitePreview({ config, media, small = false, studio = false }: SitePreviewProps) {
   const r = useMemo(() => resolveContent(config), [config]);
   const features = useMemo(() => new Set<FeatureId>(config.features), [config.features]);
   const has = (f: FeatureId) => features.has(f);
   const style = useMemo(() => themeStyle(config.direction, config.brand), [config.direction, config.brand]);
   const demo = useMemo(() => demoPhotoFor(config.business.industry), [config.business.industry]);
-  const props: PreviewProps = { config, media, r, has, demo, small };
+  const props: PreviewProps = { config, media, r, has, demo, small, studio };
 
   const Hero = heroes[config.direction];
   const sections = config.structure.sections.filter((id): id is Exclude<SectionId, "accueil"> => id !== "accueil");
@@ -141,7 +147,7 @@ export const SitePreview = memo(function SitePreview({ config, media, small = fa
   });
 
   return (
-    <div className={s.root} data-dir={config.direction} data-type={config.structure.type} style={style}>
+    <div className={s.root} data-dir={config.direction} data-type={config.structure.type} data-ed={studio ? "studio" : undefined} style={style}>
       <Header {...props} />
       <Hero {...props} />
       {body}

@@ -10,6 +10,7 @@ import { useSimulator } from "../state/context";
 import { STEP_COUNT } from "../state/reducer";
 import { browserStorage, clearSaved, loadSaved, save } from "../state/persistence";
 import type { SimulatorConfiguration } from "../types";
+import type { SummaryPhase } from "../steps/step-summary";
 import { ConfirmDialog } from "./confirm-dialog";
 import { Intro } from "./intro";
 import { PreviewPanel } from "./preview-panel";
@@ -42,7 +43,17 @@ export function Simulator() {
   const [persist, setPersist] = useState(false);
   const [announce, setAnnounce] = useState("");
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
+  // Phase de l'étape 7 (récapitulatif → formulaire → envoyé) : la barre d'actions persistante porte l'action principale.
+  const [summaryPhase, setSummaryPhase] = useState<SummaryPhase>("summary");
+  const [phaseStep, setPhaseStep] = useState(step);
+  if (phaseStep !== step) {
+    setPhaseStep(step);
+    setSummaryPhase("summary");
+  }
 
   // Écran étroit : bascule Personnaliser / Aperçu, format mobile par défaut.
   useEffect(() => {
@@ -57,6 +68,30 @@ export function Simulator() {
   useEffect(() => {
     setSavedConfig(loadSaved(browserStorage()));
   }, []);
+
+  // Barres collées (haut : progression et onglets ; bas : actions) : un élément qui reçoit le focus au clavier
+  // n'est jamais masqué par elles, même partiellement (WCAG 2.2 · 2.4.11). Le navigateur ne défile pas pour
+  // un élément déjà en partie visible : on le révèle ici.
+  useEffect(() => {
+    if (!started || !narrow) return;
+    const root = rootRef.current;
+    if (!root) return;
+    const onFocus = (e: FocusEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (!el || !(el instanceof HTMLElement) || el.closest("[data-sticky-bar]")) return;
+      const bars = [...root.querySelectorAll<HTMLElement>("[data-sticky-bar]")];
+      const r = el.getBoundingClientRect();
+      for (const bar of bars) {
+        const b = bar.getBoundingClientRect();
+        if (b.width === 0) continue;
+        const top = bar.dataset.stickyBar === "top";
+        if (top && r.top < b.bottom && r.bottom > b.top) window.scrollBy({ top: r.top - b.bottom - 16, behavior: "instant" });
+        if (!top && r.bottom > b.top && r.top < b.bottom) window.scrollBy({ top: r.bottom - b.top + 16, behavior: "instant" });
+      }
+    };
+    root.addEventListener("focusin", onFocus);
+    return () => root.removeEventListener("focusin", onFocus);
+  }, [started, narrow, tab]);
 
   // Dès l'entrée dans le studio, les étapes suivantes sont préchargées en tâche de fond :
   // aucune attente au changement d'étape, sans alourdir l'introduction.
@@ -91,6 +126,10 @@ export function Simulator() {
     if (!started) return;
     setAnnounce(`Étape ${step + 1} sur ${STEP_COUNT} : ${stepRegistry[step].title}`);
     headingRef.current?.focus({ preventScroll: true });
+    // Chaque étape démarre en haut : la barre d'actions (étape suivante, devis) reste donc toujours collée au bas de l'écran.
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    if (narrow && tab === "edit") panelRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- uniquement au changement d'étape
   }, [step, started]);
 
   const errors = businessErrors(config);
@@ -125,7 +164,7 @@ export function Simulator() {
       case 5:
         return <StepFeatures />;
       default:
-        return <StepSummary onEdit={go} />;
+        return <StepSummary onEdit={go} phase={summaryPhase} onPhase={setSummaryPhase} />;
     }
   })();
 
@@ -151,56 +190,72 @@ export function Simulator() {
   }
 
   const projectName = config.business.name.trim();
+  const stepper = <Stepper step={step} visited={visited} onGo={go} blockedAfter={blockedAfter} />;
+  const headActions = (
+    <div className={s.headActions}>
+      <button
+        type="button"
+        className={s.headButton}
+        onClick={() => {
+          window.scrollTo({ top: 0 });
+          setStarted(false);
+        }}
+      >
+        <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
+        <span>Introduction</span>
+      </button>
+      <button type="button" className={s.headButton} onClick={() => setConfirmReset(true)}>
+        <RotateCcw size={16} strokeWidth={2} aria-hidden="true" />
+        <span>Recommencer</span>
+      </button>
+    </div>
+  );
   const nextStep = step < STEP_COUNT - 1 ? stepRegistry[step + 1] : null;
 
   return (
-    <div className={s.workspace} data-tab={tab}>
+    <div ref={rootRef} className={s.workspace} data-tab={tab}>
       <p className={s.srOnly} role="status" aria-live="polite">
         {announce}
       </p>
 
+      {/*
+        Écran étroit : la page défile sous l'en-tête collant du site. La progression,
+        les actions globales et les onglets forment donc une barre collée sous cet
+        en-tête : aucun contrôle ne peut passer, même en partie, sous l'en-tête.
+        Seul le titre (non interactif) défile. Grand écran : disposition inchangée.
+      */}
       <div className={s.workspaceHead}>
         <div className={s.studioBrand}>
           <h1 className={s.workspaceTitle}>Votre studio de création</h1>
           <p className={s.projectName}>{projectName ? <>Projet · <b>{projectName}</b></> : "Donnez forme à votre futur site."}</p>
         </div>
-        <Stepper step={step} visited={visited} onGo={go} blockedAfter={blockedAfter} />
-        <div className={s.headActions}>
-          <button
-            type="button"
-            className={s.headButton}
-            onClick={() => {
-              window.scrollTo({ top: 0 });
-              setStarted(false);
-            }}
-          >
-            <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
-            <span>Introduction</span>
-          </button>
-          <button type="button" className={s.headButton} onClick={() => setConfirmReset(true)}>
-            <RotateCcw size={16} strokeWidth={2} aria-hidden="true" />
-            <span>Recommencer</span>
-          </button>
-        </div>
+        {!narrow && stepper}
+        {!narrow && headActions}
       </div>
 
       {narrow && (
-        <div className={s.tabs} role="group" aria-label="Mode d'affichage">
-          <button type="button" aria-pressed={tab === "edit"} onClick={() => setTab("edit")}>
-            <SlidersHorizontal size={17} strokeWidth={2} aria-hidden="true" />
-            Personnaliser
-          </button>
-          <button type="button" aria-pressed={tab === "preview"} onClick={() => setTab("preview")}>
-            <Eye size={17} strokeWidth={2} aria-hidden="true" />
-            Aperçu
-          </button>
-          <span className={s.tabsThumb} aria-hidden="true" />
+        <div className={s.workspaceBar} data-sticky-bar="top">
+          <div className={s.workspaceBarRow}>
+            {stepper}
+            {headActions}
+          </div>
+          <div className={s.tabs} role="group" aria-label="Mode d'affichage">
+            <button type="button" aria-pressed={tab === "edit"} onClick={() => setTab("edit")}>
+              <SlidersHorizontal size={17} strokeWidth={2} aria-hidden="true" />
+              Personnaliser
+            </button>
+            <button type="button" aria-pressed={tab === "preview"} onClick={() => setTab("preview")}>
+              <Eye size={17} strokeWidth={2} aria-hidden="true" />
+              Aperçu
+            </button>
+            <span className={s.tabsThumb} aria-hidden="true" />
+          </div>
         </div>
       )}
 
       <div className={s.panels}>
-        <section className={s.configPanel} aria-label="Configuration" data-active={!narrow || tab === "edit" ? "" : undefined}>
-          <div className={s.configScroll}>
+        <section ref={panelRef} className={s.configPanel} aria-label="Configuration" data-active={!narrow || tab === "edit" ? "" : undefined}>
+          <div ref={scrollRef} className={s.configScroll}>
             <div key={step} className={s.stepView}>
               <p className={s.stepKicker}>
                 Étape {stepNumber(step)} <span aria-hidden="true">/</span> {stepNumber(STEP_COUNT - 1)}
@@ -232,7 +287,7 @@ export function Simulator() {
               )}
             </div>
           </div>
-          <div className={s.stepNav}>
+          <div className={s.stepNav} data-sticky-bar="bottom">
             <button type="button" className={s.backButton} disabled={step === 0} onClick={() => go(step - 1)}>
               <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
               <span>Retour</span>
@@ -241,6 +296,11 @@ export function Simulator() {
               <KeyButton type="button" compact onClick={() => (businessOk ? go(step + 1) : (setShowErrors(true), dispatch({ type: "step", step: 0 })))}>
                 {nextStep.cta}
                 <span className={s.srOnly}>, étape suivante</span>
+              </KeyButton>
+            )}
+            {!nextStep && summaryPhase === "summary" && (
+              <KeyButton type="button" compact onClick={() => setSummaryPhase("form")}>
+                Recevoir mon devis personnalisé
               </KeyButton>
             )}
           </div>

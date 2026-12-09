@@ -135,8 +135,11 @@ const demoReqs = (reqs) => reqs.filter((u) => u.includes("/images/simulator/demo
       await p.locator(`input[name=direction][value=${dir}]`).check({ force: true });
       for (const dev of DEVICES) {
         await p.locator("input[name=device]").nth(DEVICES.indexOf(dev)).check({ force: true });
+        // Mesurer seulement une fois l'aperçu à la largeur logique du format demandé (1440 / 768 / 390 px).
+        await p.waitForFunction((w) => document.querySelector("[role=region][class*=stage]")?.style.width === `${w}px`, { desktop: 1440, tablet: 768, mobile: 390 }[dev], { timeout: 5000 });
+        await p.waitForTimeout(120);
         const isLoaded = await loaded(p);
-        const m = await stage(p).evaluate((root) => {
+        const m = await stage(p).evaluate(async (root) => {
           const hero = root.querySelector("section");
           const img = hero.querySelector("img[data-demo-photo]");
           const r = (el) => el && el.getBoundingClientRect();
@@ -144,11 +147,26 @@ const demoReqs = (reqs) => reqs.filter((u) => u.includes("/images/simulator/demo
           const a = r(hero.querySelector("[class*=actions]"));
           const h = r(hero);
           const cs = img && getComputedStyle(img);
+          // Le mot le plus long du titre tient-il sur une ligne ? (jamais de mot coupé au milieu)
+          const tEl = hero.querySelector("[class*=Title]");
+          let longWordFits = true;
+          if (tEl) {
+            const ts = getComputedStyle(tEl);
+            const g = document.createElement("canvas").getContext("2d");
+            await document.fonts.load(`${ts.fontStyle} ${ts.fontWeight} ${ts.fontSize} ${ts.fontFamily}`, tEl.textContent).catch(() => {});
+            g.font = `${ts.fontStyle} ${ts.fontWeight} ${ts.fontSize} ${ts.fontFamily}`;
+            const ls = parseFloat(ts.letterSpacing) || 0;
+            const widest = Math.max(...tEl.textContent.split(/\s+/).map((w) => g.measureText(ts.textTransform === "uppercase" ? w.toUpperCase() : w).width + ls * w.length));
+            longWordFits = widest <= tEl.clientWidth + 1;
+            window.__lw = `${Math.round(widest)} > ${tEl.clientWidth} @${ts.fontSize} fit=${ts.getPropertyValue("--fit")}`;
+          }
           return {
             dir: root.dataset.dir,
             id: img?.dataset.demoPhoto,
             ratio: img ? img.naturalWidth / img.naturalHeight : 0,
             fit: cs?.objectFit,
+            longWordFits,
+            lw: window.__lw,
             overlap: !!(t && a && t.left < a.right - 1 && a.left < t.right - 1 && t.top < a.bottom - 1 && a.top < t.bottom - 1),
             outside: [t, a].some((e) => e && (e.left < h.left - 1 || e.right > h.right + 1)),
             // Dépassement réellement visible : les conteneurs qui rognent (overflow, clip-path) ne comptent pas.
@@ -169,6 +187,7 @@ const demoReqs = (reqs) => reqs.filter((u) => u.includes("/images/simulator/demo
         if (!isLoaded) why.push("non chargée");
         if (m.fit !== "cover" || Math.abs(m.ratio - 16 / 9) > 0.01) why.push("déformation possible");
         if (m.overlap) why.push("titre/boutons se chevauchent");
+        if (!m.longWordFits) why.push(`mot du titre coupé (${m.lw})`);
         if (m.outside || m.scroll > 1 || m.page > 0) why.push(`débordement (${m.outside ? "élément hors du hero, " : ""}${m.scroll} px, page ${m.page} px)`);
         if (why.length) bad.push(`${id}/${dir}/${dev} : ${why.join(", ")}`);
       }
@@ -187,6 +206,8 @@ const demoReqs = (reqs) => reqs.filter((u) => u.includes("/images/simulator/demo
   for (const label of ["Commerce", "Immobilier", "Sport et coaching", "Automobile", "Restauration", "Tourisme et hébergement", "Associations"]) {
     await p.getByRole("radio", { name: label, exact: true }).check({ force: true });
   }
+  // L'aperçu garde la composition précédente tant que la photographie du dernier secteur n'est pas prête.
+  await p.waitForFunction(() => !document.querySelector("[role=status][data-on]") && document.querySelector("[class*=stage] [data-dir] section img[data-demo-photo=associations]"), null, { timeout: 10000 }).catch(() => {});
   ok(await loaded(p), "après 7 changements rapides : photographie chargée");
   ok((await heroImg(p).getAttribute("data-demo-photo")) === "associations", "le dernier secteur choisi l'emporte (pas d'image périmée)");
   const broken = await p.locator("img").evaluateAll((is) => is.filter((i) => i.complete && i.naturalWidth === 0 && i.getAttribute("src")).length);

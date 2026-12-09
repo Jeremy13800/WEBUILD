@@ -95,6 +95,9 @@ export function Photo({
   seed,
   focus = "center",
   className,
+  studio = false,
+  detail = false,
+  label = "Votre photo",
 }: {
   asset?: MediaAsset | null;
   demo?: DemoPhoto | null;
@@ -102,6 +105,12 @@ export function Photo({
   seed?: number;
   focus?: HeroFocus;
   className?: string;
+  /** Édition du configurateur : emplacement sobre au lieu du visuel géométrique. */
+  studio?: boolean;
+  /** Plan rapproché du visuel sectoriel (section de présentation). */
+  detail?: boolean;
+  /** Texte de l'emplacement vide (édition studio). */
+  label?: string;
 }) {
   // Visuel sectoriel qui n'a pas pu être chargé : repli sur le visuel géométrique.
   const [failed, setFailed] = useState<string | null>(null);
@@ -109,13 +118,16 @@ export function Photo({
   if (asset) {
     // Object URL local : next/image ne s'applique pas.
     // eslint-disable-next-line @next/next/no-img-element
-    return <img className={className} src={asset.url} alt="" decoding="async" style={{ objectFit: "cover", objectPosition: POSITION[focus] } as CSSProperties} />;
+    return <img className={className} src={asset.url} alt="" decoding="async" data-detail={detail || undefined} style={{ objectFit: "cover", objectPosition: POSITION[focus] } as CSSProperties} />;
   }
   if (demo && demoSrc && demoSrc !== failed) {
+    const position = `${demo.focus.x} ${FOCUS_Y[focus] ?? demo.focus.y}`;
     return (
       // Fichier statique optimisé (WebP) ; la mise à l'échelle du cadre rend next/image inutile.
+      // Édition studio : un élément par photographie (jamais l'ancienne image affichée sous un nouveau secteur).
       // eslint-disable-next-line @next/next/no-img-element
       <img
+        key={studio ? demoSrc : undefined}
         className={className}
         src={demoSrc}
         width={small ? 800 : demo.width}
@@ -124,11 +136,30 @@ export function Photo({
         decoding="async"
         onError={() => setFailed(demoSrc)}
         data-demo-photo={demo.id}
-        style={{ objectFit: "cover", objectPosition: `${demo.focus.x} ${FOCUS_Y[focus] ?? demo.focus.y}` } as CSSProperties}
+        data-detail={detail || undefined}
+        style={{ objectFit: "cover", objectPosition: position, transformOrigin: detail ? position : undefined } as CSSProperties}
       />
     );
   }
+  if (studio && !(demo && demoSrc === failed)) return <Placeholder label={label} className={className} />;
   return <Visual seed={seed} className={className} />;
+}
+
+/**
+ * Emplacement d'une photographie à venir (édition studio) : sobre, aux couleurs
+ * de la direction, sans forme décorative qui laisserait croire à un contenu.
+ */
+export function Placeholder({ label = "Votre photo", className }: { label?: string; className?: string }) {
+  return (
+    <span className={className} data-ph="" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+        <rect x="3" y="4.5" width="18" height="15" rx="1.5" />
+        <circle cx="9" cy="10" r="1.8" />
+        <path d="m21 16-5.2-5.2L6 19.5" />
+      </svg>
+      <span>{label}</span>
+    </span>
+  );
 }
 
 /** Marque un bloc comme exemple : il sera remplacé par les vrais contenus du projet. */

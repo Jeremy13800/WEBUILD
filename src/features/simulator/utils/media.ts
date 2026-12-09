@@ -91,16 +91,51 @@ export async function processImage(file: File, kind: MediaKind): Promise<MediaRe
         canvas.toBlob(resolve, keepAlpha ? "image/png" : "image/webp", 0.86),
       );
     }
+    const brightness = kind === "hero" ? measureBrightness(bitmap) : undefined;
     bitmap.close();
     if (!blob) return { ok: false, message: `« ${file.name} » n'a pas pu être préparée.` };
 
     return {
       ok: true,
-      asset: { id: nextId(kind), kind, name: file.name.slice(0, 80), width: target.width, height: target.height, url: URL.createObjectURL(blob) },
+      asset: { id: nextId(kind), kind, name: file.name.slice(0, 80), width: target.width, height: target.height, url: URL.createObjectURL(blob), brightness },
     };
   } catch {
     return { ok: false, message: `« ${file.name} » n'a pas pu être traitée.` };
   }
+}
+
+/**
+ * Luminosité des zones claires d'une image (80e centile de la luminance relative, 0 à 1),
+ * calculée sur une miniature : rien ne quitte le navigateur.
+ */
+export function measureBrightness(bitmap: ImageBitmap): number | undefined {
+  try {
+    const w = 32;
+    const h = Math.max(1, Math.round((32 * bitmap.height) / bitmap.width));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return undefined;
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h).data;
+    const lin = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    const lums: number[] = [];
+    for (let i = 0; i < data.length; i += 4) lums.push(0.2126 * lin(data[i]) + 0.7152 * lin(data[i + 1]) + 0.0722 * lin(data[i + 2]));
+    lums.sort((a, b) => a - b);
+    return lums[Math.min(lums.length - 1, Math.floor(lums.length * 0.8))];
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Voile de lisibilité (0 à 0,62) pour une photographie importée sous du texte clair (Signature) :
+ * nul pour une image sombre, maximal pour une image très claire. Inconnu : voile moyen.
+ */
+export function personalScrim(brightness: number | undefined): number {
+  if (brightness === undefined) return 0.3;
+  return Math.max(0, Math.min(0.62, (brightness - 0.12) * 0.8));
 }
 
 export function revokeAsset(asset: MediaAsset | null | undefined) {

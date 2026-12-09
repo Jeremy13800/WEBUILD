@@ -67,18 +67,18 @@ const photo = (id: DemoPhotoId, industry: IndustryId, focus: DemoPhoto["focus"],
 
 export const demoPhotos: readonly (DemoPhoto & { industry: IndustryId })[] = [
   photo("atelier-horizon", "artisanat", { x: "62%", y: "50%" }, "Villa contemporaine, béton, bois et lumière chaude"),
-  photo("commerce", "commerce", { x: "28%", y: "55%" }, "Boutique contemporaine, comptoir en pierre et étagères de produits", 0.2),
+  photo("commerce", "commerce", { x: "28%", y: "55%" }, "Boutique contemporaine, comptoir en pierre et étagères de produits", 0.08),
   photo("maison-sienne", "restauration", { x: "58%", y: "62%" }, "Assiette gastronomique dans un restaurant chaleureux"),
-  photo("immobilier", "immobilier", { x: "55%", y: "55%" }, "Séjour lumineux ouvert sur une terrasse avec piscine", 0.35),
-  photo("beaute-bien-etre", "beaute", { x: "45%", y: "60%" }, "Cabine de soins chaleureuse, table de massage et lumière douce", 0.3),
+  photo("immobilier", "immobilier", { x: "55%", y: "55%" }, "Séjour lumineux ouvert sur une terrasse avec piscine", 0.18),
+  photo("beaute-bien-etre", "beaute", { x: "45%", y: "60%" }, "Cabine de soins chaleureuse, table de massage et lumière douce", 0.12),
   photo("sport-coaching", "sport", { x: "45%", y: "55%" }, "Salle d'entraînement équipée, baignée de lumière naturelle"),
   photo("studio-eclipse", "photo", { x: "62%", y: "30%" }, "Portrait artistique en noir et blanc"),
-  photo("tourisme-hebergement", "tourisme", { x: "50%", y: "55%" }, "Terrasse méditerranéenne en pierre, vue sur la mer", 0.3),
+  photo("tourisme-hebergement", "tourisme", { x: "50%", y: "55%" }, "Terrasse méditerranéenne en pierre, vue sur la mer", 0.12),
   photo("conseil-services", "conseil", { x: "55%", y: "55%" }, "Bureau professionnel en bois sombre, lumière de fin de journée"),
-  photo("sante-professions-liberales", "sante", { x: "55%", y: "55%" }, "Cabinet de consultation lumineux et accueillant", 0.35),
+  photo("sante-professions-liberales", "sante", { x: "55%", y: "55%" }, "Cabinet de consultation lumineux et accueillant", 0.18),
   photo("automobile", "auto", { x: "80%", y: "60%" }, "Showroom automobile, berline sportive grise au premier plan"),
   photo("associations", "associations", { x: "50%", y: "30%" }, "Groupe de personnes travaillant ensemble autour d'une table"),
-  photo("autre-activite", "autre", { x: "55%", y: "50%" }, "Atelier créatif polyvalent, grande table de travail et bibliothèque", 0.15),
+  photo("autre-activite", "autre", { x: "55%", y: "50%" }, "Atelier créatif polyvalent, grande table de travail et bibliothèque", 0.06),
 ];
 
 /** Visuel de démonstration du secteur (chaque secteur en possède un). */

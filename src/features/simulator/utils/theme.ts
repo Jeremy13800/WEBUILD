@@ -104,7 +104,10 @@ export function contrastReports(direction: DirectionId, brand: BrandIdentity): C
   const t = deriveTheme(direction, brand);
   const checks: { field: "primary" | "accent"; pair: string; fg: string; bg: string; needed: number }[] = [
     { field: "primary", pair: "Couleur principale sur le fond du site", fg: brand.primary, bg: t.bg, needed: 4.5 },
-    { field: "accent", pair: "Couleur d'accentuation sur le fond du site", fg: brand.accent, bg: t.bg, needed: 3 },
+    // Aplat qui porte son propre texte : le contrôle porte sur ce texte (jamais sur le fond de la page).
+    getDirection(direction).accentRole === "fill"
+      ? { field: "accent", pair: "Texte posé sur la couleur d'accentuation", fg: t.onAccent, bg: brand.accent, needed: 4.5 }
+      : { field: "accent", pair: "Couleur d'accentuation sur le fond du site", fg: brand.accent, bg: t.bg, needed: 3 },
   ];
   return checks.map((c) => {
     const ratio = Math.round(contrastRatio(c.fg, c.bg) * 100) / 100;

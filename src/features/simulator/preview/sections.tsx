@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { getIndustry } from "../config/industries";
 import type { SectionId } from "../types";
 import { labelFor } from "../utils/resolve";
-import { Example, Photo, Visual } from "./art";
+import { Example, Photo, Placeholder, Visual } from "./art";
 import { Btn } from "./shared";
 import type { PreviewProps } from "./shared";
 import s from "./preview.module.css";
@@ -21,18 +21,32 @@ function Block({ id, title, kicker, children, tone }: { id: string; title: strin
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-function Presentation({ config, media, r, has }: PreviewProps) {
+function Presentation({ config, media, r, has, demo, studio }: PreviewProps) {
   const extra = media.extras[0] ?? null;
+  // Édition studio : la photographie principale (personnelle, sinon sectorielle) prolonge le hero en plan rapproché.
+  const asset = studio ? (extra ?? media.hero) : extra;
   return (
     <Block id="presentation" title={labelFor(config, "presentation")} kicker="À propos">
       <div className={s.about}>
         <div className={s.aboutArt}>
-          <Photo asset={extra} seed={2} className={s.cover} />
+          <Photo asset={asset} demo={studio && !media.hero ? demo : null} detail={studio && !extra} seed={2} className={s.cover} studio={studio} />
           {has("videos") && <span className={s.play} aria-hidden="true" />}
         </div>
         <div className={s.aboutText}>
           <p className={s.aboutLead}>{r.about}</p>
           {r.tagline && <p className={s.tagline}>{r.tagline}</p>}
+          {studio && (
+            <dl className={s.facts}>
+              <div>
+                <dt>Activité</dt>
+                <dd>{r.industryLabel}</dd>
+              </div>
+              <div>
+                <dt>Zone</dt>
+                <dd>{r.city || "À préciser"}</dd>
+              </div>
+            </dl>
+          )}
           <Btn kind="ghost">En savoir plus</Btn>
         </div>
       </div>
@@ -56,7 +70,7 @@ function Services({ config, r }: PreviewProps) {
   );
 }
 
-function Tiles({ id, config, media, count, kicker, caption }: PreviewProps & { id: SectionId; count: number; kicker: string; caption: string }) {
+function Tiles({ id, config, media, count, kicker, caption, studio }: PreviewProps & { id: SectionId; count: number; kicker: string; caption: string }) {
   const photos = media.extras;
   const items = Array.from({ length: Math.max(count, Math.min(photos.length, 6)) }, (_, i) => photos[i] ?? null);
   return (
@@ -64,7 +78,7 @@ function Tiles({ id, config, media, count, kicker, caption }: PreviewProps & { i
       <ul className={s.tiles} data-count={items.length}>
         {items.map((a, i) => (
           <li key={a?.id ?? i}>
-            <Photo asset={a} seed={i + 1} className={s.cover} />
+            <Photo asset={a} seed={i + 1} className={s.cover} studio={studio} label={id === "realisations" ? "Votre réalisation" : "Votre photo"} />
             {!a && <Example />}
             <span className={s.tileCaption}>{a ? a.name.replace(/\.[^.]+$/, "") : `${caption} ${pad(i + 1)}`}</span>
           </li>
@@ -74,14 +88,14 @@ function Tiles({ id, config, media, count, kicker, caption }: PreviewProps & { i
   );
 }
 
-function Team({ config }: PreviewProps) {
+function Team({ config, studio }: PreviewProps) {
   return (
     <Block id="equipe" title={labelFor(config, "equipe")} kicker="Les visages">
       <ul className={s.team}>
         {[0, 1, 2].map((i) => (
           <li key={i}>
             <span className={s.avatar}>
-              <Visual seed={i + 3} className={s.cover} />
+              {studio ? <Placeholder label="Portrait" className={s.cover} /> : <Visual seed={i + 3} className={s.cover} />}
             </span>
             <span className={s.memberName}>Prénom Nom</span>
             <span className={s.memberRole}>Fonction</span>
@@ -150,14 +164,14 @@ function Faq({ config, r, has }: PreviewProps) {
   );
 }
 
-function News({ config }: PreviewProps) {
+function News({ config, studio }: PreviewProps) {
   return (
     <Block id="actualites" title={labelFor(config, "actualites")} kicker="Journal">
       <ul className={s.news}>
         {[0, 1, 2].map((i) => (
           <li key={i}>
             <span className={s.newsArt}>
-              <Visual seed={i + 1} className={s.cover} />
+              {studio ? <Placeholder label="Image" className={s.cover} /> : <Visual seed={i + 1} className={s.cover} />}
             </span>
             <span className={s.newsDate}>Date</span>
             <span className={s.newsTitle}>Titre d&apos;un article d&apos;exemple</span>
@@ -272,7 +286,7 @@ function Infos({ config, r, has }: PreviewProps) {
   );
 }
 
-function Catalogue({ has }: PreviewProps) {
+function Catalogue({ has, studio }: PreviewProps) {
   const sell = has("vente");
   return (
     <Block id="catalogue" title="Catalogue" kicker={sell ? "Boutique" : "Catalogue"}>
@@ -280,7 +294,7 @@ function Catalogue({ has }: PreviewProps) {
         {[0, 1, 2, 3].map((i) => (
           <li key={i}>
             <span className={s.productArt}>
-              <Visual seed={i} className={s.cover} />
+              {studio ? <Placeholder label="Produit" className={s.cover} /> : <Visual seed={i} className={s.cover} />}
             </span>
             <span className={s.productName}>Produit d&apos;exemple</span>
             {sell && <span className={s.productPrice}>Prix</span>}

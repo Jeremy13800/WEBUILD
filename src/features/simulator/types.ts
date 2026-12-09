@@ -130,6 +130,8 @@ export interface MediaAsset {
   height: number;
   /** Object URL à révoquer dès que le média n'est plus utilisé. */
   url: string;
+  /** Luminosité des zones claires de la photographie (0 à 1), mesurée localement à l'import. */
+  brightness?: number;
 }
 
 export interface MediaState {

@@ -32,7 +32,7 @@ function Thumb({ direction }: { direction: DirectionId }) {
   return (
     <div ref={ref} className={s.thumb} aria-hidden="true">
       <div className={s.thumbInner} style={{ width: THUMB_WIDTH, transform: `scale(${scale})` }}>
-        <SitePreview config={config} media={state.media} />
+        <SitePreview config={config} media={state.media} studio />
       </div>
     </div>
   );

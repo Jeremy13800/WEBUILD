@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { DeviceId, MediaState, SectionId, SimulatorConfiguration } from "../types";
 import { SitePreview } from "../preview/site-preview";
+import { usePhotoSync } from "../preview/use-photo-sync";
 import s from "../simulator.module.css";
 
 export const DEVICES: Record<DeviceId, { label: string; width: number; refHeight: number; pad: number; chrome: number }> = {
@@ -100,6 +101,9 @@ export function PreviewViewport({
     el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 240, easing: "cubic-bezier(0.2, 0.75, 0.15, 1)" });
   }, [config.direction, active]);
 
+  // Changement de secteur : le nouvel ensemble (textes + photographie) s’affiche quand sa photographie est prête.
+  const { shown, pending } = usePhotoSync(config, media);
+
   const ready = box.w > 0 && box.h > 0;
   return (
     <div ref={hostRef} className={s.viewportHost} data-device={device}>
@@ -117,6 +121,15 @@ export function PreviewViewport({
               <span>{config.business.name.trim() || "votre-site"}</span>
             </div>
           )}
+          {/* Région d'état permanente : l'annonce est fiable pour les lecteurs d'écran. */}
+          <p className={s.photoPending} role="status" data-on={pending || undefined}>
+            {pending && (
+              <>
+                <span aria-hidden="true" />
+                Chargement du visuel
+              </>
+            )}
+          </p>
           <div className={s.stageClip} style={{ padding: d.pad }}>
             <div
               ref={stageRef}
@@ -129,7 +142,7 @@ export function PreviewViewport({
               style={{ width: d.width, height: logicalH, transform: `scale(${scale})`, transformOrigin: "top left" }}
             >
               <div ref={innerRef} inert>
-                <SitePreview config={config} media={media} />
+                <SitePreview config={shown} media={media} studio />
               </div>
             </div>
           </div>

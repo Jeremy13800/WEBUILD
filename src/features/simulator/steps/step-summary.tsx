@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CircleCheck, Lock, Pencil } from "lucide-react";
 import { directionShort, getDirection } from "../config/directions";
 import { featureLabel, isAdvancedFeature } from "../config/features";
@@ -17,7 +17,7 @@ import { KeyButton } from "@/components/ui/key-cta";
 import { SelectField, TextAreaField, TextField } from "../components/fields";
 import s from "../simulator.module.css";
 
-type Phase = "summary" | "form" | "done";
+export type SummaryPhase = "summary" | "form" | "done";
 
 /** Une catégorie du projet, modifiable en un geste. */
 function Tile({ title, step, children, onEdit, wide }: { title: string; step: number; children: React.ReactNode; onEdit: (step: number) => void; wide?: boolean }) {
@@ -35,7 +35,11 @@ function Tile({ title, step, children, onEdit, wide }: { title: string; step: nu
   );
 }
 
-export function StepSummary({ onEdit }: { onEdit: (step: number) => void }) {
+/**
+ * La phase est pilotée par le studio : l'action principale « Recevoir mon devis
+ * personnalisé » vit dans la barre d'actions persistante de l'étape.
+ */
+export function StepSummary({ onEdit, phase, onPhase }: { onEdit: (step: number) => void; phase: SummaryPhase; onPhase: (phase: SummaryPhase) => void }) {
   const { state, reset } = useSimulator();
   const { config, media } = state;
   const r = resolveContent(config);
@@ -43,22 +47,23 @@ export function StepSummary({ onEdit }: { onEdit: (step: number) => void }) {
   const advanced = config.features.filter(isAdvancedFeature);
   const standard = config.features.filter((f) => !isAdvancedFeature(f));
 
-  const [phase, setPhase] = useState<Phase>("summary");
   const [contact, setContact] = useState<QuoteContact>(() => emptyContact(config.business.name));
   const [touched, setTouched] = useState<Partial<Record<keyof QuoteContact, boolean>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState("");
   const formShown = useRef<number>(0);
+  const formTitle = useRef<HTMLHeadingElement>(null);
+  // Ouverture du formulaire (depuis la barre d'actions) : horodatage anti-robot et focus sur son titre.
+  useEffect(() => {
+    if (phase !== "form") return;
+    formShown.current = Date.now();
+    formTitle.current?.focus();
+  }, [phase]);
   const errors = contactErrors(contact);
   const show = (f: keyof QuoteContact) => (touched[f] ? errors[f] : undefined);
   const set = (f: keyof QuoteContact, v: string) => setContact((c) => ({ ...c, [f]: v }));
   const blur = (f: keyof QuoteContact) => setTouched((t) => ({ ...t, [f]: true }));
-
-  const openForm = () => {
-    formShown.current = Date.now();
-    setPhase("form");
-  };
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,7 +76,7 @@ export function StepSummary({ onEdit }: { onEdit: (step: number) => void }) {
     setFailure(null);
     const outcome = await submitQuote(contact, config, media, Date.now() - formShown.current, honeypot);
     setSubmitting(false);
-    if (outcome.ok) setPhase("done");
+    if (outcome.ok) onPhase("done");
     else setFailure(outcome.message);
   };
 
@@ -91,7 +96,9 @@ export function StepSummary({ onEdit }: { onEdit: (step: number) => void }) {
   if (phase === "form") {
     return (
       <form className={s.quoteForm} onSubmit={send} noValidate>
-        <h3 className={s.subTitle}>Votre demande de devis</h3>
+        <h3 ref={formTitle} tabIndex={-1} className={s.subTitle}>
+          Votre demande de devis
+        </h3>
         <p className={s.note}>
           Vous transmettez au studio la configuration ci-dessous et les coordonnées saisies, uniquement pour répondre à votre demande. Les photographies utilisées pour la simulation ne sont <b>pas</b> jointes : elles pourront être transmises ultérieurement.
         </p>
@@ -134,7 +141,7 @@ export function StepSummary({ onEdit }: { onEdit: (step: number) => void }) {
           <KeyButton type="submit" disabled={submitting} aria-disabled={submitting}>
             {submitting ? "Envoi en cours…" : "Envoyer ma demande"}
           </KeyButton>
-          <button type="button" className={s.ghostButton} onClick={() => setPhase("summary")} disabled={submitting}>
+          <button type="button" className={s.ghostButton} onClick={() => onPhase("summary")} disabled={submitting}>
             Revenir au récapitulatif
           </button>
         </div>
@@ -230,10 +237,8 @@ export function StepSummary({ onEdit }: { onEdit: (step: number) => void }) {
       </div>
 
       <p className={s.estimate}>Devis personnalisé selon votre projet.</p>
+      <p className={s.note}>Votre simulation est prête : utilisez « Recevoir mon devis personnalisé », toujours visible en bas du panneau.</p>
       <div className={s.formActions}>
-        <KeyButton type="button" onClick={openForm}>
-          Recevoir mon devis personnalisé
-        </KeyButton>
         <button type="button" className={s.ghostButton} onClick={() => onEdit(0)}>
           Continuer ma personnalisation
         </button>

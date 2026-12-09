@@ -15,6 +15,13 @@ export interface DirectionDef {
   tagline: string;
   /** Les directions sombres dérivent leur fond de la couleur secondaire. */
   mode: "dark" | "light";
+  /**
+   * Usage de la couleur d'accentuation. « fill » : elle n'est jamais un texte ni un
+   * graphique porteur de sens posé sur le fond, mais un aplat qui porte son propre
+   * texte (Impact, Naturel) : le contrôle porte alors sur ce texte. « line » : filets,
+   * pastilles et boutons posés sur le fond, contraste de 3:1 requis.
+   */
+  accentRole: "fill" | "line";
   fontPair: FontPairId;
   palettes: readonly PaletteDef[];
 }
@@ -31,6 +38,7 @@ export const directionRegistry: readonly DirectionDef[] = [
     name: "Signature",
     tagline: "Sombre, immersive, cinématographique.",
     mode: "dark",
+    accentRole: "line",
     fontPair: "moderne",
     palettes: [
       { id: "sig-acide", name: "Acide", primary: "#d4f542", secondary: "#2a2a27", accent: "#f5f4f0" },
@@ -45,12 +53,13 @@ export const directionRegistry: readonly DirectionDef[] = [
     name: "Minimal",
     tagline: "Claire, épurée, beaucoup d'air.",
     mode: "light",
+    accentRole: "line",
     fontPair: "geometrique",
     palettes: [
       { id: "min-encre", name: "Encre", primary: "#1c1c1c", secondary: "#ecebe6", accent: "#6a6a64" },
-      { id: "min-ocean", name: "Océan", primary: "#1f4e79", secondary: "#e7edf2", accent: "#7ba3c4" },
-      { id: "min-olive", name: "Olive", primary: "#4a5a2c", secondary: "#eceee2", accent: "#9aa66f" },
-      { id: "min-brique", name: "Brique", primary: "#9c3d27", secondary: "#f1e8e3", accent: "#d28b74" },
+      { id: "min-ocean", name: "Océan", primary: "#1f4e79", secondary: "#e7edf2", accent: "#5f8fb7" },
+      { id: "min-olive", name: "Olive", primary: "#4a5a2c", secondary: "#eceee2", accent: "#86925a" },
+      { id: "min-brique", name: "Brique", primary: "#9c3d27", secondary: "#f1e8e3", accent: "#c97459" },
     ],
   },
   {
@@ -59,10 +68,11 @@ export const directionRegistry: readonly DirectionDef[] = [
     name: "Editorial",
     tagline: "Mise en page de magazine, photographies en vedette.",
     mode: "light",
+    accentRole: "line",
     fontPair: "editoriale",
     palettes: [
-      { id: "edi-papier", name: "Papier", primary: "#7a1f1f", secondary: "#efe6d8", accent: "#c79a5b" },
-      { id: "edi-encre", name: "Encre bleue", primary: "#19324f", secondary: "#e9e6df", accent: "#b98b3e" },
+      { id: "edi-papier", name: "Papier", primary: "#7a1f1f", secondary: "#efe6d8", accent: "#b2813d" },
+      { id: "edi-encre", name: "Encre bleue", primary: "#19324f", secondary: "#e9e6df", accent: "#ae823a" },
       { id: "edi-sauge", name: "Sauge", primary: "#34503f", secondary: "#e8eadf", accent: "#b96a46" },
       { id: "edi-noir", name: "Noir et blanc", primary: "#111111", secondary: "#ededeb", accent: "#8a8a85" },
     ],
@@ -73,11 +83,12 @@ export const directionRegistry: readonly DirectionDef[] = [
     name: "Impact",
     tagline: "Couleurs franches, contrastes marqués, énergie.",
     mode: "light",
+    accentRole: "fill",
     fontPair: "expressive",
     palettes: [
       { id: "imp-electrique", name: "Électrique", primary: "#2b3cff", secondary: "#f2f0ea", accent: "#ffd400" },
-      { id: "imp-corail", name: "Corail", primary: "#e8452c", secondary: "#f6efe9", accent: "#1c1c1c" },
-      { id: "imp-vert", name: "Vert vif", primary: "#0a8a4a", secondary: "#eef3ea", accent: "#f2e94e" },
+      { id: "imp-corail", name: "Corail", primary: "#d43017", secondary: "#f6efe9", accent: "#1c1c1c" },
+      { id: "imp-vert", name: "Vert vif", primary: "#098045", secondary: "#eef3ea", accent: "#f2e94e" },
       { id: "imp-violet", name: "Violet", primary: "#6a2bd9", secondary: "#f1edf8", accent: "#ff8ad8" },
     ],
   },
@@ -87,6 +98,7 @@ export const directionRegistry: readonly DirectionDef[] = [
     name: "Naturel",
     tagline: "Tons doux, formes organiques, chaleur.",
     mode: "light",
+    accentRole: "fill",
     fontPair: "elegante",
     palettes: [
       { id: "nat-argile", name: "Argile", primary: "#a4553a", secondary: "#f1e4d6", accent: "#d9a77f" },
@@ -101,12 +113,13 @@ export const directionRegistry: readonly DirectionDef[] = [
     name: "Corporate",
     tagline: "Structuré, clair, rassurant.",
     mode: "light",
+    accentRole: "line",
     fontPair: "moderne",
     palettes: [
       { id: "cor-marine", name: "Marine", primary: "#143a6b", secondary: "#e6ecf3", accent: "#2e8fd0" },
-      { id: "cor-ardoise", name: "Ardoise", primary: "#2c3e50", secondary: "#e8ebee", accent: "#1fa37a" },
-      { id: "cor-bordeaux", name: "Bordeaux", primary: "#6b1f35", secondary: "#f0e8ea", accent: "#c08a3e" },
-      { id: "cor-teal", name: "Teal", primary: "#0f5c63", secondary: "#e3eeee", accent: "#e08a2d" },
+      { id: "cor-ardoise", name: "Ardoise", primary: "#2c3e50", secondary: "#e8ebee", accent: "#1d9a74" },
+      { id: "cor-bordeaux", name: "Bordeaux", primary: "#6b1f35", secondary: "#f0e8ea", accent: "#b4823a" },
+      { id: "cor-teal", name: "Teal", primary: "#0f5c63", secondary: "#e3eeee", accent: "#cb781e" },
     ],
   },
 ];
