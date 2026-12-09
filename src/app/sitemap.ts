@@ -5,7 +5,7 @@ import { projects } from "@/data/projects";
 export default function sitemap(): MetadataRoute.Sitemap {
   if (!siteConfig.url) return [];
 
-  const staticRoutes = ["", "/realisations", "/offres", "/a-propos", "/contact"].map((route) => ({
+  const staticRoutes = ["", "/realisations", "/offres", "/simulateur", "/a-propos", "/contact"].map((route) => ({
     url: `${siteConfig.url}${route}`,
     lastModified: new Date(),
     changeFrequency: "monthly" as const,

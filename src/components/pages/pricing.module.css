@@ -11,6 +11,11 @@
   transition: transform var(--dur-base) var(--ease-out);
 }
 .tier:hover { transform: translate3d(0, -0.375rem, 0); }
+/* Entrée en CSS pur : les offres sont au premier écran, elles n'attendent pas le JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+  .tier { animation: tier-in 0.8s var(--ease-out) calc(0.15s + var(--i, 0) * 90ms) backwards; }
+}
+@keyframes tier-in { from { opacity: 0; transform: translate3d(0, 2rem, 0); } }
 /* L'offre recommandée : graphite, découpée d'une marche en haut à droite. */
 .tier[data-featured] {
   background: var(--graphite);

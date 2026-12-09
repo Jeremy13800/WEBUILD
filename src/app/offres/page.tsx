@@ -4,6 +4,7 @@ import { PageHero } from "@/components/pages/page-hero";
 import { Pricing } from "@/components/pages/pricing";
 import { Faq } from "@/components/pages/faq";
 import { CtaBand } from "@/components/pages/cta-band";
+import { KeyLink } from "@/components/ui/key-cta";
 import { faqItems } from "@/data/faq";
 
 export const metadata: Metadata = {
@@ -34,6 +35,15 @@ export default function OffresPage() {
       <section className="ds-section ds-section--mineral" style={{ paddingBlock: "0 clamp(3rem, 6vw, 5rem)" }} aria-label="Les offres">
         <div className="ds-wrap">
           <Pricing />
+          <div
+            data-reveal="up"
+            style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1.25rem 2rem", marginTop: "var(--space-block)", paddingTop: "1.75rem", borderTop: "1px solid var(--line)" }}
+          >
+            <p className="ds-lead" style={{ maxWidth: "36rem" }}>
+              Pas sûr de ce qu&apos;il vous faut ? Personnalisez votre identité, explorez des directions artistiques et visualisez une première projection de votre site.
+            </p>
+            <KeyLink href="/simulateur">Imaginez votre site</KeyLink>
+          </div>
         </div>
       </section>
 

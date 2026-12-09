@@ -50,8 +50,8 @@ conditionne l'accès au contenu.
   `public/projects/<slug>/`, renseigner `nature` et `publication`.
 - Aperçu interne : actif avec `npm run dev` ; sur un build local, ajouter
   `SHOW_UNAPPROVED_PROJECTS=true`. Toujours coupé sur la production Vercel.
-- Le dossier `public/preview` reste servi par toute machine qui le contient :
-  ne pas déployer en envoyant les fichiers locaux sans l'exclure.
+- `src/middleware.ts` répond 404 à `/preview/*` (y compris via l'optimiseur
+  d'images) hors aperçu interne, même si les fichiers sont présents sur disque.
 
 ## Où modifier le contenu business
 
@@ -61,8 +61,6 @@ Tout le contenu commercial est centralisé dans `src/data/` :
 - `pricing.ts` — offres, tarifs et formule de maintenance (facilement modifiables).
 - `projects.ts` — réalisations du portfolio.
 - `faq.ts` — questions fréquentes.
-- `process.ts` — étapes du processus de travail.
-- `benefits.ts` — bénéfices mis en avant sur l'accueil.
 
 Aucune de ces informations ne doit être dupliquée en dur dans les
 composants : ils lisent tous ces fichiers.
@@ -104,3 +102,61 @@ Cherchez `TODO(client)` dans le code : nom de domaine définitif (piloté
 par `NEXT_PUBLIC_SITE_URL`), email professionnel à confirmer, éventuel
 téléphone, réseaux sociaux, forme juridique/SIRET pour les mentions
 légales et les CGV, captures d'écran des réalisations.
+
+## Simulateur de site (`/simulateur`)
+
+Outil de projection et de qualification : le visiteur configure son futur site
+(7 étapes), voit un aperçu en temps réel, puis demande un devis. Ce n'est ni un
+constructeur de sites ni un éditeur : le site final reste conçu sur mesure.
+
+```
+src/features/simulator/
+  types.ts            modèle (SimulatorConfiguration, versionné), médias locaux
+  config/             registres : secteurs, directions, polices, sections, fonctionnalités, étapes
+  schemas/            validation stricte (configuration, demande de devis) — client ET serveur
+  state/              réducteur + contexte React ; sauvegarde locale facultative
+  utils/              couleurs et contraste, thème dérivé, import d'images, e-mail de devis
+  preview/            moteur d'aperçu : composants de site réels, CSS isolé (container queries)
+  steps/ components/  interface du configurateur (identité du studio)
+  server/             protections en mémoire de la route
+src/app/simulateur/   page, layout (polices de l'aperçu, chargées sur cette route seulement), loading
+src/app/api/quote-request/route.ts   transmission de la demande de devis
+```
+
+**Étendre le simulateur** (sans réécrire l'outil) :
+
+| Pour ajouter… | Modifier |
+|---|---|
+| un secteur | une entrée dans `config/industries.ts` (+ l'identifiant dans `types.ts`) |
+| une direction artistique | `config/directions.ts`, un thème dans `utils/theme.ts`, un hero dans `preview/heroes.tsx` (+ styles `[data-dir=…]`) |
+| une section / une fonctionnalité | `config/sections.ts` / `config/features.ts`, le composant dans `preview/sections.tsx` |
+| un moteur d'estimation tarifaire | un module indépendant lisant `SimulatorConfiguration` ; rien n'est codé en dur aujourd'hui |
+| un stockage sécurisé des photographies | une route dédiée + `QuoteRequest.media` ; aujourd'hui seuls des comptes sont transmis |
+
+**Principes** : aucune donnée n'est envoyée avant la demande de devis ; les
+photographies restent des Object URLs locales (jamais transmises, 5 Mo / 7
+fichiers maximum, JPEG, PNG, WebP vérifiés sur leurs premiers octets) ; la
+sauvegarde locale est facultative et ne contient que les textes et choix ;
+aucun tarif n'est calculé (« Devis personnalisé selon votre projet »).
+
+**Aperçu** : composants React réels, isolés par CSS Modules et dimensionnés par
+des *container queries* (la largeur simulée, pas celle de la fenêtre, décide de
+la mise en page). Choisi plutôt qu'une iframe : mises à jour instantanées, défilement
+conservé, aucun canal de messages à sécuriser. Le contenu est rendu en `inert`,
+sans lien, formulaire ni script actif ; aucun `dangerouslySetInnerHTML`.
+
+**Route `/api/quote-request`** : mêmes garde-fous que `/api/contact` (503 si le
+service n'est pas configuré, type et taille du corps, validation stricte, champ
+piège, délai minimal) plus une limitation de débit et un dédoublonnage en mémoire
+(meilleur effort en serverless). Destinataire : `CONTACT_TO_EMAIL` uniquement.
+
+**Règles de pare-feu Vercel à configurer avant publication** (non modifiées ici) :
+1. *Rate limit* sur `POST /api/quote-request` : par exemple 5 requêtes / 10 min / IP
+   (comme la règle existante du formulaire de contact).
+2. Refuser `POST /api/quote-request` si `Content-Length` > 24 000.
+3. Surveiller les 429 et 502 de cette route.
+
+**Tests** : `npm test` (modèle, état, couleurs, médias, devis, route avec `fetch`
+simulé) ; navigateur : `node tests/e2e/simulator.e2e.mjs http://localhost:3210`
+après `node tests/e2e/isolated-server.mjs` (variables d'envoi vides, aucun e-mail
+possible ; Playwright n'est pas une dépendance : voir l'en-tête du script).

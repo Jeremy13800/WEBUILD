@@ -16,8 +16,7 @@ export function Pricing() {
             key={tier.slug}
             className={styles.tier}
             data-featured={tier.recommended || undefined}
-            data-reveal="up"
-            style={{ "--delay": `${i * 90}ms` } as React.CSSProperties}
+            style={{ "--i": i } as React.CSSProperties}
           >
             <div className={styles.top}>
               <h2 className={styles.name}>{tier.name}</h2>
