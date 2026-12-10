@@ -3,7 +3,7 @@ export const mainNavigation: ReadonlyArray<{ label: string; href: string; sectio
   { label: "Projets", href: "/#projets", section: "projets" },
   { label: "Services", href: "/#services", section: "services" },
   { label: "Méthode", href: "/#methode", section: "methode" },
-  { label: "Studio", href: "/#studio", section: "studio" },
+  { label: "Studio", href: "/a-propos" },
   { label: "Tarifs", href: "/offres" },
   { label: "Simulateur", href: "/simulateur" },
 ];
@@ -13,7 +13,7 @@ export const footerNavigation = {
     { label: "Projets", href: "/#projets" },
     { label: "Services", href: "/#services" },
     { label: "Méthode", href: "/#methode" },
-    { label: "Studio", href: "/#studio" },
+    { label: "Studio", href: "/a-propos" },
     { label: "Tarifs", href: "/offres" },
     { label: "Simulateur", href: "/simulateur" },
     { label: "Réalisations", href: "/realisations" },

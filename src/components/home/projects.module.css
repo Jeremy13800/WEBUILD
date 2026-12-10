@@ -187,6 +187,8 @@
 .allLink:hover svg { transform: translateX(0.25rem); }
 
 @media (max-width: 639px) {
+  .visual { aspect-ratio: 4 / 5; }
+  .screen img { object-position: center var(--focus, 0%); }
   .controls { gap: 0.75rem; }
   .prev,
   .next { width: 3.25rem; height: 3.25rem; }

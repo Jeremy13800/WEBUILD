@@ -248,6 +248,13 @@
   }
 }
 
+/* Grand écran : le propos se décale un peu vers la gauche pour s'écarter de la
+   sculpture, dont la taille et la place ne changent pas. */
+@media (min-width: 960px) {
+  .copy,
+  .arguments { translate: calc(-1 * clamp(0.5rem, 4vw - 2rem, 4rem)) 0; }
+}
+
 /* Colonne étroite : les arguments s'empilent, sans séparateur orphelin. */
 @media (min-width: 960px) and (max-width: 1199px) {
   .arguments { flex-direction: column; gap: 0.5rem; }

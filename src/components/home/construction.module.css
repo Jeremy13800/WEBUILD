@@ -74,6 +74,14 @@
 .keywords li { display: flex; align-items: center; gap: 0.5rem; }
 .keywords li::before { content: ""; width: 0.4375rem; height: 0.4375rem; background: var(--graphite); }
 
+/* Téléphone : des bandeaux, pour raccourcir le parcours. */
+@media (max-width: 639px) {
+  .figure { aspect-ratio: 2 / 1; }
+  .figure picture,
+  .figure img { height: 100%; }
+  .figure img { object-fit: cover; object-position: center 60%; }
+}
+
 @media (min-width: 640px) {
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 2rem; }
   .step { grid-template-rows: auto auto auto 1fr; }

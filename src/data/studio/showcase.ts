@@ -28,6 +28,8 @@ export interface ShowcaseProject {
   publication: { approved: boolean; approvedOn?: string };
   /** Affiché uniquement si la publication est autorisée. */
   liveUrl?: string;
+  /** Cadrage vertical de la capture mobile (0 % : le haut), quand son titre est bas. */
+  mobileFocus?: string;
   /** Mise en scène dans la galerie. */
   layout: "panorama" | "stitched" | "duo";
   theme: { material: string; ink: string; soft: string };
@@ -49,6 +51,7 @@ export const showcaseProjects: ShowcaseProject[] = [
     summary: "Un site pour présenter les films, les événements et les prises de vue d'un vidéaste.",
     nature: null,
     publication: { approved: true, approvedOn: "2026-12-10" },
+    mobileFocus: "45%",
     layout: "panorama",
     theme: { material: "#1d2b35", ink: "#eef3f5", soft: "#c2d0d8" },
     profile: { upper: 10, lower: 202, reach: 124 },

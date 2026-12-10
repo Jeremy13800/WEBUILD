@@ -1,55 +1,153 @@
-/* Section simulateur : texte et action à gauche, rendus réels à droite,
-   caractéristiques de l'outil en pied. */
-.section { padding-block: clamp(3.5rem, 4.5vw, 4.5rem); }
+/* ==========================================================================
+   Section simulateur, la pièce forte de l'accueil : sur graphite, la promesse
+   en très grand, puis un aperçu géant posé sur un socle vert acide qui porte
+   les chiffres de l'outil.
+   ========================================================================== */
+.section {
+  --plinth: clamp(7rem, 20vw, 22rem); /* hauteur dont la fenêtre mord sur le socle */
+  padding-block: clamp(4rem, 7vw, 7.5rem) 0;
+  border-top: 0.5rem solid var(--key);
+}
 
-.layout { display: grid; gap: clamp(2.5rem, 4vw, 3.5rem); }
-
-.copy { display: grid; align-content: center; justify-items: start; gap: 1.25rem; }
+.head { display: grid; justify-items: center; gap: 1.5rem; text-align: center; }
 .kicker {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  color: var(--key);
   font-size: var(--text-small);
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-.kicker::before { content: ""; flex: none; width: 0.75rem; height: 0.75rem; background: var(--key); }
+.kicker::before,
+.kicker::after { content: ""; flex: none; width: 0.75rem; height: 0.75rem; background: var(--key); }
 .title {
+  max-width: 17em;
   font-family: var(--font-title);
-  font-size: clamp(2.125rem, 1rem + 2.9vw, 3.75rem);
-  font-weight: 560;
-  letter-spacing: var(--tracking-title);
+  font-size: clamp(2.375rem, 0.9rem + 5vw, 6.5rem);
+  font-weight: 700;
+  letter-spacing: -0.048em;
   line-height: 1.02;
   text-wrap: balance;
 }
-.lead { color: var(--stone); }
+/* La promesse, en bloc vert. */
+.title em {
+  display: inline;
+  padding: 0 0.1em 0.04em;
+  background: var(--key);
+  color: var(--key-ink);
+  font-style: normal;
+  line-height: 1.2;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.pitch { display: grid; justify-items: center; gap: 1.5rem; text-align: center; }
+.pitchBelow { margin-top: 2rem; }
+.lead { max-width: 54ch; color: var(--stone); }
 .action { margin-top: 0.5rem; }
-.reassure { color: var(--stone); font-size: 0.9375rem; }
+.reassure { font-size: 0.9375rem; font-weight: 600; }
 
 /* ---------- Démonstration ---------- */
-.demo { display: grid; align-content: start; gap: var(--cut-gap); min-width: 0; margin: 0; }
+.demo {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.25rem;
+  /* La fenêtre entière tient dans la hauteur de l'écran. */
+  width: min(100%, 88rem, max(40rem, (100svh - 17rem) * 1.6));
+  min-width: 0;
+  margin: clamp(3rem, 5vw, 5rem) auto 0;
+}
 
+.controls { display: flex; align-items: end; gap: 0.75rem; }
+.choices {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choices label { display: grid; gap: 0.75rem; min-width: 0; cursor: pointer; }
+/* Au-dessus de chaque nom, le temps restant avant la direction suivante. */
+.track { position: relative; display: block; height: 5px; overflow: hidden; background: var(--graphite-line); }
+.choices input:checked ~ .track { background: color-mix(in srgb, var(--key) 35%, var(--graphite-line)); }
+.progress {
+  position: absolute;
+  inset: 0;
+  background: var(--key);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: progress 4s linear forwards;
+}
+.progress[data-paused] { animation-play-state: paused; }
+@keyframes progress { to { transform: scaleX(1); } }
+.name {
+  display: block;
+  min-height: 2rem;
+  color: var(--stone);
+  font-family: var(--font-title);
+  font-size: clamp(1rem, 0.6rem + 1.2vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  transition: color var(--dur-base);
+}
+.choices label:hover .name { color: var(--mineral); }
+.choices input:checked ~ .name { color: var(--key); }
+.choices label:has(input:focus-visible) { outline: 3px solid var(--key); outline-offset: 3px; }
+.pause {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--graphite-line);
+  background: transparent;
+  color: var(--mineral);
+  cursor: pointer;
+}
+.pause:hover { border-color: var(--key); color: var(--key); }
+
+.stage { position: relative; }
+.window {
+  min-width: 0;
+  padding: 0 0.625rem 0.625rem;
+  border: 1px solid var(--graphite-line);
+  border-radius: 10px;
+  background: var(--graphite-2);
+  box-shadow: 0 3rem 5rem -2rem rgb(0 0 0 / 0.7);
+}
+.bar { display: flex; align-items: center; gap: 0.4rem; height: 2.75rem; padding-inline: 0.25rem; }
+.bar i { width: 0.625rem; height: 0.625rem; background: var(--graphite-line); }
+.bar i:first-child { background: var(--key); }
+.bar span { margin-left: auto; color: var(--stone); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+
+.screen,
+.phone { display: grid; }
 .screen {
   position: relative;
-  display: grid;
   aspect-ratio: 3 / 4;
   width: 100%;
   max-width: 26rem;
   margin-inline: auto;
 }
-.screen > div {
+.screen > div,
+.phone > div {
   grid-area: 1 / 1;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid var(--graphite-line);
+  border-radius: 3px;
   visibility: hidden;
   /* La nouvelle composition se découvre par le haut, comme les rideaux du site. */
   clip-path: inset(0 0 100% 0);
   transition: clip-path var(--dur-slow) var(--ease-out), visibility 0s var(--dur-slow);
 }
-.screen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.screen img,
+.phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 
 .demo:has(input[value="signature"]:checked) [data-demo="signature"],
 .demo:has(input[value="editorial"]:checked) [data-demo="editorial"],
@@ -63,92 +161,86 @@
    `display` à <noscript> : script actif, son contenu est du texte brut. */
 .screen noscript > div { position: absolute; inset: 0; z-index: 1; visibility: visible; clip-path: none; overflow: hidden; }
 @supports not selector(:has(*)) {
-  .screen > div:first-child { visibility: visible; clip-path: none; }
+  .screen > div:first-child,
+  .phone > div:first-child { visibility: visible; clip-path: none; }
   .choices { display: none; }
 }
 
-/* La clef, encastrée dans l'angle de l'écran. */
-.key {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  width: 2rem;
-  height: 2rem;
-  background: var(--key);
-  outline: var(--cut-gap) solid var(--graphite);
-}
+.phone { display: none; }
 
-.choices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--cut-gap);
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.choices label { display: grid; gap: 0.5rem; min-width: 0; cursor: pointer; }
-.thumb {
-  display: block;
-  aspect-ratio: 5 / 3;
-  overflow: hidden;
-  opacity: 0.55;
-  transition: opacity var(--dur-base) var(--ease-out);
-}
-.thumb picture { display: contents; }
-.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
-.name {
-  display: block;
-  padding-top: 0.375rem;
-  border-top: 3px solid var(--graphite-line);
-  color: var(--stone);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-.choices label:hover .thumb { opacity: 0.85; }
-.choices input:checked ~ .thumb { opacity: 1; }
-.choices input:checked ~ .name { border-color: var(--key); color: var(--mineral); }
-.choices input:focus-visible ~ .thumb { opacity: 1; }
-.choices label:has(input:focus-visible) { outline: 3px solid var(--key); outline-offset: 4px; }
+/* Posée sur le socle vert, toujours plus haut qu'elle. */
+.caption { color: var(--graphite); font-size: 0.8125rem; font-weight: 600; }
 
-.caption { color: var(--stone); font-size: 0.8125rem; }
-
-/* ---------- Caractéristiques et positionnement ---------- */
-.foot {
-  display: grid;
-  gap: 1.5rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--graphite-line);
+/* ---------- Socle vert : les chiffres et la seconde invitation ---------- */
+.floor {
+  margin-top: calc(-1 * var(--plinth));
+  padding-block: calc(var(--plinth) + clamp(3rem, 5vw, 5rem)) clamp(3.5rem, 6vw, 6rem);
 }
-.facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 1.5rem;
-  list-style: none;
-}
-.facts li { display: flex; align-items: baseline; gap: 0.5rem; }
+.foot { display: grid; gap: clamp(2.5rem, 4vw, 4rem); }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; list-style: none; }
+.facts li { display: grid; align-content: start; gap: 0.75rem; padding-top: 1.25rem; border-top: 3px solid var(--graphite); }
 .facts b {
-  color: var(--key);
   font-family: var(--font-title);
-  font-size: 1.875rem;
-  font-weight: 600;
-  line-height: 1;
+  font-size: clamp(4rem, 8vw, 8.5rem);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 0.82;
 }
-.facts span { font-size: 0.875rem; line-height: 1.3; }
-.note { max-width: 52ch; color: var(--stone); font-size: 0.9375rem; }
+.facts span { font-size: clamp(0.9375rem, 0.7rem + 0.6vw, 1.25rem); font-weight: 600; line-height: 1.3; }
+.closing { display: grid; justify-items: start; gap: 1.5rem; }
+.note { max-width: 52ch; font-size: var(--text-lead); font-weight: 500; }
 
 @media (min-width: 640px) {
+  .action :global(.key-cta) { --cta-h: 4.75rem; --key-w: 4.75rem; font-size: 1.3125rem; }
   .screen { aspect-ratio: 16 / 10; max-width: none; }
-  .facts { display: flex; flex-wrap: wrap; gap: 1rem 2.25rem; }
+  /* Le format téléphone, en même temps que l'ordinateur. */
+  .phone {
+    position: absolute;
+    right: -1rem;
+    bottom: -2rem;
+    z-index: 2;
+    display: grid;
+    width: 19%;
+    aspect-ratio: 3 / 4;
+    padding: 0.4rem;
+    border: 1px solid var(--graphite-line);
+    border-radius: 16px;
+    background: var(--graphite);
+    box-shadow: -1rem 2rem 3rem -1rem rgb(0 0 0 / 0.65);
+  }
+  .phone > div { border-radius: 10px; }
+  .caption { max-width: 70%; margin-top: 1rem; }
+  .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (min-width: 960px) {
-  .layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2.5rem, 4vw, 4.5rem); row-gap: 1.75rem; }
-  .thumb { aspect-ratio: 12 / 5; }
-  .foot { grid-column: 1 / -1; padding-top: 1.25rem; }
+  /* La promesse tient sur sa propre ligne, d'un seul bloc. */
+  .title em { display: block; width: fit-content; margin: 0.08em auto 0; white-space: nowrap; }
+  .title { font-size: min(6rem, 5.9vw); }
+  .phone { right: -2.5rem; bottom: -3rem; }
+  .closing { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3rem; }
 }
 
-@media (min-width: 1200px) {
-  .foot { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); align-items: center; }
+/* ---------- Téléphone : l'aperçu juste après le titre, section resserrée ---------- */
+@media (max-width: 639px) {
+  .section { --plinth: 0rem; padding-top: 3rem; }
+  .kicker { font-size: 0.8125rem; letter-spacing: 0.08em; }
+  .pitchAbove { display: none; }
+  .demo { margin-top: 2rem; }
+  .caption { color: var(--stone); }
+  .floor { padding-block: 2.5rem 3rem; margin-top: 3rem; }
+  .foot { gap: 2rem; }
+  .facts { gap: 1.25rem 1.5rem; }
+  .facts li { gap: 0.375rem; padding-top: 0.75rem; }
+  .facts b { font-size: 2.75rem; }
+  .closing { gap: 1.25rem; }
+  .note { font-size: 0.9375rem; }
+}
+@media (min-width: 640px) {
+  .pitchBelow { display: none; }
+}
+@media (max-width: 399px) {
+  /* Les libellés des boutons tiennent sur une ligne. */
+  .action :global(.key-cta) { --key-w: 3.25rem; font-size: 1rem; }
+  .action :global(.key-cta__label) { padding-inline: 1rem 0.75rem; white-space: nowrap; }
 }

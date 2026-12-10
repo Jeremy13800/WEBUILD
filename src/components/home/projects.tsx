@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { brand } from "@/config/brand";
 import { getProjectBySlug } from "@/data/projects";
@@ -71,6 +71,19 @@ export function Projects({ projects }: { projects: VisibleProject[] }) {
   );
 }
 
+/** Capture sur ordinateur ou, sous 640 px, capture mobile (lisible sans zoom). */
+function Screen({ name, desktop, mobile }: { name: string; desktop: string; mobile: string }) {
+  const alt = `${name}, capture du site`;
+  const { props } = getImageProps({ src: desktop, alt, fill: true, sizes: "(min-width: 960px) 46vw, 90vw" });
+  const { props: phone } = getImageProps({ src: mobile, alt, width: 780, height: 1688, sizes: "90vw" });
+  return (
+    <picture>
+      <source media="(max-width: 639px)" srcSet={phone.srcSet} sizes={phone.sizes} />
+      <img {...props} alt={alt} />
+    </picture>
+  );
+}
+
 function Card({ project }: { project: VisibleProject }) {
   const { media, name, slug, publication, nature, liveUrl } = project;
   // Le lien n'existe que si une étude de cas a réellement été rédigée (data/projects.ts).
@@ -82,8 +95,8 @@ function Card({ project }: { project: VisibleProject }) {
         <div className={styles.backdrop}>
           <Image src={media.ambient} alt="" fill sizes="(min-width: 960px) 78vw, 90vw" />
         </div>
-        <div className={styles.screen}>
-          <Image src={media.desktop} alt={`${name}, capture du site sur ordinateur`} fill sizes="(min-width: 960px) 46vw, 90vw" />
+        <div className={styles.screen} style={{ "--focus": project.mobileFocus } as React.CSSProperties}>
+          <Screen name={name} desktop={media.desktop} mobile={media.mobile} />
         </div>
       </div>
 

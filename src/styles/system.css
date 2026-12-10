@@ -22,8 +22,6 @@
 .ds-section--white { background: var(--white); color: var(--graphite); }
 .ds-section--graphite { background: var(--graphite); color: var(--mineral); }
 .ds-section--key { background: var(--key); color: var(--key-ink); }
-/* Accueil : deux sections minérales se suivent, un seul espacement entre elles. */
-#methode + #studio { padding-top: 0; }
 
 .ds-head {
   display: grid;

@@ -34,7 +34,22 @@
 .brand:hover .mark rect { transform: rotate(90deg); }
 
 .nav { display: none; }
-.contact { display: none; }
+/* Petit écran : « Contact » reste à portée, sans sa clef ; le menu ouvert a le sien. */
+.contact { flex: none; }
+@media (max-width: 959px) {
+  .bar { gap: 0.75rem; }
+  .contact :global(.key-cta__key) { display: none; }
+  .header:has([aria-expanded="true"]) .contact { display: none; }
+}
+@media (max-width: 479px) {
+  /* Le mot « Menu » reste lu par les lecteurs d'écran. */
+  .toggle { justify-content: center; min-width: 2.75rem; padding-left: 0; }
+  .toggle > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 359px) {
+  .bar { gap: 0.5rem; }
+  .brand { gap: 0.5rem; font-size: 1rem; }
+}
 
 /* Entrée : la navigation se pose la première. */
 @media (prefers-reduced-motion: no-preference) {
@@ -121,7 +136,7 @@
   .nav { display: flex; gap: clamp(1.25rem, 2.6vw, 2.5rem); font-size: 0.9688rem; }
   .nav a { font-weight: 500; }
   .nav a:not(:hover, :focus-visible, [aria-current])::after { transform: scaleX(0); }
-  .contact { display: inline-flex; margin-left: clamp(0rem, 1vw, 1rem); }
+  .contact { margin-left: clamp(0rem, 1vw, 1rem); }
   .toggle,
   .menu { display: none; }
 }

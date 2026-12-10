@@ -6,7 +6,6 @@ import { SimulatorPreview } from "@/components/home/simulator-preview";
 import { Projects } from "@/components/home/projects";
 import { Atelier } from "@/components/home/atelier";
 import { Construction } from "@/components/home/construction";
-import { About } from "@/components/home/about";
 import { Contact } from "@/components/home/contact";
 
 export const metadata: Metadata = {
@@ -24,7 +23,6 @@ export default function HomePage() {
       <Projects projects={projects} />
       <Atelier />
       <Construction />
-      <About />
       <Contact />
     </>
   );

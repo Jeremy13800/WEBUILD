@@ -55,7 +55,7 @@ const two = (n: number) => String(n).padStart(2, "0");
 /**
  * « L'Atelier » : six expertises que le visiteur explore à son rythme, au survol
  * ou au clic (aucun défilement automatique). Un seul balisage pour deux compositions : accordéon
- * sur petit écran ; sur grand écran, la liste à gauche et les détails empilés
+ * sur petit écran, où retoucher l'expertise ouverte la referme ; sur grand écran, la liste à gauche et les détails empilés
  * dans la même case à droite, dont la hauteur ne change donc jamais.
  */
 export function Atelier() {
@@ -69,7 +69,7 @@ export function Atelier() {
 
   const prepare = (...indexes: number[]) =>
     setReady((list) => {
-      const added = indexes.filter((i) => i < expertises.length && !list.includes(i));
+      const added = indexes.filter((i) => i >= 0 && i < expertises.length && !list.includes(i));
       return added.length ? [...list, ...added] : list;
     });
 
@@ -92,8 +92,16 @@ export function Atelier() {
 
   // L'expertise affichée et la suivante sont prêtes à l'avance.
   useEffect(() => {
-    if (near) prepare(wanted, wanted + 1);
+    if (near && wanted >= 0) prepare(wanted, wanted + 1);
   }, [near, wanted]);
+
+  // Tout refermé sur petit écran puis écran élargi : la colonne de droite n'est jamais vide.
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 960px)");
+    const reopen = () => wide.matches && setWanted((value) => Math.max(value, 0));
+    wide.addEventListener("change", reopen);
+    return () => wide.removeEventListener("change", reopen);
+  }, []);
 
   // Le changement attend le décodage du visuel (une seconde au plus) : jamais d'écran vide.
   useEffect(() => {
@@ -119,6 +127,13 @@ export function Atelier() {
         if (button && button.getBoundingClientRect().top < 80) button.scrollIntoView({ block: "start", behavior: "smooth" });
       }, 460);
     }
+  }
+
+  function onClick(index: number) {
+    if (index !== wanted || !window.matchMedia("(max-width: 959px)").matches) return select(index);
+    // Accordéon : toucher l'expertise ouverte la referme, sans attendre de visuel.
+    setWanted(-1);
+    setActive(-1);
   }
 
   /**
@@ -170,7 +185,7 @@ export function Atelier() {
                   className={styles.trigger}
                   aria-expanded={index === wanted}
                   aria-controls={`detail-${item.id}`}
-                  onClick={() => select(index)}
+                  onClick={() => onClick(index)}
                   onKeyDown={(event) => onKeyDown(event, index)}
                   onPointerMove={(event) => onHover(event, index)}
                   onFocus={() => near && prepare(index)}
