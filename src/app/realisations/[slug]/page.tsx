@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { projects, getProjectBySlug, conceptDisclaimer } from "@/data/projects";
+import { projects, getProjectBySlug } from "@/data/projects";
 import { siteConfig } from "@/data/site";
 import { canonicalFor } from "@/lib/seo";
 import { PageHero } from "@/components/pages/page-hero";
@@ -19,10 +19,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const project = getProjectBySlug(slug);
   if (!project) return {};
 
-  const isConcept = project.status === "concept";
   return {
-    title: `${project.name} — ${isConcept ? "Projet concept de site" : "Site internet"} pour ${project.metier.toLowerCase()}`,
-    description: isConcept ? `${project.summary} ${conceptDisclaimer}` : project.summary,
+    title: `${project.name} — ${project.metier}`,
+    description: project.summary,
     alternates: canonicalFor(`/realisations/${project.slug}`),
   };
 }
@@ -40,21 +39,20 @@ function CaseStudy({ project, next }: { project: Project; next: Project }) {
   return (
     <>
       <PageHero
-        kicker={`${project.metier} · ${project.ville}`}
+        kicker={[project.metier, project.ville].filter(Boolean).join(" · ")}
         lines={[project.name]}
         intro={<p>{project.summary}</p>}
       >
         <div className={styles.actions}>
           <Link href="/realisations" className="step-link">
-            <span aria-hidden="true">←</span> Toutes les réalisations
+            <span aria-hidden="true">←</span> Les projets sélectionnés
           </Link>
           {project.liveUrl && (
             <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="step-link">
-              Voir la démonstration en ligne <span aria-hidden="true">↗</span>
+              Voir le site en ligne <span aria-hidden="true">↗</span>
             </a>
           )}
         </div>
-        {project.status === "concept" && <p className={styles.disclaimer}>{conceptDisclaimer}</p>}
       </PageHero>
 
       <section className="ds-section ds-section--mineral" style={{ paddingTop: 0 }} aria-label="Le site">

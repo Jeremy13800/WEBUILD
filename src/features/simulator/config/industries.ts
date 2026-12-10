@@ -17,6 +17,13 @@ export interface IndustryProfile {
   noun: string;
 }
 
+/**
+ * Configuration initiale : uniquement des sections complètes sans contenu du
+ * visiteur. Réalisations, galerie, équipe, avis, tarifs, FAQ, actualités et
+ * infos pratiques s'activent aux étapes « Structure » et « Fonctionnalités » ;
+ * les fonctionnalités qui ajoutent un bloc (galerie, portfolio, blog) ne sont
+ * pas suggérées d'office pour la même raison.
+ */
 const base: SectionId[] = ["accueil", "presentation", "services", "contact"];
 
 export const industryRegistry: readonly IndustryProfile[] = [
@@ -34,8 +41,8 @@ export const industryRegistry: readonly IndustryProfile[] = [
     ],
     ctaLabel: "Demander un devis",
     labels: { realisations: "Nos réalisations" },
-    defaultSections: [...base, "realisations", "avis"],
-    suggestedFeatures: ["formulaire", "appel", "devis", "carte", "galerie-photo"],
+    defaultSections: base,
+    suggestedFeatures: ["formulaire", "appel", "devis", "carte"],
     noun: "chantier",
   },
   {
@@ -52,8 +59,8 @@ export const industryRegistry: readonly IndustryProfile[] = [
     ],
     ctaLabel: "Découvrir la boutique",
     labels: { realisations: "Notre sélection", galerie: "En boutique" },
-    defaultSections: [...base, "galerie", "infos"],
-    suggestedFeatures: ["formulaire", "carte", "reseaux", "galerie-photo"],
+    defaultSections: base,
+    suggestedFeatures: ["formulaire", "carte", "reseaux"],
     noun: "commande",
   },
   {
@@ -70,8 +77,8 @@ export const industryRegistry: readonly IndustryProfile[] = [
     ],
     ctaLabel: "Réserver une table",
     labels: { realisations: "La carte", galerie: "L'ambiance", services: "Notre cuisine" },
-    defaultSections: [...base, "galerie", "infos", "avis"],
-    suggestedFeatures: ["reservation", "appel", "carte", "reseaux", "galerie-photo"],
+    defaultSections: base,
+    suggestedFeatures: ["reservation", "appel", "carte", "reseaux"],
     noun: "réservation",
   },
   {
@@ -88,8 +95,8 @@ export const industryRegistry: readonly IndustryProfile[] = [
     ],
     ctaLabel: "Parler de mon projet",
     labels: { realisations: "Nos biens", galerie: "En images" },
-    defaultSections: [...base, "realisations", "equipe", "avis"],
-    suggestedFeatures: ["formulaire", "appel", "rendez-vous", "carte", "portfolio"],
+    defaultSections: base,
+    suggestedFeatures: ["formulaire", "appel", "rendez-vous", "carte"],
     noun: "projet",
   },
   {
@@ -106,8 +113,8 @@ export const industryRegistry: readonly IndustryProfile[] = [
     ],
     ctaLabel: "Prendre rendez-vous",
     labels: { realisations: "L'univers", services: "Nos soins" },
-    defaultSections: [...base, "galerie", "tarifs", "infos"],
-    suggestedFeatures: ["rendez-vous", "appel", "reseaux", "galerie-photo", "carte"],
+    defaultSections: base,
+    suggestedFeatures: ["rendez-vous", "appel", "reseaux", "carte"],
     noun: "rendez-vous",
   },
   {
@@ -124,7 +131,7 @@ export const industryRegistry: readonly IndustryProfile[] = [
     ],
     ctaLabel: "Réserver une séance",
     labels: { realisations: "Transformations", services: "Programmes" },
-    defaultSections: [...base, "tarifs", "equipe", "faq"],
+    defaultSections: base,
     suggestedFeatures: ["reservation", "rendez-vous", "whatsapp", "reseaux", "videos"],
     noun: "séance",
   },
@@ -142,8 +149,8 @@ export const industryRegistry: readonly IndustryProfile[] = [
     ],
     ctaLabel: "Discuter de mon projet",
     labels: { realisations: "Portfolio", galerie: "Séries", services: "Prestations" },
-    defaultSections: ["accueil", "galerie", "presentation", "services", "contact"],
-    suggestedFeatures: ["portfolio", "galerie-photo", "videos", "formulaire", "reseaux"],
+    defaultSections: base,
+    suggestedFeatures: ["videos", "formulaire", "reseaux"],
     noun: "séance",
   },
   {
@@ -160,8 +167,8 @@ export const industryRegistry: readonly IndustryProfile[] = [
     ],
     ctaLabel: "Vérifier les disponibilités",
     labels: { realisations: "Les hébergements", galerie: "Le lieu" },
-    defaultSections: [...base, "galerie", "infos", "avis", "faq"],
-    suggestedFeatures: ["reservation", "carte", "galerie-photo", "multilingue", "reseaux"],
+    defaultSections: base,
+    suggestedFeatures: ["reservation", "carte", "multilingue", "reseaux"],
     noun: "séjour",
   },
   {
@@ -178,8 +185,8 @@ export const industryRegistry: readonly IndustryProfile[] = [
     ],
     ctaLabel: "Prendre contact",
     labels: { realisations: "Références", presentation: "Notre approche" },
-    defaultSections: [...base, "equipe", "faq", "actualites"],
-    suggestedFeatures: ["formulaire", "rendez-vous", "blog", "faq-interactive"],
+    defaultSections: base,
+    suggestedFeatures: ["formulaire", "rendez-vous", "faq-interactive"],
     noun: "mission",
   },
   {
@@ -196,7 +203,7 @@ export const industryRegistry: readonly IndustryProfile[] = [
     ],
     ctaLabel: "Prendre rendez-vous",
     labels: { presentation: "Le cabinet", services: "Prises en charge" },
-    defaultSections: [...base, "equipe", "infos", "faq"],
+    defaultSections: base,
     suggestedFeatures: ["rendez-vous", "appel", "carte", "faq-interactive"],
     noun: "consultation",
   },
@@ -214,8 +221,8 @@ export const industryRegistry: readonly IndustryProfile[] = [
     ],
     ctaLabel: "Demander un devis",
     labels: { realisations: "Véhicules", services: "L'atelier" },
-    defaultSections: [...base, "realisations", "infos", "avis"],
-    suggestedFeatures: ["devis", "rendez-vous", "appel", "carte", "galerie-photo"],
+    defaultSections: base,
+    suggestedFeatures: ["devis", "rendez-vous", "appel", "carte"],
     noun: "intervention",
   },
   {
@@ -232,8 +239,8 @@ export const industryRegistry: readonly IndustryProfile[] = [
     ],
     ctaLabel: "Nous rejoindre",
     labels: { realisations: "Nos actions", services: "S'engager" },
-    defaultSections: [...base, "actualites", "galerie", "equipe"],
-    suggestedFeatures: ["formulaire", "blog", "reseaux", "galerie-photo", "carte"],
+    defaultSections: base,
+    suggestedFeatures: ["formulaire", "reseaux", "carte"],
     noun: "adhésion",
   },
   {

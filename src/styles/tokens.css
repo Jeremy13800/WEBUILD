@@ -6,7 +6,7 @@
    Points de rupture (les media queries ne lisent pas les variables CSS) :
      sm  640px   deux colonnes simples
      md  960px   grandes compositions asymétriques
-     lg 1100px   hero complet (sélecteur de projets en haut à droite)
+     lg 1100px   escalier de la méthode
    ========================================================================== */
 :root {
   /* Couleurs de marque */

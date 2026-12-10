@@ -7,7 +7,7 @@ import { STORAGE_KEY, clearSaved, loadSaved, save } from "@/features/simulator/s
 import { checkImageFile, fitWithin, sniffImageType, MEDIA_LIMITS } from "@/features/simulator/utils/media";
 import { validateConfiguration } from "@/features/simulator/schemas/configuration";
 import { getDirection } from "@/features/simulator/config/directions";
-import { getIndustry } from "@/features/simulator/config/industries";
+import { getIndustry, industryRegistry } from "@/features/simulator/config/industries";
 import type { MediaAsset } from "@/features/simulator/types";
 
 const run = (state: SimulatorState, ...actions: SimulatorAction[]) => actions.reduce(reducer, state);
@@ -22,6 +22,27 @@ describe("réducteur du simulateur", () => {
     assert.deepEqual(s.config.features, [...getIndustry("restauration").suggestedFeatures]);
     assert.equal(s.config.business.name, "Chez Léon");
     assert.equal(s.config.content.headline, "Mon titre");
+  });
+
+  it("configuration initiale : aucune section ni fonctionnalité qui afficherait un bloc vide", () => {
+    const needContent = ["realisations", "galerie", "equipe", "avis", "tarifs", "faq", "actualites", "infos"];
+    for (const ind of industryRegistry) {
+      assert.deepEqual(ind.defaultSections, ["accueil", "presentation", "services", "contact"], ind.id);
+      for (const f of ["galerie-photo", "portfolio", "blog", "catalogue", "vente"] as const) assert.ok(!ind.suggestedFeatures.includes(f), `${ind.id} : ${f}`);
+    }
+    assert.ok(!initialState().config.structure.sections.some((s) => needContent.includes(s)));
+  });
+
+  it("changer de secteur ne retire jamais les sections ni les fonctionnalités choisies", () => {
+    const s = run(initialState(), { type: "toggleSection", id: "galerie" }, { type: "toggleFeature", id: "blog" });
+    const next = run(s, { type: "industry", industry: "restauration" });
+    assert.deepEqual(next.config.structure.sections, s.config.structure.sections);
+    assert.deepEqual(next.config.features, s.config.features);
+  });
+
+  it("une section ajoutée se place avant « Contact » quand il ferme la page", () => {
+    const s = run(initialState(), { type: "toggleSection", id: "avis" });
+    assert.deepEqual(s.config.structure.sections, ["accueil", "presentation", "services", "avis", "contact"]);
   });
 
   it("change de direction à répétition sans perdre les informations", () => {

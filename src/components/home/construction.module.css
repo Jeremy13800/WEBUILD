@@ -1,0 +1,151 @@
+/* ==========================================================================
+   « La Construction ». Petit écran : un parcours vertical, un visuel par étape,
+   relié par un fil vert dans la marge. Dès 640 px : deux par rangée. Dès
+   1024 px : le panorama, les étapes calées sur leurs sculptures.
+   ========================================================================== */
+.section {
+  --dur-reveal: 550ms;
+  padding-block: clamp(3.5rem, 5vw, 5.5rem) clamp(4.5rem, 7vw, 7.5rem);
+}
+
+/* ---------- En-tête ---------- */
+.head { position: relative; z-index: 2; display: grid; gap: 1.5rem; }
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.kicker::before { content: ""; flex: none; width: 1.375rem; height: 1.375rem; background: var(--key); }
+.title {
+  font-family: var(--font-title);
+  font-size: clamp(2.75rem, 5.6vw, 6.25rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+.title > span { display: block; }
+.title em { display: inline-block; padding: 0 0.14em 0.1em 0.12em; background: var(--key); font-style: normal; line-height: 0.98; }
+.intro { max-width: 40ch; font-size: var(--text-lead); line-height: 1.5; }
+
+/* ---------- Parcours vertical ---------- */
+.work { margin-top: 2.5rem; }
+.panorama { display: none; }
+.steps { display: grid; gap: 2.75rem; padding-inline: var(--pad); list-style: none; }
+.step { position: relative; display: grid; align-content: start; padding-left: 1.75rem; }
+/* Le fil : dans la marge, jamais sur le texte ni sur l'image. Il rejoint l'étape suivante. */
+.step::before {
+  content: "";
+  position: absolute;
+  top: 0.9rem;
+  bottom: -2.75rem;
+  left: 0.3125rem;
+  width: 2px;
+  background: var(--key);
+  transform-origin: top;
+}
+.step:last-child::before { bottom: 0; }
+.step::after { content: ""; position: absolute; top: 0.55rem; left: 0; width: 0.75rem; height: 0.75rem; background: var(--key); }
+:global(html[data-motion="on"]) .step::before { transition: transform 0.6s var(--ease-out) var(--delay, 0ms); }
+:global(html[data-motion="on"]) .step:not([data-visible])::before { transform: scaleY(0); }
+
+.name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-family: var(--font-title);
+  font-size: clamp(1.75rem, 7vw, 2.25rem);
+  font-weight: 660;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.number { color: var(--stone-ink); font-weight: 560; }
+.icon { display: none; }
+.figure { margin-top: 1rem; overflow: hidden; border-radius: 2px; }
+/* Ratio d'origine de chaque visuel : entier, et la place est réservée. */
+.figure picture,
+.figure img { display: block; width: 100%; height: auto; }
+.text { max-width: 46ch; margin-top: 1rem; line-height: 1.55; }
+.keywords { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.35rem 1.25rem; margin-top: 0.875rem; list-style: none; font-size: var(--text-small); font-weight: 600; }
+.keywords li { display: flex; align-items: center; gap: 0.5rem; }
+.keywords li::before { content: ""; width: 0.4375rem; height: 0.4375rem; background: var(--graphite); }
+
+@media (min-width: 640px) {
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 2rem; }
+  .step { grid-template-rows: auto auto auto 1fr; }
+  .step::before { bottom: 0; }
+  /* Les ratios diffèrent d'un visuel à l'autre : même cadre, aligné sur le sol. */
+  .figure { display: grid; align-items: end; aspect-ratio: 4 / 3; }
+}
+
+@media (min-width: 960px) {
+  .head { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: clamp(2.5rem, 5vw, 5.5rem); }
+  .intro { margin-bottom: 0.5rem; padding: 0.5rem 0 0.5rem clamp(1.5rem, 3vw, 3.5rem); border-left: 1.5px solid var(--graphite); }
+}
+
+/* ---------- Grand écran : le panorama ---------- */
+@media (min-width: 1024px) {
+  .section { overflow: clip; }
+  .work { margin: 3rem 0 0; }
+  /* La boîte garde le repère du panorama d'origine (2173 × 724) pour les numéros. */
+  .panorama { position: relative; display: block; aspect-ratio: 2173 / 724; }
+  /* L'image est le panorama dont le mur a été prolongé de 600 px vers le haut
+     (design/etendre-panorama.cjs) : elle remonte derrière le titre jusqu'au
+     minéral. Aucune retouche de couleur ; seul le sol se fond avant les textes. */
+  .scene {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: calc(100% * 1324 / 724);
+    -webkit-mask-image: linear-gradient(180deg, #000 85.2%, rgb(0 0 0 / 0.35) 92.4%, transparent 98.4%);
+    mask-image: linear-gradient(180deg, #000 85.2%, rgb(0 0 0 / 0.35) 92.4%, transparent 98.4%);
+  }
+  .scene picture,
+  .scene img { display: block; width: 100%; height: 100%; }
+
+  /* Grands numéros, posés au-dessus de chaque sculpture. */
+  .marker {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    color: rgb(20 20 20 / 0.5);
+    font-family: var(--font-title);
+    font-size: clamp(3.5rem, 6.4vw, 7.5rem);
+    font-weight: 660;
+    letter-spacing: -0.045em;
+    line-height: 0.8;
+    translate: 0 -100%;
+  }
+  .marker[data-step="1"] { --x: max(var(--pad), 2.2%); --y: 41%; }
+  .marker[data-step="2"] { --x: 27.3%; --y: 33%; }
+  .marker[data-step="3"] { --x: 50.5%; --y: 20%; }
+  .marker[data-step="4"] { --x: 72%; --y: 12.5%; }
+
+  /* Les colonnes suivent les sculptures : 2 %, 27,3 %, 50,5 % et 73,5 %. */
+  .steps {
+    position: relative;
+    z-index: 1;
+    grid-template-columns: 27.3% 23.2% 23% 26.5%;
+    gap: 0;
+    margin-top: -3.5%;
+    padding: 0;
+  }
+  .step { grid-template-rows: auto auto 1fr; padding: 0 clamp(1rem, 2vw, 2rem) 0 0; }
+  .step:first-child { padding-left: max(var(--pad), 8%); }
+  .step:last-child { padding-right: var(--pad); }
+  .step::after { display: none; }
+  /* Séparateur fin entre deux étapes. */
+  .step::before { top: 0.5rem; bottom: 0.25rem; left: -1.25rem; width: 1px; background: var(--line); }
+  .step:first-child::before { display: none; }
+  :global(html[data-motion="on"]) .step:not([data-visible])::before { transform: none; }
+  .name { display: grid; gap: 0.75rem; justify-items: start; font-size: clamp(1.625rem, 2.1vw, 2.375rem); }
+  .icon { display: block; }
+  .number,
+  .figure { display: none; }
+  .text { margin-top: 0.75rem; font-size: clamp(0.9375rem, 1.05vw, 1.125rem); }
+}

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { canonicalFor } from "@/lib/seo";
-import { projects, conceptDisclaimerPlural } from "@/data/projects";
-import { getShowcase } from "@/lib/showcase.server";
+import { projects } from "@/data/projects";
+import { showcaseProjects } from "@/data/studio/showcase";
 import { PageHero } from "@/components/pages/page-hero";
 import { CtaBand } from "@/components/pages/cta-band";
 import styles from "@/components/pages/work.module.css";
@@ -12,50 +12,25 @@ export const metadata: Metadata = {
   alternates: canonicalFor("/realisations"),
   title: "Réalisations",
   description:
-    "Les projets du studio : concepts et réalisations de sites internet, avec leur objectif, leur approche et leur démonstration en ligne.",
+    "Les projets sélectionnés du studio : Auprodio, MyPlayerTwo et Myzis & Compagnie, avec leur objectif, leur approche et leur design.",
 };
 
 const natureLabel = { client: "Projet client", concept: "Projet concept", personnel: "Projet personnel", contribution: "Contribution" } as const;
 
-export default function RealisationsPage() {
-  // Aperçu interne : visible en local uniquement, jamais en public (voir lib/showcase.ts).
-  const preview = getShowcase();
+/** La nature d'un projet n'est affichée que si elle est renseignée. */
+const natureOf = (slug: string) => showcaseProjects.find((p) => p.slug === slug)?.nature;
 
+export default function RealisationsPage() {
   return (
     <>
       <PageHero
-        kicker="Réalisations"
+        kicker="Projets sélectionnés"
         lines={["Des projets,", "un même soin."]}
-        intro={
-          <>
-            <p>Chaque projet indique sa nature : projet client, personnel ou concept. Rien n&apos;est présenté comme ce qu&apos;il n&apos;est pas.</p>
-            <p>{conceptDisclaimerPlural}</p>
-          </>
-        }
+        intro={<p>Trois projets, trois univers. Chacun avec son objectif, son approche et ses choix de design.</p>}
       />
 
       <section className="ds-section ds-section--mineral" style={{ paddingTop: 0 }} aria-label="Liste des projets">
         <div className="ds-wrap">
-          {preview.length > 0 && (
-            <div className={styles.preview} data-reveal="up">
-              <p className="ds-tag">Aperçu interne : ces projets ne sont pas publics tant que leur autorisation n&apos;est pas confirmée.</p>
-              <ul>
-                {preview.map((p, i) => (
-                  <li key={p.slug}>
-                    <Image src={p.media.desktop} alt="" width={1080} height={675} sizes="(min-width: 960px) 30vw, 90vw" priority={i === 0} />
-                    <p>
-                      <strong>{p.name}</strong>
-                      <span>
-                        {p.universe} · {p.object}
-                        {p.nature ? ` · ${natureLabel[p.nature]}` : " · nature à confirmer"}
-                      </span>
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
           {projects.length > 0 ? (
             <ol className={styles.list}>
               {projects.map((project, i) => (
@@ -97,8 +72,8 @@ export default function RealisationsPage() {
                   <div className={styles.copy} data-reveal="up" style={{ "--delay": "120ms" } as React.CSSProperties}>
                     <p className={styles.meta}>
                       <span>{String(i + 1).padStart(2, "0")}</span>
-                      {project.metier} · {project.ville}
-                      <b>{natureLabel[project.status as keyof typeof natureLabel] ?? "Projet"}</b>
+                      {[project.metier, project.ville].filter(Boolean).join(" · ")}
+                      {natureOf(project.slug) && <b>{natureLabel[natureOf(project.slug)!]}</b>}
                     </p>
                     <h2 className="ds-h3">{project.name}</h2>
                     <p className={styles.summary}>{project.objectif}</p>

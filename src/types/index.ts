@@ -3,8 +3,6 @@
  * que data/ et components/ pointent vers la même définition.
  */
 
-export type ProjectStatus = "concept" | "client";
-
 export interface ProjectPaletteSwatch {
   /** Couleur CSS (hex/rgb) — reprise fidèlement de la charte réelle du projet. */
   color: string;
@@ -16,9 +14,8 @@ export interface Project {
   slug: string;
   name: string;
   metier: string;
-  ville: string;
-  /** Statut affiché honnêtement : "concept" tant qu'il ne s'agit pas d'un client confirmé. */
-  status: ProjectStatus;
+  /** Absente tant que la localisation n'est pas confirmée. */
+  ville?: string;
   /** Résumé une ligne pour les vignettes / cartes. */
   summary: string;
   objectif: string;

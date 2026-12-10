@@ -1,145 +1,250 @@
 /* ==========================================================================
-   Galerie éditoriale : trois compositions différentes, une même grammaire
-   (la coupe en marche, la matière du projet, les deux écrans).
+   Galerie des projets : en-tête éditorial, une grande carte, ses voisines
+   entrevues, et l'accès à toutes les réalisations.
    ========================================================================== */
-.list { display: grid; }
-.empty {
-  display: grid;
-  justify-items: start;
-  gap: 2rem;
-  padding: clamp(2rem, 6vw, 5rem);
-  border: 2px dashed var(--graphite);
-}
-.empty p { max-width: 24ch; }
+.section { padding-block: clamp(3.5rem, 5vw, 5.5rem) clamp(3rem, 4vw, 4.5rem); }
 
-.work {
-  position: relative;
-  display: grid;
-  background: var(--material);
-  color: var(--ink);
+/* ---------- En-tête ---------- */
+.head { position: relative; display: grid; gap: 1.5rem; margin-bottom: clamp(2rem, 3.5vw, 3.5rem); }
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-bottom: 1.25rem;
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
-.text {
-  display: grid;
-  align-content: start;
-  gap: 1.75rem;
-  padding: clamp(2.75rem, 6vw, 5.5rem) var(--pad) clamp(1.5rem, 3vw, 2.75rem);
-}
-.name {
+.kicker::before { content: ""; flex: none; width: 1rem; height: 1rem; background: var(--key); }
+.title {
   font-family: var(--font-title);
-  font-size: clamp(2.5rem, 7vw, 6.75rem);
-  font-weight: 560;
+  font-size: clamp(2.625rem, 5vw, 5.25rem);
+  font-weight: 700;
   letter-spacing: -0.045em;
-  line-height: 0.92;
-  overflow-wrap: anywhere;
+  line-height: 1.08;
 }
-.pending { margin-top: 1.25rem; }
-.text :global(.step-link) { margin-top: 1rem; }
+.title > span { display: block; }
+.title em { display: inline-block; padding: 0 0.12em 0.08em 0.08em; background: var(--key); font-style: normal; line-height: 1; }
+.intro { display: grid; justify-items: start; align-content: center; gap: 0.875rem; }
+.intro > p:first-child { max-width: 38ch; color: var(--stone-ink); font-size: var(--text-lead); line-height: 1.5; }
 
-.stage { position: relative; min-width: 0; }
-.curtain { position: absolute; inset: 0; }
-.scene { position: absolute; inset: 0; overflow: hidden; }
-.picture { position: absolute; inset: 0; }
-.picture img,
-.half img { object-fit: cover; }
-.key {
-  position: absolute;
-  width: clamp(2.75rem, 6vw, 5.75rem);
-  aspect-ratio: 1;
-  background: var(--key);
-  transition: transform var(--dur-reveal) var(--ease-out) 300ms;
+.controls { display: flex; align-items: center; gap: 1rem; }
+.arrows { display: flex; gap: inherit; }
+.prev,
+.next {
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border: 2px solid var(--graphite);
+  color: var(--graphite);
+  cursor: pointer;
+  transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
-.work:hover .key { transform: rotate(90deg); }
-
-.screens { position: relative; padding: clamp(1.25rem, 3vw, 2.5rem) var(--pad) clamp(2.75rem, 6vw, 5.5rem); }
-.desktop,
-.phone {
-  position: relative;
-  overflow: hidden;
-  background: var(--graphite);
-  box-shadow: 0 2.5rem 3.5rem -1.75rem rgba(0, 0, 0, 0.5);
-}
-.desktop { width: 86%; aspect-ratio: 16 / 10; }
-.phone {
-  position: absolute;
-  right: var(--pad);
-  bottom: clamp(1.5rem, 4vw, 3.5rem);
-  width: 23%;
-  max-width: 15rem;
-  aspect-ratio: 390 / 844;
-  border: clamp(3px, 0.45vw, 7px) solid var(--graphite);
-}
-.desktop img,
-.phone img { object-fit: cover; object-position: top center; transition: transform var(--dur-reveal) var(--ease-out); }
-.desktop:hover img,
-.phone:hover img { transform: scale(1.035); }
-.screens { min-height: 0; }
-
-/* ---------- Audiovisuel : une bande panoramique, coupe presque plate ---------- */
-.panorama .stage { aspect-ratio: 4 / 3; }
-.panorama .scene { clip-path: polygon(0 2.5rem, 58% 2.5rem, 62% 1.5rem, 62% 0, 100% 0, 100% 100%, 0 100%); }
-.panorama .picture { filter: brightness(1.85) saturate(1.05); }
-.panorama .key { top: 0; left: calc(62% - clamp(1.375rem, 3vw, 2.875rem)); }
-
-/* ---------- Artisanat : image macro, coupe cousue ---------- */
-.stitched .stage { aspect-ratio: 4 / 5; order: -1; }
-.stitched .scene { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3rem), 56% calc(100% - 2rem), 56% 100%, 0 calc(100% - 1rem)); }
-.stitched .picture img { object-position: 76% center; }
-.stitch { display: none; }
-
-/* ---------- Application et lancement : deux pièces qui se rejoignent ---------- */
-.duo .stage { aspect-ratio: 4 / 5; }
-.duo .picture,
-.duo .half { filter: saturate(1.08); }
-.duo .picture { clip-path: polygon(0 0, 66% 0, 61% 44%, 70% 44%, 65% 100%, 0 100%); }
-.half {
+.prev { background: transparent; }
+.next { background: var(--key); border-color: var(--key); }
+.prev:hover:not(:disabled),
+.next:hover:not(:disabled) { background: var(--graphite); border-color: var(--graphite); color: var(--mineral); }
+.prev:disabled,
+.next:disabled { opacity: 0.35; cursor: default; }
+.counter { margin-left: auto; font-size: 1rem; color: var(--stone-ink); font-weight: 600; }
+.counter b { color: var(--graphite); }
+.counter span { display: flex; gap: 0.25rem; margin-top: 0.5rem; }
+.counter i { position: relative; width: 1.5rem; height: 0.3125rem; overflow: hidden; background: var(--line); transition: background-color var(--dur-base) var(--ease-out); }
+.counter i[data-on] { background: var(--key); }
+/* Défilement automatique : le segment courant se remplit pendant l'affichage. */
+.counter i[data-on][data-auto] { background: color-mix(in srgb, var(--key) 45%, var(--line)); }
+.progress {
   position: absolute;
   inset: 0;
-  clip-path: polygon(calc(66% + 0.625rem) 0, 100% 0, 100% 100%, calc(65% + 0.625rem) 100%, calc(70% + 0.625rem) 44%, calc(61% + 0.625rem) 44%);
-  transition: transform var(--dur-reveal) var(--ease-out) 200ms;
+  background: var(--key);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: progress 5s linear forwards;
 }
-.duo .picture img,
-.half img { object-position: 82% center; }
-.duo .key { left: calc(65.5% - clamp(1.375rem, 3vw, 2.875rem) + 0.3125rem); top: calc(44% - clamp(1.375rem, 3vw, 2.875rem)); }
-/* La profondeur au défilement désalignerait les deux moitiés. */
-.duo .picture { animation: none; }
-:global(html[data-motion="on"]) .duo .stage:not([data-visible]) .half { transform: translate3d(3rem, 0, 0); }
-:global(html[data-motion="on"]) .duo .stage:not([data-visible]) .key { transform: rotate(-90deg) scale(0.4); }
+.progress[data-paused] { animation-play-state: paused; }
+@keyframes progress { to { transform: scaleX(1); } }
+.pause {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--graphite);
+  cursor: pointer;
+}
+.pause:hover { background: var(--mineral-2); }
 
+/* ---------- Piste ---------- */
+.track {
+  --card-w: 86%;
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.5rem calc((100% - var(--card-w)) / 2) 2rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+.track::-webkit-scrollbar { display: none; }
+/* Pendant la transition animée, l'accroche ne doit pas contrarier le mouvement. */
+.track[data-moving] { scroll-snap-type: none; }
+.track:focus-visible { outline: 3px solid var(--graphite); outline-offset: -3px; }
+.track[data-single] { overflow: visible; justify-content: center; }
+/* Le padding en % de la piste fixe la largeur utile : une carte la remplit. */
+.slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.slide > div { display: grid; height: 100%; transition: transform 0.8s var(--ease-in-out); will-change: transform; }
+.slide[data-side] { cursor: pointer; }
+
+/* ---------- Carte : visuel d'abord, informations dessous ---------- */
+.card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--graphite);
+  color: var(--mineral);
+  box-shadow: 0 1.5rem 2.5rem -1.5rem rgb(20 20 20 / 0.45);
+}
+.visual { position: relative; aspect-ratio: 16 / 10; }
+.backdrop { display: none; }
+.screen { position: absolute; inset: 0; overflow: hidden; }
+.screen img { object-fit: cover; object-position: top; }
+.text { display: grid; align-content: start; justify-items: start; padding: 1.5rem 1.25rem 1.75rem; }
+.name {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-title);
+  font-size: clamp(1.75rem, 3.2vw, 3rem);
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.name::before { content: ""; flex: none; width: 0.875rem; height: 0.875rem; background: var(--key); }
+.sector { margin-top: 0.5rem; color: #d0cfc9; font-size: 1rem; line-height: 1.4; }
+.nature { margin-top: 0.75rem; padding: 0.2rem 0.6rem; border: 1px solid var(--graphite-line); color: var(--stone); font-size: 0.8125rem; }
+.summary { max-width: 34ch; margin-top: 1rem; font-size: 1.0625rem; line-height: 1.5; }
+.summary::before { content: ""; display: block; width: 4rem; height: 3px; margin-bottom: 1rem; background: var(--key); }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.25rem; }
+.caseLink,
+.soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 3.375rem;
+  padding-inline: 1.375rem;
+  border: 2px solid var(--mineral);
+  font-family: var(--font-title);
+  font-weight: 640;
+}
+.caseLink { transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out); }
+.caseLink:hover { background: var(--mineral); color: var(--graphite); }
+.soon { border: 1.5px dashed var(--stone); color: var(--stone); font-weight: 560; }
+
+.empty {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  padding: clamp(2rem, 5vw, 4rem);
+  border-radius: 6px;
+  background: var(--graphite);
+  color: var(--mineral);
+}
+.empty p { max-width: 24ch; font-family: var(--font-title); font-size: var(--text-h3); font-weight: 560; letter-spacing: -0.028em; line-height: 1.1; }
+
+/* ---------- Toutes les réalisations : un bouton entre deux filets ---------- */
+.all { display: flex; align-items: center; justify-content: center; gap: 3.5rem; margin-top: clamp(1rem, 2vw, 2rem); }
+.all::before,
+.all::after { content: ""; flex: 1; height: 1px; background: var(--stone); opacity: 0.5; }
+.allLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
+  min-height: 4rem;
+  padding-inline: 2.5rem;
+  border: 2px solid var(--graphite);
+  font-family: var(--font-title);
+  font-size: 1.125rem;
+  font-weight: 640;
+  transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+}
+.allLink:hover { background: var(--graphite); color: var(--mineral); }
+.allLink svg { flex: none; transition: transform var(--dur-base) var(--ease-out); }
+.allLink:hover svg { transform: translateX(0.25rem); }
+
+@media (max-width: 639px) {
+  .controls { gap: 0.75rem; }
+  .prev,
+  .next { width: 3.25rem; height: 3.25rem; }
+  .counter { margin-left: auto; }
+  .all::before,
+  .all::after { display: none; }
+  .allLink { width: 100%; gap: 0.75rem; padding-inline: 1rem; font-size: 1rem; }
+}
+
+/* ---------- Grand écran : texte sur un pan coupé, capture à droite ---------- */
 @media (min-width: 960px) {
-  .panorama {
-    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
-    grid-template-areas: "text text" "stage stage" "screens screens";
-  }
-  .panorama .text { grid-area: text; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 3rem; }
-  .panorama .stage { grid-area: stage; aspect-ratio: 2.39 / 1; }
-  .panorama .scene { clip-path: polygon(0 3.5rem, 58% 3.5rem, 62% 2rem, 62% 0, 100% 0, 100% 100%, 0 100%); }
-  .panorama .screens { grid-area: screens; width: 100%; max-width: 80rem; margin-inline: auto; }
-  .panorama .desktop { width: 80%; }
+  .head { grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; column-gap: clamp(2rem, 4vw, 5rem); }
+  .intro { padding: 0.5rem 0 0.5rem clamp(1.5rem, 2.5vw, 2.5rem); border-left: 2px solid var(--graphite); margin-bottom: 0.25rem; }
+  .controls { padding-bottom: 0.5rem; }
+  .counter { margin-left: 0.75rem; }
+  .track { --card-w: min(78%, 88rem); gap: 1.5rem; }
+  /* Réduites vers la carte centrale. Une translation, et non un changement
+     d'origine : elle s'anime, rien ne saute quand la carte change de côté. */
+  .slide[data-side="left"] > div { transform: translateX(5%) scale(0.9); }
+  .slide[data-side="right"] > div { transform: translateX(-5%) scale(0.9); }
 
-  .stitched {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    grid-template-rows: auto 1fr;
+  .card { display: block; height: clamp(27rem, 33vw, 35rem); }
+  .visual { position: absolute; inset: 0; aspect-ratio: auto; }
+  .backdrop { position: absolute; inset: 0; display: block; }
+  .backdrop img { object-fit: cover; }
+  /* La capture réelle, posée à plat sur le décor du site, entière et non déformée. */
+  .screen {
+    inset: auto;
+    top: 50%;
+    right: 3%;
+    width: min(53%, calc(clamp(27rem, 33vw, 35rem) * 0.82 * 1.6));
+    aspect-ratio: 16 / 10;
+    border-radius: 6px;
+    box-shadow: 0 2rem 3rem -1rem rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.14);
+    translate: 0 -50%;
   }
-  .stitched .stage { grid-column: 1; grid-row: 1 / 3; aspect-ratio: auto; min-height: 46rem; order: 0; }
-  .stitched .text { grid-column: 2; grid-row: 1; padding-left: calc(var(--pad) * 0.8); }
-  .stitched .screens { grid-column: 2; grid-row: 2; align-self: center; padding-left: calc(var(--pad) * 0.8); }
-  .stitched .scene { clip-path: polygon(0 0, 100% 0, calc(100% - 3.5rem) 44%, 100% 44%, calc(100% - 3.5rem) 100%, 0 100%); }
-  .stitch { display: block; position: absolute; top: 0; right: 0.75rem; width: 3.5rem; height: 100%; overflow: visible; }
-  .stitch path {
-    fill: none;
-    stroke: #8a4b33;
-    stroke-width: 2.5;
-    stroke-dasharray: 12 10;
-    stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
+  .text {
+    position: relative;
+    height: 100%;
+    width: 42%;
+    align-content: center;
+    padding: 2rem 3rem 2rem clamp(2rem, 3.5vw, 3.5rem);
   }
-
-  .duo {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
-    grid-template-rows: auto 1fr;
+  /* Le pan graphite, coupé en biais : la même pente que sur la maquette. */
+  .text::before {
+    content: "";
+    position: absolute;
+    inset: 0 -8% 0 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(20 20 20 / 0.97) 55%, rgb(20 20 20 / 0.86));
+    clip-path: polygon(0 0, 100% 0, 68% 100%, 0 100%);
   }
-  .duo .text { grid-column: 1; grid-row: 1; }
-  .duo .screens { grid-column: 1; grid-row: 2; align-self: end; }
-  .duo .stage { grid-column: 2; grid-row: 1 / 3; aspect-ratio: auto; min-height: 48rem; }
-  .duo .name { font-size: clamp(2.5rem, 5.2vw, 5.25rem); }
+  .text { isolation: isolate; }
+}
+/* La capture passe à droite du texte, sans le recouvrir. */
+@media (min-width: 960px) and (max-width: 1279px) {
+  .text { width: 46%; padding-right: 1.5rem; }
+  .screen { width: 50%; right: 2.5%; }
+  .head { grid-template-columns: auto minmax(0, 1fr); }
+  .controls { grid-column: 1 / -1; }
 }

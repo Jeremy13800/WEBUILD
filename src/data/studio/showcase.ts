@@ -1,5 +1,5 @@
 /**
- * Projets présentés sur l'accueil.
+ * Projets présentés dans la galerie de l'accueil.
  *
  * RÈGLE : un projet n'apparaît en public que si `publication.approved` vaut
  * `true`, après accord écrit de son propriétaire. Tant que c'est `false`, il
@@ -22,6 +22,8 @@ export interface ShowcaseProject {
   shortName: string;
   universe: string;
   object: string;
+  /** Une phrase factuelle, sans résultat ni témoignage. */
+  summary: string;
   nature: ProjectNature | null;
   publication: { approved: boolean; approvedOn?: string };
   /** Affiché uniquement si la publication est autorisée. */
@@ -30,7 +32,7 @@ export interface ShowcaseProject {
   layout: "panorama" | "stitched" | "duo";
   theme: { material: string; ink: string; soft: string };
   /**
-   * Profil de la coupe dans le hero : hauteurs des deux paliers et longueur
+   * Profil d'une coupe (inutilisé depuis le hero « L'assemblage ») : hauteurs des deux paliers et longueur
    * des faces inclinées (reach). La moyenne des paliers reste à 106 pour que le
    * bouton, centré sur la marche, ne bouge pas d'un projet à l'autre.
    */
@@ -39,25 +41,14 @@ export interface ShowcaseProject {
 
 export const showcaseProjects: ShowcaseProject[] = [
   {
-    slug: "myzis",
-    name: "Myzis & Compagnie",
-    shortName: "Myzis",
-    universe: "Artisanat et création",
-    object: "Crochet et couture",
-    nature: null,
-    publication: { approved: false },
-    layout: "stitched",
-    theme: { material: "#e3d1bb", ink: "#2c2018", soft: "#4f3d2f" },
-    profile: { upper: 6, lower: 206, reach: 96 },
-  },
-  {
     slug: "auprodio",
     name: "Auprodio",
     shortName: "Auprodio",
     universe: "Audiovisuel",
     object: "Site d'un vidéaste",
+    summary: "Un site pour présenter les films, les événements et les prises de vue d'un vidéaste.",
     nature: null,
-    publication: { approved: false },
+    publication: { approved: true, approvedOn: "2026-12-10" },
     layout: "panorama",
     theme: { material: "#1d2b35", ink: "#eef3f5", soft: "#c2d0d8" },
     profile: { upper: 10, lower: 202, reach: 124 },
@@ -68,10 +59,24 @@ export const showcaseProjects: ShowcaseProject[] = [
     shortName: "MyPlayerTwo",
     universe: "Rencontre, 18 ans et plus",
     object: "Page de lancement",
+    summary: "La page de lancement d'une application de rencontre autour des passions geek, avec sa liste d'attente.",
     nature: null,
-    publication: { approved: false },
+    publication: { approved: true, approvedOn: "2026-12-10" },
     layout: "duo",
     theme: { material: "#1a0f36", ink: "#f2ecfd", soft: "#c9bcec" },
     profile: { upper: 2, lower: 210, reach: 72 },
+  },
+  {
+    slug: "myzis",
+    name: "Myzis & Compagnie",
+    shortName: "Myzis",
+    universe: "Artisanat et création",
+    object: "Crochet et couture",
+    summary: "Un site pour découvrir et acheter des créations faites main, au crochet et en couture.",
+    nature: null,
+    publication: { approved: true, approvedOn: "2026-12-10" },
+    layout: "stitched",
+    theme: { material: "#e3d1bb", ink: "#2c2018", soft: "#4f3d2f" },
+    profile: { upper: 6, lower: 206, reach: 96 },
   },
 ];

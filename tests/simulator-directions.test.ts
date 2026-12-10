@@ -105,19 +105,21 @@ describe("appels à l'action sectoriels", () => {
   });
 
   it("exemples de la mission", () => {
-    const pair = (id: IndustryId) => {
+    const pair = (id: IndustryId, ...added: SectionId[]) => {
       const ind = getIndustry(id);
-      return [ind.ctaLabel, secondaryCta(withSections(id, [...ind.defaultSections], [...ind.suggestedFeatures]), ind.ctaLabel)?.label];
+      return [ind.ctaLabel, secondaryCta(withSections(id, [...ind.defaultSections, ...added], [...ind.suggestedFeatures]), ind.ctaLabel)?.label];
     };
     assert.deepEqual(pair("artisanat"), ["Demander un devis", "Découvrir nos services"]);
     assert.deepEqual(pair("sport"), ["Réserver une séance", "Découvrir les programmes"]);
-    assert.deepEqual(pair("photo"), ["Discuter de mon projet", "Voir le portfolio"]);
-    assert.deepEqual(pair("auto"), ["Demander un devis", "Découvrir les véhicules"]);
-    // Sans section « hébergements », le bouton vise la section affichée la plus pertinente ; avec elle, il la vise.
-    assert.deepEqual(pair("tourisme"), ["Vérifier les disponibilités", "Découvrir le lieu"]);
-    const t = getIndustry("tourisme");
-    assert.equal(secondaryCta(withSections("tourisme", [...t.defaultSections, "realisations"], [...t.suggestedFeatures]), t.ctaLabel)?.label, "Découvrir les hébergements");
-    assert.deepEqual(pair("immobilier"), ["Parler de mon projet", "Découvrir les biens"]);
+    // Par défaut, le bouton vise une section présente ; la section sectorielle activée, il la vise.
+    assert.deepEqual(pair("photo"), ["Discuter de mon projet", "Découvrir les prestations"]);
+    assert.deepEqual(pair("photo", "realisations"), ["Discuter de mon projet", "Voir le portfolio"]);
+    assert.deepEqual(pair("auto"), ["Demander un devis", "Découvrir l'atelier"]);
+    assert.deepEqual(pair("auto", "realisations"), ["Demander un devis", "Découvrir les véhicules"]);
+    assert.deepEqual(pair("tourisme", "galerie"), ["Vérifier les disponibilités", "Découvrir le lieu"]);
+    assert.deepEqual(pair("tourisme", "realisations"), ["Vérifier les disponibilités", "Découvrir les hébergements"]);
+    assert.deepEqual(pair("immobilier"), ["Parler de mon projet", "Découvrir nos services"]);
+    assert.deepEqual(pair("immobilier", "realisations"), ["Parler de mon projet", "Découvrir les biens"]);
   });
 
   it("jamais de bouton vers une section absente", () => {

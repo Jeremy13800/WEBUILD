@@ -1,0 +1,194 @@
+/* ==========================================================================
+   « L'Atelier ». Petit écran : un accordéon. Grand écran : liste à gauche,
+   grand visuel et détail à droite, jusqu'au bord de la fenêtre.
+   ========================================================================== */
+.section { padding-block: clamp(3.5rem, 4.5vw, 4.5rem) clamp(3.5rem, 5vw, 5rem); }
+
+.board {
+  --pad-x: var(--pad);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding-inline: var(--pad-x);
+}
+
+.head { margin-bottom: 2rem; }
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.kicker::before { content: ""; flex: none; width: 1.125rem; height: 1.125rem; background: var(--key); }
+.title {
+  font-family: var(--font-title);
+  font-size: clamp(2.25rem, 10.4vw, 4.5rem);
+  font-weight: 660;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+.title > span { display: block; }
+.title em { display: inline-block; padding: 0 0.12em 0.1em 0.1em; background: var(--key); color: var(--key-ink); font-style: normal; line-height: 1; }
+.intro { max-width: 52ch; margin-top: 1.25rem; color: #c9c8c2; font-size: clamp(1rem, 0.9rem + 0.35vw, 1.25rem); line-height: 1.5; }
+
+/* ---------- Liste ---------- */
+.item { scroll-margin-top: calc(var(--header-h) + 0.5rem); border-bottom: 1px solid var(--graphite-line); }
+.trigger {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  min-height: 4.75rem;
+  padding: 0.75rem 0.875rem 0.75rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--mineral);
+  text-align: left;
+  cursor: pointer;
+  scroll-margin-top: calc(var(--header-h) + 0.5rem);
+  transition: background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+}
+.trigger::before {
+  content: "";
+  position: absolute;
+  inset: -1px auto -1px -1px;
+  width: 4px;
+  border-radius: 4px 0 0 4px;
+  background: var(--key);
+  transform: scaleY(0);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.trigger:hover { background: rgb(245 244 240 / 0.05); }
+.trigger:focus-visible { outline: 3px solid var(--key); outline-offset: -3px; }
+.trigger[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--key) 45%, transparent);
+  background: color-mix(in srgb, var(--key) 9%, var(--graphite));
+}
+.trigger[aria-expanded="true"]::before { transform: none; }
+.number {
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  border-right: 1px solid var(--graphite-line);
+  font-family: var(--font-title);
+  font-size: 1.5rem;
+  font-weight: 600;
+  transition: color var(--dur-base);
+}
+.trigger[aria-expanded="true"] .number { color: var(--key); }
+.label { display: grid; gap: 0.2rem; padding-inline: 1rem 0.5rem; }
+.name { font-family: var(--font-title); font-size: 1.125rem; font-weight: 660; letter-spacing: -0.015em; line-height: 1.2; }
+.teaser { color: #b6b5af; font-size: 0.9375rem; font-weight: 400; line-height: 1.35; }
+/* Accordéon : la flèche pointe vers le détail, qui s'ouvre dessous. */
+.arrow { color: var(--stone); transition: transform var(--dur-base) var(--ease-out), color var(--dur-base); }
+.trigger[aria-expanded="true"] .arrow { color: var(--key); transform: rotate(90deg); }
+
+/* ---------- Détail : replié, puis ouvert sans hauteur fixe ---------- */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition: grid-template-rows 0.42s var(--ease-in-out), opacity 0.4s ease, visibility 0s 0.42s;
+}
+.panel[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+  transition: grid-template-rows 0.42s var(--ease-in-out), opacity 0.4s ease, visibility 0s;
+}
+.inner { min-height: 0; overflow: hidden; }
+/* Ratio d'origine des visuels : aucune coupe, et la place est réservée. */
+.visual { position: relative; aspect-ratio: 16 / 9; margin-top: 1rem; overflow: hidden; background: #101010; }
+.visual img { object-fit: cover; }
+.detail { margin-block: 1.25rem 1.75rem; padding-left: 1.125rem; border-left: 4px solid var(--key); }
+.detailTitle { display: none; }
+.text { max-width: 58ch; color: #d6d5cf; line-height: 1.55; }
+.keywords { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; margin-top: 1.125rem; list-style: none; font-size: 0.9375rem; font-weight: 500; }
+.keywords li { display: flex; align-items: center; gap: 0.625rem; }
+.keywords svg { flex: none; color: var(--key); }
+
+.action { margin-top: 2.5rem; }
+@media (max-width: 479px) {
+  .action > * { width: 100%; }
+}
+
+/* ---------- Grand écran : deux colonnes ---------- */
+@media (min-width: 960px) {
+  .board {
+    --pad-x: max(var(--pad), calc((100% - var(--wrap)) / 2));
+    display: grid;
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+    /* En-tête, six lignes, un reste élastique, puis le bouton. */
+    grid-template-rows: auto repeat(6, auto) 1fr auto;
+    column-gap: clamp(1.5rem, 3vw, 3.5rem);
+    max-width: 130rem;
+    margin-inline: auto;
+    padding-inline: var(--pad-x) 0;
+  }
+  .head { grid-column: 1; grid-row: 1; position: relative; z-index: 2; margin-bottom: clamp(1.75rem, 2.5vw, 2.5rem); }
+  .title { font-size: clamp(2.5rem, 4.1vw, 4.75rem); white-space: nowrap; }
+  .item { grid-column: 1; grid-row: var(--row); position: relative; z-index: 2; }
+  .trigger { grid-template-columns: 5rem minmax(0, 1fr) auto; min-height: 5rem; padding-right: 1.5rem; }
+  .number { font-size: 1.75rem; }
+  .label { padding-left: 1.5rem; }
+  .name { font-size: clamp(1.1875rem, 1.35vw, 1.4375rem); }
+  /* La flèche ne désigne que l'expertise active, vers la droite. */
+  .arrow { opacity: 0; transform: translateX(-0.5rem); }
+  .trigger:hover .arrow { opacity: 0.6; transform: none; }
+  .trigger[aria-expanded="true"] .arrow { opacity: 1; transform: none; }
+
+  /* Tous les détails partagent la même case : sa hauteur est celle du plus grand. */
+  .panel {
+    grid-column: 2;
+    grid-row: 1 / span 8;
+    grid-template-rows: 1fr;
+    align-self: stretch;
+    min-width: 0;
+    transition: opacity 0.4s ease, visibility 0s 0.4s;
+  }
+  .panel[data-open] { grid-template-rows: 1fr; transition: opacity 0.4s ease, visibility 0s; }
+  .inner { display: flex; flex-direction: column; justify-content: center; overflow: visible; }
+  /* Le visuel empiète sur la gouttière : il s'y fond sous le titre. */
+  .visual { margin-left: -9%; }
+  .visual {
+    flex: none;
+    aspect-ratio: 3 / 2;
+    margin-block: 0;
+    background: transparent;
+    /* Les bords du visuel se fondent dans le graphite de la section. */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%), linear-gradient(180deg, transparent, #000 8%, #000 74%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 18%), linear-gradient(180deg, transparent, #000 8%, #000 74%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  .detail {
+    position: relative;
+    z-index: 1;
+    margin: -3.5rem var(--pad) 0 8%;
+    padding-left: 2rem;
+  }
+  .detailTitle { display: block; margin-bottom: 0.75rem; font-family: var(--font-title); font-size: clamp(1.5rem, 2vw, 2.125rem); font-weight: 660; letter-spacing: -0.025em; line-height: 1.15; }
+  .text { font-size: clamp(1rem, 1.15vw, 1.1875rem); }
+  /* Les textes montent légèrement quand leur panneau apparaît. */
+  .detail > * { transform: translateY(0.75rem); transition: transform 0.45s var(--ease-out); }
+  .panel[data-open] .detail > * { transform: none; transition-delay: 90ms; }
+
+  .action { grid-column: 1; grid-row: 9; margin-top: 2.5rem; }
+}
+
+/* Large : le détail s'aligne sur le bas de la liste, le visuel monte au-dessus. */
+@media (min-width: 1280px) {
+  .inner { justify-content: flex-end; }
+}
+/* Colonne étroite : un visuel un peu plus haut équilibre la liste. */
+@media (min-width: 960px) and (max-width: 1279px) {
+  .visual { aspect-ratio: 4 / 3; margin-left: -6%; }
+}

@@ -1,9 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import { brand } from "@/config/brand";
-import { KeyLink } from "@/components/ui/key-cta";
-import { Heading } from "@/components/home/heading";
+import { getProjectBySlug } from "@/data/projects";
+import { ProjectsGallery } from "@/components/home/projects-gallery";
 import type { VisibleProject } from "@/lib/showcase";
-import { cn } from "@/lib/utils";
 import styles from "./projects.module.css";
 
 const NATURES = {
@@ -13,126 +13,103 @@ const NATURES = {
   concept: "Concept non commandé",
 } as const;
 
-const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as React.CSSProperties;
+const Arrow = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <path d="M3 12h17M13 5l7 7-7 7" />
+  </svg>
+);
 
+/**
+ * Galerie des projets. `projects` ne contient que ce qui peut être montré dans
+ * cet environnement (voir lib/showcase.ts) : en public, les seuls autorisés.
+ */
 export function Projects({ projects }: { projects: VisibleProject[] }) {
   const hasPending = projects.some((project) => !project.publication.approved);
 
-  return (
-    <section id="projets" className="ds-section ds-section--mineral" aria-labelledby="projets-titre">
-      <div className="ds-wrap">
-        <Heading
-          id="projets-titre"
-          lines={["Chaque métier", "a sa matière."]}
-          intro={
-            <p>
-              Un même soin de conception, une mise en scène différente pour chaque univers.
-              {hasPending && (
-                <>
-                  {" "}
-                  <span className="ds-tag">Aperçu interne : nature et autorisation de publication à confirmer</span>
-                </>
-              )}
-            </p>
-          }
-        />
+  const intro = (
+    <>
+      <div className={styles.heading}>
+        <p className={styles.kicker}>Projets sélectionnés</p>
+        <h2 id="projets-titre" className={styles.title}>
+          <span>Chaque projet, </span>
+          <span>
+            une <em>identité.</em>
+          </span>
+        </h2>
       </div>
+      <div className={styles.intro}>
+        <p>Des univers différents, des besoins singuliers, une même exigence : concevoir des sites qui ont du sens.</p>
+        {hasPending && <p className="ds-tag">Aperçu interne : nature et autorisation de publication à confirmer</p>}
+      </div>
+    </>
+  );
 
-      {projects.length === 0 ? (
-        <div className="ds-wrap">
-          <div className={styles.empty} data-reveal="up">
-            <p className="ds-h3">Les projets seront présentés ici dès que leur publication sera autorisée.</p>
-            <KeyLink href="#contact" ink>
-              {brand.cta}
-            </KeyLink>
+  return (
+    <section id="projets" className={`ds-section ds-section--mineral ${styles.section}`} aria-labelledby="projets-titre">
+      <ProjectsGallery
+        intro={intro}
+        slides={projects.map((project) => ({ id: project.slug, name: project.name, content: <Card project={project} /> }))}
+        empty={
+          <div className="ds-wrap">
+            <div className={styles.empty}>
+              <p>Les projets seront présentés ici dès que leur publication sera autorisée.</p>
+              <Link href="#contact" className="step-link">
+                {brand.cta}
+              </Link>
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className={styles.list}>
-          {projects.map((project) => (
-            <Work key={project.slug} project={project} />
-          ))}
-        </div>
-      )}
+        }
+      />
+
+      <div className={`ds-wrap ${styles.all}`}>
+        <Link href="/realisations" className={styles.allLink}>
+          Découvrir les projets sélectionnés
+          <Arrow />
+        </Link>
+      </div>
     </section>
   );
 }
 
-function Work({ project }: { project: VisibleProject }) {
-  const { layout, media, name, theme } = project;
-  const titleId = `projet-${project.slug}`;
+function Card({ project }: { project: VisibleProject }) {
+  const { media, name, slug, publication, nature, liveUrl } = project;
+  // Le lien n'existe que si une étude de cas a réellement été rédigée (data/projects.ts).
+  const hasCaseStudy = Boolean(getProjectBySlug(slug));
 
   return (
-    <article
-      className={cn(styles.work, styles[layout])}
-      style={{ "--material": theme.material, "--ink": theme.ink, "--soft": theme.soft } as React.CSSProperties}
-      aria-labelledby={titleId}
-    >
+    <article className={styles.card} aria-label={name}>
+      <div className={styles.visual}>
+        <div className={styles.backdrop}>
+          <Image src={media.ambient} alt="" fill sizes="(min-width: 960px) 78vw, 90vw" />
+        </div>
+        <div className={styles.screen}>
+          <Image src={media.desktop} alt={`${name}, capture du site sur ordinateur`} fill sizes="(min-width: 960px) 46vw, 90vw" />
+        </div>
+      </div>
+
       <div className={styles.text}>
-        <h3 id={titleId} className={styles.name} data-reveal="up">
+        <h3 className={styles.name}>
           {name}
         </h3>
-        <div data-reveal="up" style={delay(100)}>
-          <ul className="ds-facts">
-            <li>
-              <span>Univers</span>
-              {project.universe}
-            </li>
-            <li>
-              <span>Objet</span>
-              {project.object}
-            </li>
-            <li>
-              <span>Nature</span>
-              {project.publication.approved && project.nature ? NATURES[project.nature] : "À confirmer"}
-            </li>
-          </ul>
-          {project.liveUrl ? (
-            <a className="step-link" href={project.liveUrl} target="_blank" rel="noreferrer">
-              Voir le site
-              <span className="sr-only"> de {name} (nouvel onglet)</span>
-            </a>
+        <p className={styles.sector}>
+          {project.universe} · {project.object}
+        </p>
+        {(nature || !publication.approved) && <p className={styles.nature}>{nature ? NATURES[nature] : "Nature à confirmer"}</p>}
+        <p className={styles.summary}>{project.summary}</p>
+        <div className={styles.links}>
+          {hasCaseStudy ? (
+            <Link href={`/realisations/${slug}`} className={styles.caseLink}>
+              Voir l&apos;étude de cas<span className="sr-only"> : {name}</span>
+              <Arrow />
+            </Link>
           ) : (
-            !project.publication.approved && (
-              <p className={cn("ds-tag", styles.pending)}>Autorisation de publication à confirmer</p>
-            )
+            <p className={styles.soon}>Étude de cas à venir</p>
           )}
-        </div>
-      </div>
-
-      {/* Grande image d'univers, traitée selon la composition. */}
-      <div className={styles.stage} data-reveal="mask">
-        <div className={cn(styles.curtain, "ds-curtain")}>
-          <div className={styles.scene}>
-            <div className={cn(styles.picture, "ds-depth")}>
-              <Image src={media.ambient} alt="" fill sizes="(min-width: 960px) 70vw, 100vw" />
-            </div>
-            {layout === "duo" && (
-              <>
-                {/* Deux moitiés qui se rejoignent : la même image, découpée. */}
-                <div className={cn(styles.half, styles.halfRight)} aria-hidden="true">
-                  <Image src={media.ambient} alt="" fill sizes="(min-width: 960px) 70vw, 100vw" />
-                </div>
-                <span className={styles.key} aria-hidden="true" />
-              </>
-            )}
-            {layout === "stitched" && (
-              <svg className={styles.stitch} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M99 0L82 44H99L82 100" />
-              </svg>
-            )}
-          </div>
-          {/* La clef reste hors de la scène détourée. */}
-          {layout === "panorama" && <span className={styles.key} aria-hidden="true" />}
-        </div>
-      </div>
-
-      <div className={styles.screens}>
-        <div className={styles.desktop} data-reveal="up">
-          <Image src={media.desktop} alt={`${name}, site affiché sur ordinateur`} fill sizes="(min-width: 960px) 55vw, 82vw" />
-        </div>
-        <div className={styles.phone} data-reveal="up" style={delay(180)}>
-          <Image src={media.mobile} alt={`${name}, site affiché sur téléphone`} fill sizes="(min-width: 960px) 15vw, 28vw" />
+          {liveUrl && (
+            <a href={liveUrl} target="_blank" rel="noreferrer" className="step-link">
+              Voir le site<span className="sr-only"> de {name} (nouvel onglet)</span>
+            </a>
+          )}
         </div>
       </div>
     </article>

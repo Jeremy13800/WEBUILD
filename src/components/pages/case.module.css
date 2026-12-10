@@ -1,5 +1,4 @@
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
-.disclaimer { max-width: 62ch; margin-top: 1.25rem; font-size: var(--text-small); color: var(--stone); }
 .showcaseTitle { max-width: 20em; margin-bottom: var(--space-block); }
 
 .stage {

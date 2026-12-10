@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import { canonicalFor } from "@/lib/seo";
 import { getShowcase } from "@/lib/showcase.server";
 import { Hero } from "@/components/home/hero";
+import { SimulatorPreview } from "@/components/home/simulator-preview";
 import { Projects } from "@/components/home/projects";
-import { Services } from "@/components/home/services";
-import { Philosophy } from "@/components/home/philosophy";
-import { Method } from "@/components/home/method";
-import { Sectors } from "@/components/home/sectors";
+import { Atelier } from "@/components/home/atelier";
+import { Construction } from "@/components/home/construction";
 import { About } from "@/components/home/about";
 import { Contact } from "@/components/home/contact";
 
@@ -20,12 +19,11 @@ export default function HomePage() {
 
   return (
     <>
-      <Hero projects={projects} />
+      <Hero />
+      <SimulatorPreview />
       <Projects projects={projects} />
-      <Services />
-      <Philosophy />
-      <Method />
-      <Sectors />
+      <Atelier />
+      <Construction />
       <About />
       <Contact />
     </>

@@ -34,7 +34,7 @@ export function Header() {
     setSection(undefined);
     if (!isHome) return;
     const ids = mainNavigation.flatMap((item) => (item.section ? [item.section] : []));
-    const nodes = [...ids, "contact", "accueil"].flatMap((id) => document.getElementById(id) ?? []);
+    const nodes = [...ids, "contact", "accueil", "simulateur"].flatMap((id) => document.getElementById(id) ?? []);
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) if (entry.isIntersecting) setSection(entry.target.id);

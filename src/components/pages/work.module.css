@@ -38,10 +38,6 @@
 .meta b { padding: 0.15rem 0.5rem; border: 1.5px dashed currentColor; font-weight: 500; }
 .summary { max-width: 44ch; font-size: var(--text-lead); line-height: 1.5; }
 
-.preview { display: grid; gap: 1.25rem; margin-bottom: var(--space-block); }
-.preview ul { list-style: none; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-.preview img { width: 100%; height: auto; }
-.preview p { display: grid; gap: 0.15rem; margin-top: 0.5rem; font-size: var(--text-small); }
 
 /* État public sans projet : trois écrans-gabarits assemblés. */
 .empty { display: grid; gap: 1rem; justify-items: start; padding-block: clamp(1rem, 4vw, 3rem); }

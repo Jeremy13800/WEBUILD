@@ -94,7 +94,7 @@ if (only(1)) {
   ok(JSON.stringify(labels.restauration) === JSON.stringify(["Réserver une table", "Découvrir la carte"]), "restauration : « Réserver une table » + « Découvrir la carte »", JSON.stringify(labels.restauration));
   ok(JSON.stringify(labels.artisanat) === JSON.stringify(["Demander un devis", "Découvrir nos services"]), "artisanat : devis + services", JSON.stringify(labels.artisanat));
   ok(JSON.stringify(labels.sport) === JSON.stringify(["Réserver une séance", "Découvrir les programmes"]), "sport : séance + programmes", JSON.stringify(labels.sport));
-  ok(JSON.stringify(labels.auto) === JSON.stringify(["Demander un devis", "Découvrir les véhicules"]), "automobile : devis + véhicules", JSON.stringify(labels.auto));
+  ok(JSON.stringify(labels.auto) === JSON.stringify(["Demander un devis", "Découvrir l'atelier"]), "automobile : devis + atelier (« véhicules » une fois la section activée)", JSON.stringify(labels.auto));
   ok(!Object.values(labels).some((l) => l.some((t) => /^Réserver$/.test(t.trim()))), "plus aucun bouton « Réserver » redondant");
   // Chaque bouton secondaire vise une section réellement affichée dans l'aperçu.
   const claims = {

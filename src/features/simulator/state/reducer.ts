@@ -89,6 +89,13 @@ export function normalizeSections(sections: SectionId[]): SectionId[] {
   return ["accueil", ...rest];
 }
 
+const sameList = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+/** Une section ajoutée se place avant « Contact » quand celui-ci ferme la page. */
+function addSection(sections: SectionId[], id: SectionId): SectionId[] {
+  return sections.at(-1) === "contact" && id !== "contact" ? [...sections.slice(0, -1), id, "contact"] : [...sections, id];
+}
+
 export function reducer(state: SimulatorState, action: SimulatorAction): SimulatorState {
   const c = state.config;
   const set = (config: SimulatorConfiguration): SimulatorState => ({ ...state, config });
@@ -97,13 +104,17 @@ export function reducer(state: SimulatorState, action: SimulatorAction): Simulat
     case "business":
       return set({ ...c, business: { ...c.business, ...action.patch } });
     case "industry": {
-      // Changer de secteur adapte sections et fonctionnalités suggérées, sans toucher aux textes saisis.
+      // Changer de secteur adapte les sections et fonctionnalités restées celles proposées d'office ;
+      // celles que le visiteur a choisies et ses textes ne sont jamais remplacés.
       const profile = getIndustry(action.industry);
+      const previous = getIndustry(c.business.industry);
       return set({
         ...c,
         business: { ...c.business, industry: action.industry },
-        structure: { ...c.structure, sections: normalizeSections([...profile.defaultSections]) },
-        features: [...profile.suggestedFeatures],
+        structure: sameList(c.structure.sections, previous.defaultSections)
+          ? { ...c.structure, sections: normalizeSections([...profile.defaultSections]) }
+          : c.structure,
+        features: sameList(c.features, previous.suggestedFeatures) ? [...profile.suggestedFeatures] : c.features,
       });
     }
     case "direction":
@@ -129,7 +140,7 @@ export function reducer(state: SimulatorState, action: SimulatorAction): Simulat
       const def = sectionRegistry.find((s) => s.id === action.id);
       if (!def || def.locked) return state;
       const has = c.structure.sections.includes(action.id);
-      const sections = has ? c.structure.sections.filter((s) => s !== action.id) : [...c.structure.sections, action.id];
+      const sections = has ? c.structure.sections.filter((s) => s !== action.id) : addSection(c.structure.sections, action.id);
       return set({ ...c, structure: { ...c.structure, sections: normalizeSections(sections) } });
     }
     case "moveSection": {
