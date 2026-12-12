@@ -13,7 +13,7 @@
 .ds-section {
   position: relative;
   padding-block: var(--space-section);
-  scroll-margin-top: var(--header-h);
+  scroll-margin-top: var(--header-compact);
   /* Les entrées latérales ne doivent pas élargir la page. « clip » conserve
      le positionnement collant à l'intérieur de la section. */
   overflow-x: clip;

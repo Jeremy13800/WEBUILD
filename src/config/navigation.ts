@@ -1,27 +1,50 @@
-/** Navigation du site : les entrées avec `section` désignent un bloc de l'accueil. */
-export const mainNavigation: ReadonlyArray<{ label: string; href: string; section?: string }> = [
-  { label: "Projets", href: "/#projets", section: "projets" },
-  { label: "Services", href: "/#services", section: "services" },
+/**
+ * Navigation du site. Les entrées avec `section` désignent un bloc de l'accueil
+ * (actif quand il est à l'écran) ; `matches` ajoute les pages qui relèvent aussi
+ * de l'entrée. La page Studio n'y figure plus : elle reste dans le pied de page.
+ */
+export const mainNavigation: ReadonlyArray<{ label: string; href: string; section?: string; matches?: readonly string[] }> = [
+  { label: "Réalisations", href: "/#projets", section: "projets", matches: ["/realisations"] },
+  { label: "Expertises", href: "/#services", section: "services" },
   { label: "Méthode", href: "/#methode", section: "methode" },
-  { label: "Studio", href: "/a-propos" },
   { label: "Tarifs", href: "/offres" },
   { label: "Simulateur", href: "/simulateur" },
 ];
 
+/**
+ * Pied de page : trois groupes de liens, puis le légal. « Démarrer un projet »
+ * ouvre la page du formulaire de contact (toujours accessible, depuis n'importe
+ * quelle page).
+ */
 export const footerNavigation = {
-  explore: [
-    { label: "Projets", href: "/#projets" },
-    { label: "Services", href: "/#services" },
-    { label: "Méthode", href: "/#methode" },
-    { label: "Studio", href: "/a-propos" },
-    { label: "Tarifs", href: "/offres" },
-    { label: "Simulateur", href: "/simulateur" },
-    { label: "Réalisations", href: "/realisations" },
-    { label: "Contact", href: "/contact" },
+  groups: [
+    {
+      title: "Le studio",
+      links: [
+        { label: "Studio", href: "/a-propos" },
+        { label: "Méthode", href: "/#methode" },
+        { label: "Services", href: "/#services" },
+      ],
+    },
+    {
+      title: "Projets",
+      links: [
+        { label: "Réalisations", href: "/realisations" },
+        { label: "Tarifs", href: "/offres" },
+        { label: "Simulateur", href: "/simulateur" },
+      ],
+    },
+    {
+      title: "Contact",
+      links: [{ label: "Démarrer un projet", href: "/contact", arrow: true }],
+    },
   ],
-  legal: [
-    { label: "Mentions légales", href: "/mentions-legales" },
-    { label: "Politique de confidentialité", href: "/politique-de-confidentialite" },
-    { label: "CGV", href: "/cgv" },
-  ],
+  legal: {
+    title: "Légal",
+    links: [
+      { label: "Mentions légales", href: "/mentions-legales" },
+      { label: "Politique de confidentialité", href: "/politique-de-confidentialite" },
+      { label: "CGV", href: "/cgv" },
+    ],
+  },
 } as const;

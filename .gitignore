@@ -45,3 +45,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# sources graphiques volumineuses (maquettes, illustrations d'origine) : gardées dans design/, hors Git.
+# Les fichiers déjà versionnés (design/methode/methode-panorama.png, utilisé par design/etendre-panorama.cjs) le restent.
+/design/**/*.png
+/design/**/*.jpg
+/design/**/*.jpeg

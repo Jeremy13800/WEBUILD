@@ -89,19 +89,19 @@ export const projects: Project[] = [
     slug: "myzis",
     name: "Myzis & Compagnie",
     metier: "Crochet et couture",
-    summary: "Le site d'un univers de créations faites main, au crochet et en couture, avec achat directement en ligne.",
+    summary: "Le site d'un univers de créations faites main, au crochet et en couture, avec un contact direct avec la créatrice pour passer commande.",
     objectif:
-      "Faire découvrir des créations faites main — protège-carnets de santé, protège-livrets de famille, mobiles — et permettre de les acheter directement sur le site.",
+      "Faire découvrir des créations faites main — protège-carnets de santé, protège-livrets de famille, mobiles — et permettre de contacter la créatrice pour passer commande.",
     probleme:
-      "Des pièces confectionnées à la main : le site doit donner envie, expliquer comment commander et rendre l'achat simple.",
+      "Des pièces confectionnées à la main : le site doit donner envie, expliquer comment commander et rendre la prise de contact simple.",
     approche:
-      "Un catalogue par catégorie avec une fiche par création, l'achat directement sur le site, une section sur le savoir-faire, les étapes d'une commande et un formulaire de contact.",
+      "Un catalogue par catégorie avec une fiche par création, une section sur le savoir-faire, les étapes d'une commande et un formulaire pour contacter la créatrice.",
     design:
       "Des tons ivoire, sauge et terracotta, une typographie à empattements et de grandes photographies : un site doux, à l'image des matières.",
-    resultat: "Un catalogue où l'on peut acheter, prêt à accueillir de nouvelles créations.",
+    resultat: "Un catalogue prêt à accueillir de nouvelles créations, avec un contact direct pour passer commande.",
     caracteristiques: [
       "Catalogue par catégorie et fiches création",
-      "Achat directement sur le site",
+      "Contact direct avec la créatrice pour commander",
       "Parcours de commande expliqué",
       "Formulaire de contact",
       "Pensé pour le téléphone",

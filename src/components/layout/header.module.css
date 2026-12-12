@@ -1,107 +1,116 @@
+/* ==========================================================================
+   « La Ligne ». La boîte de l'en-tête garde sa hauteur (--header-h) : seule la
+   barre visible (.shell) se réduit au défilement, la page ne bouge donc jamais.
+   Elle est transparente aux clics là où elle n'est pas couverte par la barre.
+   ========================================================================== */
 .header {
+  --bar: var(--header-h);
   position: sticky;
   top: 0;
   z-index: 50;
   height: var(--header-h);
-  background: var(--graphite);
   color: var(--mineral);
-  box-shadow: 0 1px 0 transparent;
-  transition: box-shadow var(--dur-base) var(--ease-out);
+  pointer-events: none;
 }
-.header[data-scrolled] { box-shadow: 0 1px 0 var(--graphite-line); }
+.header[data-compact] { --bar: var(--header-compact); }
 
-.bar {
-  display: flex;
-  align-items: center;
-  gap: var(--gap);
-  height: 100%;
+.shell {
+  position: relative;
+  height: var(--bar);
+  background: var(--graphite);
+  border-bottom: 1px solid rgb(245 244 240 / 0.09);
+  pointer-events: auto;
 }
+/* Au défilement, un fil vert très discret longe le bas, côté identité. */
+.shell::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 38%;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(212 245 66 / 0.55), transparent);
+  opacity: 0;
+}
+.header[data-compact] .shell::after { opacity: 1; }
+.header[data-ready] .shell { transition: height 0.32s var(--ease-out); }
+.header[data-ready] .shell::after { transition: opacity 0.32s var(--ease-out); }
 
+.bar { display: flex; align-items: center; gap: var(--gap); height: 100%; }
+
+/* ---------- Identité ---------- */
+.identity { position: relative; display: flex; align-items: center; align-self: stretch; margin-right: auto; }
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
   min-height: 2.75rem;
-  margin-right: auto;
   font-family: var(--font-title);
   font-size: 1.1875rem;
-  font-weight: 640;
-  letter-spacing: -0.02em;
+  font-weight: 650;
+  letter-spacing: -0.025em;
   white-space: nowrap;
+  transform-origin: left center;
 }
+.header[data-ready] .brand { transition: transform 0.32s var(--ease-out); }
+.header[data-compact] .brand { transform: scale(0.92); }
+.brand:focus-visible,
+.link:focus-visible,
+.toggle:focus-visible { outline: 2px solid var(--key); outline-offset: 4px; }
 .mark { width: 1.875rem; height: 1.875rem; flex: none; }
 .brand .mark rect { transition: transform var(--dur-base) var(--ease-out); transform-box: fill-box; transform-origin: center; }
 .brand:hover .mark rect { transform: rotate(90deg); }
 
-.nav { display: none; }
-/* Petit écran : « Contact » reste à portée, sans sa clef ; le menu ouvert a le sien. */
-.contact { flex: none; }
-@media (max-width: 959px) {
-  .bar { gap: 0.75rem; }
-  .contact :global(.key-cta__key) { display: none; }
-  .header:has([aria-expanded="true"]) .contact { display: none; }
-}
-@media (max-width: 479px) {
-  /* Le mot « Menu » reste lu par les lecteurs d'écran. */
-  .toggle { justify-content: center; min-width: 2.75rem; padding-left: 0; }
-  .toggle > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-@media (max-width: 359px) {
-  .bar { gap: 0.5rem; }
-  .brand { gap: 0.5rem; font-size: 1rem; }
-}
+/* ---------- Tracé lumineux : décor, statique ---------- */
+.trace { display: none; }
 
-/* Entrée : la navigation se pose la première. */
-@media (prefers-reduced-motion: no-preference) {
-  .bar { animation: header-in 0.6s var(--ease-out) both; }
-}
-@keyframes header-in { from { opacity: 0; transform: translate3d(0, -0.625rem, 0); } }
+/* ---------- Navigation et Contact (ordinateur) ---------- */
+.nav,
+.actions { display: none; }
 
+/* ---------- Bouton du menu ---------- */
 .toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 2.75rem;
-  padding-left: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.5rem;
   background: none;
   border: 0;
   color: inherit;
-  font: 600 0.9375rem var(--font-text);
   cursor: pointer;
 }
-.toggleIcon { position: relative; width: 1.5rem; height: 0.875rem; }
-.toggleIcon i {
+.burger { position: relative; width: 1.5rem; height: 1.125rem; }
+.burger i {
   position: absolute;
   left: 0;
   width: 100%;
   height: 2px;
   background: currentColor;
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast);
 }
-/* Au repos, deux traits décalés : la marche. */
-.toggleIcon i:first-child { top: 2px; clip-path: inset(0 0 0 45%); }
-.toggleIcon i:last-child { bottom: 2px; clip-path: inset(0 45% 0 0); }
-.toggle[aria-expanded="false"]:hover .toggleIcon i { clip-path: inset(0); }
-.toggleIcon i { transition: transform var(--dur-base) var(--ease-out), clip-path var(--dur-base) var(--ease-out); }
-.toggle[aria-expanded="true"] .toggleIcon i { clip-path: inset(0); }
-.toggle[aria-expanded="true"] .toggleIcon i:first-child { transform: translateY(4px) rotate(45deg); }
-.toggle[aria-expanded="true"] .toggleIcon i:last-child { transform: translateY(-4px) rotate(-45deg); }
+.burger i:nth-child(1) { top: 0; }
+.burger i:nth-child(2) { top: calc(50% - 1px); }
+.burger i:nth-child(3) { bottom: 0; }
+.header[data-open] .burger i:nth-child(1) { transform: translateY(calc(0.5625rem - 1px)) rotate(45deg); }
+.header[data-open] .burger i:nth-child(2) { opacity: 0; }
+.header[data-open] .burger i:nth-child(3) { transform: translateY(calc(-0.5625rem + 1px)) rotate(-45deg); }
 
-/* ---------- Menu mobile : un panneau découpé en marche ---------- */
+/* ---------- Menu mobile : un panneau graphite sous la barre ---------- */
 .menu {
   position: fixed;
-  inset: var(--header-h) 0 0 0;
+  inset: var(--header-live) 0 0 0;
+  z-index: 49;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 2rem;
+  gap: 1.75rem;
   overflow-y: auto;
-  padding: 1.5rem var(--pad) calc(2rem + env(safe-area-inset-bottom));
+  padding: 1.25rem var(--pad) calc(2rem + env(safe-area-inset-bottom));
   background: var(--graphite);
+  pointer-events: auto;
   visibility: hidden;
   clip-path: polygon(0 0, 100% 0, 100% 0, 62% 0, 62% 0, 0 0);
-  transition:
-    clip-path var(--dur-slow) var(--ease-in-out),
-    visibility 0s linear var(--dur-slow);
+  transition: clip-path var(--dur-slow) var(--ease-in-out), visibility 0s linear var(--dur-slow);
 }
 .menu[data-open] {
   visibility: visible;
@@ -110,18 +119,36 @@
 }
 .menu nav { display: flex; flex-direction: column; }
 .menu nav a {
-  padding-block: 0.7rem;
-  border-bottom: 1px solid var(--graphite-line);
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding-left: 1.125rem;
   font-family: var(--font-title);
-  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  font-size: 1.375rem;
   font-weight: 560;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
+  transition: color var(--dur-base) var(--ease-out);
 }
+.menu nav a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  background: var(--key);
+  transform: scaleY(0);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.menu nav a[aria-current] { color: var(--key); }
+.menu nav a[aria-current]::before { transform: none; }
+.menu nav a:focus-visible { outline: 2px solid var(--key); outline-offset: -2px; }
 .menu nav a,
 .menuAction {
   opacity: 0;
-  transform: translateY(1.25rem);
-  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+  transform: translateY(1rem);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
 .menu[data-open] nav a,
 .menu[data-open] .menuAction {
@@ -129,14 +156,72 @@
   transform: none;
   transition-delay: calc(140ms + var(--i) * 45ms);
 }
-.menuAction > a { width: 100%; max-width: 26rem; }
+.menuAction { padding-top: 1.75rem; border-top: 1px solid var(--graphite-line); }
+.menuAction > a { width: 100%; }
+/* Le contour du bouton signature suit la couleur de son texte (graphite) : invisible sur ce fond. */
+.menuAction > a:focus-visible,
+.contact:focus-visible { outline-color: var(--key); }
 
-@media (min-width: 960px) {
-  .brand { margin-right: auto; }
-  .nav { display: flex; gap: clamp(1.25rem, 2.6vw, 2.5rem); font-size: 0.9688rem; }
-  .nav a { font-weight: 500; }
-  .nav a:not(:hover, :focus-visible, [aria-current])::after { transform: scaleX(0); }
-  .contact { margin-left: clamp(0rem, 1vw, 1rem); }
+/* ---------- Ordinateur : la ligne ---------- */
+@media (min-width: 1100px) {
+  .brand { font-size: 1.625rem; }
+  .mark { width: 2.75rem; height: 2.75rem; }
   .toggle,
   .menu { display: none; }
+
+  .nav { display: flex; align-items: stretch; align-self: stretch; gap: clamp(1.25rem, 2.7vw, 3.25rem); }
+  .link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    color: var(--mineral);
+    font-size: 1.0625rem;
+    font-weight: 560;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    transition: color var(--dur-base) var(--ease-out);
+  }
+  .link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--key);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .link:hover { color: var(--key); }
+  .link[aria-current] { color: var(--key); }
+  .link[aria-current]::after { transform: scaleX(1); }
+
+  .actions {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-left: clamp(1.25rem, 2vw, 2.5rem);
+    margin-left: clamp(0rem, 0.5vw, 0.75rem);
+  }
+  .actions::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 1px; background: rgb(245 244 240 / 0.18); }
+  .contact { --cta-h: 3rem; --key-w: 3rem; }
+}
+
+/* Le tracé n'apparaît que s'il reste de la place entre l'identité et les liens. */
+@media (min-width: 1280px) {
+  .trace {
+    display: block;
+    position: absolute;
+    left: calc(100% + clamp(1.5rem, 3vw, 3.5rem));
+    top: 0;
+    width: clamp(9rem, 13vw, 18rem);
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    filter: drop-shadow(0 0 0.3rem rgb(212 245 66 / 0.55));
+    opacity: 1;
+  }
+  .header[data-ready] .trace { transition: opacity 0.32s var(--ease-out); }
+  .header[data-compact] .trace { opacity: 0.5; }
 }

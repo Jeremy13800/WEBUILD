@@ -1,26 +1,173 @@
-.layout { display: grid; gap: var(--space-block) var(--gap); align-items: start; }
-.intro { display: grid; gap: 1.75rem; }
-.title {
-  font-family: var(--font-title);
-  font-size: clamp(3rem, 8.2vw, 8rem);
-  font-weight: 560;
-  letter-spacing: -0.05em;
-  line-height: 0.92;
+/* ==========================================================================
+   « La Connexion ». Fond graphite, titre monumental, formulaire dans un cadre
+   découpé, et la sculpture au pied de la section. Dès 1280 px : le texte à
+   gauche, le formulaire à droite, la sculpture sous le texte et derrière le
+   formulaire. En dessous : tout s'empile, la sculpture clôt la section.
+   Les proportions suivent la maquette (1672 px de large).
+   ========================================================================== */
+/* Le haut est un espace du bloc, pour que la hauteur minimale de la composition l'inclue. */
+.section { padding-block: 0; }
+
+/* La composition est plafonnée à 1920 px : au-delà, le graphite continue de part et d'autre. */
+.stage { position: relative; display: flex; flex-direction: column; max-width: 120rem; margin-inline: auto; }
+
+.layout { position: relative; z-index: 1; display: grid; gap: 2.5rem; padding: clamp(3.5rem, 6vw, 7.25rem) var(--pad) 0; }
+.intro { display: grid; align-content: start; justify-items: start; gap: 1.75rem; }
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
-.lead { display: grid; gap: 0.75rem; max-width: 34ch; font-size: var(--text-lead); }
+.kicker::before { content: ""; flex: none; width: 1.25rem; height: 1.25rem; background: var(--key); }
+.title {
+  display: grid;
+  color: var(--white);
+  font-family: var(--font-title);
+  font-size: clamp(2.375rem, 9.6vw, 3.75rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+}
+.title span { display: block; }
+.title em {
+  display: inline-block;
+  padding: 0 0.12em 0.06em;
+  border-radius: 0.08em;
+  background: var(--key);
+  color: var(--key-ink);
+  font-style: normal;
+  line-height: 1.08;
+}
+.lead {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 36rem;
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--key);
+  color: #e7e6e1;
+  font-size: var(--text-lead);
+  line-height: 1.5;
+}
 .lead a { text-underline-offset: 0.3em; }
-/* Le formulaire : une pièce minérale dont le coin est découpé en marche. */
+
+/* ---------- Le cadre du formulaire : une pièce découpée, un fil vert localisé ---------- */
 .panel {
+  --b: 1.5px;
+  --cut: 0.875rem;
+  --tab: 0.75rem;
+  --step: 0.875rem;
   position: relative;
-  scroll-margin-top: calc(var(--header-h) + 1rem);
-  padding: clamp(2.75rem, 5vw, 4rem) clamp(1.25rem, 3.5vw, 3rem) clamp(1.75rem, 3.5vw, 3rem);
-  background: var(--mineral);
-  color: var(--graphite);
-  clip-path: polygon(0 1.75rem, 38% 0.875rem, 38% 0, 100% 0, 100% 100%, 0 100%);
+  min-width: 0;
+  scroll-margin-top: calc(var(--header-compact) + 1rem);
+}
+.frame,
+.accent,
+.fill,
+.glow > span {
+  clip-path: polygon(
+    0 calc(var(--tab) + var(--cut)),
+    var(--cut) var(--tab),
+    50% var(--tab),
+    calc(50% + var(--step)) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%
+  );
+}
+.frame { position: relative; background: rgb(245 244 240 / 0.2); }
+/* Le fil vert : au coin supérieur gauche, sur la tranche haute et le flanc droit. */
+.accent,
+.glow > span {
+  position: absolute;
+  inset: 0;
+  background: var(--key);
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent 22%), linear-gradient(270deg, #000, transparent 55%), linear-gradient(0deg, #000, transparent 30%);
+  mask-image: linear-gradient(90deg, #000, transparent 22%), linear-gradient(270deg, #000, transparent 55%), linear-gradient(0deg, #000, transparent 30%);
+}
+.accent { z-index: 0; }
+/* Halo statique, discret : la même forme, floue, derrière le cadre. */
+.glow { position: absolute; inset: 0; filter: blur(0.875rem); opacity: 0.4; pointer-events: none; }
+.glow > span { display: block; }
+.fill {
+  position: relative;
+  z-index: 1;
+  margin: var(--b);
+  padding: clamp(1.5rem, 2.8vw, 3.5rem) clamp(1.25rem, 2.8vw, 3.5rem) clamp(1.25rem, 2.2vw, 2.5rem);
+  background: linear-gradient(180deg, #19191a, #131314);
+  clip-path: polygon(
+    0 calc(var(--tab) + var(--cut)),
+    var(--cut) var(--tab),
+    calc(50% - var(--b)) var(--tab),
+    calc(50% + var(--step) - var(--b)) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut) - var(--b)) 100%,
+    0 100%
+  );
 }
 .loading { min-height: 24rem; }
 
-@media (min-width: 960px) {
-  .layout { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
-  .intro { position: sticky; top: calc(var(--header-h) + 3rem); }
+/* ---------- La sculpture ---------- */
+.scene {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  margin-top: 2rem;
+  /* Les bords haut et bas se fondent dans le graphite : aucune limite d'image visible. */
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 24%, #000 90%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 24%, #000 90%, transparent);
+}
+.scene img { display: block; width: 100%; height: auto; }
+
+html[data-motion="on"] .scene[data-reveal="fade"] { transition: opacity 600ms var(--ease-out); }
+html[data-motion="on"] .scene[data-reveal="fade"]:not([data-visible]) { opacity: 0; }
+
+@media (min-width: 640px) {
+  .panel { --cut: 1.125rem; --tab: 0.875rem; --step: 1.125rem; }
+  .layout { gap: 3rem; }
+  .title { font-size: clamp(2.5rem, 7vw, 4.5rem); }
+  .panel { max-width: 46rem; }
+}
+
+/* ---------- Deux colonnes ---------- */
+@media (min-width: 1280px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 44.8%;
+    align-items: start;
+    padding-inline: 7% 6%;
+  }
+  .stage { min-height: min(56.25vw, 67.5rem); }
+  .title { font-size: clamp(2.5rem, 3.55vw, 4.25rem); }
+  .lead { max-width: min(32vw, 38.4rem); font-size: clamp(1.0625rem, 1.2vw, 1.4375rem); }
+  .panel { --cut: clamp(1rem, 1.7vw, 2rem); --tab: clamp(1rem, 1.6vw, 2rem); --step: clamp(1rem, 1.8vw, 2.25rem); max-width: none; margin-top: 0.5rem; }
+
+  /* Calée sur le coin bas-gauche, à 62 % de la largeur : le pilier droit s'arrête
+     à bonne distance du formulaire (≈ 3,7 % de la largeur), le pilier gauche déborde de la page. */
+  .scene {
+    position: absolute;
+    bottom: 0;
+    left: -5.3%;
+    width: 62%;
+    margin: 0;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 20%, #000 91%, transparent), linear-gradient(90deg, #000 94%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 20%, #000 91%, transparent), linear-gradient(90deg, #000 94%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  /* L'image est tout en bas ; le formulaire, plus haut, laisse la sculpture respirer. */
+  .layout { padding-bottom: clamp(3rem, 5.5vw, 7rem); }
+}
+
+/* Plus large que la composition : la sculpture se fond aussi sur son bord gauche. */
+@media (min-width: 1921px) {
+  .scene {
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 20%, #000 91%, transparent), linear-gradient(90deg, transparent, #000 14%, #000 94%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 20%, #000 91%, transparent), linear-gradient(90deg, transparent, #000 14%, #000 94%, transparent);
+  }
 }

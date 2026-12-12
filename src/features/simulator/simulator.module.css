@@ -67,7 +67,7 @@
 
 /* ---------- Onglets Personnaliser / Aperçu (écrans étroits) ---------- */
 /* Écran étroit : barre collée sous l'en-tête du site (progression, actions globales, onglets). */
-.workspaceBar { position: sticky; top: var(--header-h); z-index: 20; box-shadow: 0 0.4rem 0.9rem rgb(0 0 0 / 0.08); }
+.workspaceBar { position: sticky; top: var(--header-live); z-index: 20; box-shadow: 0 0.4rem 0.9rem rgb(0 0 0 / 0.08); }
 .workspaceBarRow { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem var(--x) 0.5rem; background: var(--graphite); color: var(--mineral); border-top: 1px solid #2b2b28; }
 .workspaceBarRow .stepper { flex: 1 1 auto; }
 .workspaceBarRow .headActions { flex: none; align-self: flex-start; }
@@ -488,8 +488,8 @@
   .workspaceHead { grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand"; padding-block: 0.55rem; }
 }
 /* Les barres collantes (onglets, actions) ne doivent jamais masquer un champ atteint au clavier ou au toucher. */
-:global(:root):has(.workspace) { scroll-padding-top: calc(var(--header-h) + 3.5rem); scroll-padding-bottom: 6rem; }
-:global(:root):has(.workspaceBar) { scroll-padding-top: calc(var(--header-h) + 8.5rem); }
+:global(:root):has(.workspace) { scroll-padding-top: calc(var(--header-live) + 3.5rem); scroll-padding-bottom: 6rem; }
+:global(:root):has(.workspaceBar) { scroll-padding-top: calc(var(--header-live) + 8.5rem); }
 
 /* ---------- Mouvement ---------- */
 @keyframes wsIn { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }

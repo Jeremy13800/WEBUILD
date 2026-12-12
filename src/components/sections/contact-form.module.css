@@ -103,3 +103,72 @@ textarea.input { resize: vertical; min-height: 7rem; }
 .success .key { width: 3.5rem; height: 3.5rem; background: var(--key); border: 2px solid var(--graphite); animation: key-lock var(--dur-reveal) var(--ease-out) both; }
 .success p:first-of-type { font-family: var(--font-title); font-size: 1.75rem; font-weight: 600; letter-spacing: -0.025em; }
 @keyframes key-lock { from { transform: rotate(-90deg) scale(0.4); opacity: 0; } }
+
+/* ==========================================================================
+   Version sombre (accueil, « La Connexion ») : mêmes champs, même
+   fonctionnement, autre habillage. Chaque règle est limitée à data-tone="dark" :
+   la version claire de /contact n'est pas touchée.
+   ========================================================================== */
+.form[data-tone="dark"] { color: var(--mineral); }
+.form[data-tone="dark"] .progressText { color: #d6d5cf; }
+.form[data-tone="dark"] .progressText span:first-child { color: var(--white); }
+.form[data-tone="dark"] .progress { gap: 0.5rem; }
+.form[data-tone="dark"] .progress i { height: 0.375rem; border-radius: 3px; background: rgb(245 244 240 / 0.18); }
+.form[data-tone="dark"] .progress i::after { background: var(--key); transition-duration: var(--dur-base); }
+
+.form[data-tone="dark"] .step,
+.form[data-tone="dark"] .error { animation-duration: 420ms; }
+.form[data-tone="dark"] .field > span:first-child { color: var(--white); font-weight: 600; }
+.form[data-tone="dark"] .input {
+  padding-inline: 0.875rem;
+  border: 1px solid rgb(245 244 240 / 0.3);
+  border-radius: 6px;
+  background: #0f0f10;
+  color: var(--white);
+  /* Au focus, le champ reste visible sous la barre du haut (et, sur mobile, au-dessus du clavier). */
+  scroll-margin-top: calc(var(--header-compact) + 1rem);
+}
+@media (max-width: 639px) {
+  .form[data-tone="dark"] .input { scroll-margin-bottom: 40vh; }
+}
+.form[data-tone="dark"] .input::placeholder { color: #9c9b95; }
+.form[data-tone="dark"] .input:hover { border-color: rgb(245 244 240 / 0.6); }
+.form[data-tone="dark"] .input:focus { border-color: var(--key); }
+.form[data-tone="dark"] .input:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+.form[data-tone="dark"] .input:disabled { opacity: 0.5; cursor: not-allowed; }
+.form[data-tone="dark"] .input option { background: #141414; color: var(--white); }
+.form[data-tone="dark"] .control::after { display: none; }
+.form[data-tone="dark"] .radios legend { color: var(--white); }
+.form[data-tone="dark"] .radios input { accent-color: var(--key); }
+.form[data-tone="dark"] .radios input:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+
+.form[data-tone="dark"] .error {
+  border-left-color: #ff7a59;
+  background: rgb(255 122 89 / 0.12);
+  color: #ffc2b3;
+}
+.form[data-tone="dark"] .back { color: #d6d5cf; }
+.form[data-tone="dark"] .back:hover { color: var(--white); }
+.form[data-tone="dark"] .back:focus-visible { outline: 2px solid var(--key); outline-offset: 3px; }
+.form[data-tone="dark"] .privacy { color: #b5b4ae; }
+.form[data-tone="dark"] .privacy a { color: var(--white); }
+.form[data-tone="dark"] .privacy a:focus-visible { outline: 2px solid var(--key); outline-offset: 3px; }
+
+.success[data-tone="dark"] { color: var(--mineral); }
+.success[data-tone="dark"] .key { border-color: transparent; }
+.success[data-tone="dark"] :global(.step-link) { color: var(--key); }
+
+/* Grand écran : le formulaire grandit avec la composition (maquette de 1672 px), plafonné à 1920 px. */
+/* Le contour de focus du bouton signature suit la couleur du texte (graphite) : invisible sur le cadre sombre. */
+.form[data-tone="dark"] :global(.key-cta:focus-visible) { outline-color: var(--key); }
+
+@media (min-width: 1280px) {
+  .form[data-tone="dark"] { gap: clamp(1.75rem, 2vw, 2.5rem); }
+  .form[data-tone="dark"] .progressText,
+  .form[data-tone="dark"] .field,
+  .form[data-tone="dark"] .radios { font-size: clamp(0.9375rem, 1vw, 1.1875rem); }
+  .form[data-tone="dark"] .step { gap: clamp(1.25rem, 1.6vw, 1.9375rem); }
+  .form[data-tone="dark"] .input { min-height: clamp(3.25rem, 3.5vw, 4.25rem); font-size: clamp(0.9375rem, 1vw, 1.1875rem); }
+  .form[data-tone="dark"] .privacy { font-size: clamp(0.8125rem, 0.88vw, 1.0625rem); }
+  .form[data-tone="dark"] :global(.key-cta) { --cta-h: clamp(4.25rem, 4.1vw, 4.9375rem); --key-w: clamp(4.25rem, 4.1vw, 4.9375rem); font-size: clamp(1rem, 1.05vw, 1.25rem); }
+}

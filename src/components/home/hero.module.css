@@ -231,7 +231,7 @@
   .notes li[data-note="design"] { top: 13%; left: calc(17.5% - 0.375rem); }
   .notes li[data-note="code"] { top: 66%; left: calc(81.2% - 0.375rem); max-width: min(11em, 17%); }
   .notes strong { font-size: 1.3em; }
-  .notes span { font-size: 0.9em; }
+  .notes span { font-size: max(0.8125rem, 0.9em); }
 
   /* Repères d'architecte : deux croix et un angle coté. */
   .marks { position: absolute; inset: 0; z-index: 1; display: block; pointer-events: none; }
@@ -294,6 +294,8 @@
   .notes li { animation: note-in 0.6s var(--ease-out) 1.25s both; }
   .notes li:nth-child(2) { animation-delay: 1.45s; }
   .glow { animation: breathe 6s ease-in-out 1.8s infinite; }
+  /* Hero hors écran : le halo s'arrête là où il est, puis reprend sans à-coup. */
+  .hero[data-offscreen] .glow { animation-play-state: paused; }
 }
 @keyframes line-in { from { transform: translate3d(0, 108%, 0); } }
 @keyframes block-in { from { clip-path: inset(0 100% 0 -0.2em); } to { clip-path: inset(0 -0.2em 0 -0.2em); } }

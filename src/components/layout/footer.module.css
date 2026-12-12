@@ -1,56 +1,145 @@
+/* ==========================================================================
+   « La Signature ». Même graphite que la section Contact au-dessus : aucune
+   rupture de teinte. L'identité à gauche, les liens à droite, un filet, puis le
+   copyright. Le tracé lumineux (SVG décoratif, statique) longe le bas gauche.
+   ========================================================================== */
 .footer {
-  padding-block: clamp(4rem, 8vw, 6.5rem) 1.75rem;
+  position: relative;
+  overflow: hidden;
   background: var(--graphite);
+  /* Même graphite que la section Contact : seul ce filet les sépare. */
+  border-top: 1px solid var(--graphite-line);
   color: var(--mineral);
 }
-.columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2.5rem var(--gap);
+
+/* ---------- Tracé lumineux ---------- */
+.deco {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 0;
+  width: 100%;
+  height: 4.5rem;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 0.3rem rgb(212 245 66 / 0.65)) drop-shadow(0 0 1.1rem rgb(212 245 66 / 0.3));
 }
-.about,
-.columns nav:first-of-type { grid-column: 1 / -1; }
-.label { margin-bottom: 0.75rem; color: var(--stone); font-size: var(--text-small); }
-.split { columns: 2; column-gap: var(--gap); }
-.columns ul { list-style: none; }
-.columns li { break-inside: avoid; }
+.slab { filter: none; }
+
+/* Le plafond de 1920 px est posé sur .frame : les pourcentages de .stage se calculent sur lui
+   (et non sur la fenêtre), la mise en page reste donc identique à celle du bloc Contact. */
+.frame { position: relative; z-index: 1; max-width: 120rem; margin-inline: auto; }
+.stage {
+  padding: clamp(3rem, 6vw, 4rem) var(--pad) clamp(5.5rem, 12vw, 6.5rem);
+}
+
+/* ---------- Identité ---------- */
+.identity { display: grid; justify-items: start; gap: 1.125rem; }
+.brand { display: inline-flex; align-items: center; gap: clamp(0.875rem, 1.4vw, 1.5rem); min-height: 2.75rem; }
+.brand:focus-visible,
+.link:focus-visible,
+.social:focus-visible { outline: 2px solid var(--key); outline-offset: 4px; }
+.mark { flex: none; width: clamp(2.75rem, 7vw, 3.75rem); height: auto; aspect-ratio: 1; color: var(--mineral); }
+.name {
+  color: var(--white);
+  font-family: var(--font-title);
+  font-size: clamp(1.625rem, 4.4vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.rule { display: block; width: clamp(3rem, 3.8vw, 4.5rem); height: 3px; background: var(--key); }
+.tagline {
+  display: grid;
+  color: var(--white);
+  font-family: var(--font-title);
+  font-size: clamp(1.25rem, 3vw, 1.625rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+.tagline span { display: block; }
+.tagline em {
+  display: inline-block;
+  margin-left: 0.04em;
+  padding: 0 0.12em 0.04em;
+  border-radius: 0.1em;
+  background: var(--key);
+  color: var(--key-ink);
+  font-style: normal;
+}
+
+/* ---------- Navigation ---------- */
+.nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1.5rem; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--graphite-line); }
+.label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  color: var(--white);
+  font-size: clamp(0.875rem, 1.05vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.label::before { content: ""; flex: none; width: 0.875em; height: 0.875em; background: var(--key); }
+.group ul { list-style: none; }
 .link {
   display: inline-flex;
   align-items: center;
-  min-height: 2.25rem;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.35em;
-  transition: text-decoration-color var(--dur-base) var(--ease-out);
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  color: #e2e1db;
+  font-size: clamp(1rem, 1.1vw, 1.3125rem);
+  line-height: 1.3;
+  transition: color var(--dur-base) var(--ease-out);
 }
-.link:hover,
-.link:focus-visible { text-decoration-color: currentColor; }
+.link:hover { color: var(--key); }
+/* La flèche suit le dernier mot, même quand le libellé passe sur deux lignes. */
+.last { white-space: nowrap; }
+.arrow { display: inline; margin-left: 0.75rem; vertical-align: -0.4em; color: var(--key); transition: transform var(--dur-base) var(--ease-out); }
+.link:hover .arrow { transform: translateX(0.25rem); }
 
-.signature {
+/* ---------- Bas : copyright et réseaux ---------- */
+.bottom {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: clamp(1rem, 2.5vw, 2.25rem);
-  margin-top: clamp(3.5rem, 8vw, 6.5rem);
-}
-.mark { width: clamp(3.5rem, 9vw, 8.5rem); height: auto; aspect-ratio: 1; }
-.signature p {
-  font-family: var(--font-title);
-  font-size: clamp(2.5rem, 8.6vw, 8.5rem);
-  font-weight: 560;
-  letter-spacing: -0.05em;
-  line-height: 0.82;
-}
-.legal {
-  margin-top: 2.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: 2rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--graphite-line);
-  color: var(--stone);
-  font-size: var(--text-small);
+}
+.copyright { color: #b3b2ac; font-size: var(--text-small); }
+.socials { display: flex; align-items: center; gap: 0.25rem; padding-left: 1rem; border-left: 2px solid var(--key); list-style: none; }
+.social { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--white); transition: color var(--dur-base) var(--ease-out); }
+.social:hover { color: var(--key); }
+
+@media (min-width: 900px) {
+  .nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-@media (min-width: 960px) {
-  .columns { grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 2fr) minmax(0, 2.4fr); }
-  .about,
-  .columns nav:first-of-type { grid-column: auto; }
+/* ---------- Deux colonnes : identité | séparateur | liens ---------- */
+@media (min-width: 1200px) {
+  .stage { padding: clamp(3rem, 5vw, 6rem) 6% clamp(2.25rem, 3.4vw, 4rem) 7%; }
+  .top { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); }
+  .identity { align-content: start; padding-right: 3%; gap: clamp(0.875rem, 1.2vw, 1.5rem); }
+  .mark { width: clamp(2.75rem, 3.6vw, 4.25rem); }
+  .name { font-size: clamp(1.5rem, 2.5vw, 3rem); }
+  .tagline { font-size: clamp(1.125rem, 1.5vw, 1.875rem); }
+  .nav {
+    grid-template-columns: 0.75fr 0.75fr 1.1fr max-content;
+    gap: 0 1.25rem;
+    margin-top: 0;
+    padding: 0 0 0 clamp(1.5rem, 2.6vw, 3rem);
+    border-top: 0;
+    border-left: 1px solid var(--graphite-line);
+  }
+  .group ul { padding-left: 1.25rem; }
+  .label { margin-bottom: clamp(0.375rem, 0.7vw, 0.875rem); font-size: clamp(0.8125rem, 0.85vw, 1.0625rem); }
+  .link { min-height: 2.5rem; font-size: clamp(0.9375rem, 0.95vw, 1.1875rem); }
+  /* Le filet commence après le tracé lumineux. */
+  .bottom { margin-top: clamp(1.75rem, 2.6vw, 3.25rem); margin-left: 7%; }
+  .deco { width: min(30vw, 36rem); height: auto; aspect-ratio: 870 / 300; }
 }

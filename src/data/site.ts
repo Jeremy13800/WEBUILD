@@ -23,7 +23,7 @@ export const siteConfig = {
 
   // Identité de la personne derrière WeBuild — activité solo (pas d'équipe,
   // jamais de "nous" impliquant plusieurs personnes). Source unique pour
-  // /a-propos, about-teaser.tsx et les mentions légales (directeur de
+  // /a-propos et les mentions légales (directeur de
   // publication), plutôt que ce nom en dur à plusieurs endroits.
   founder: {
     name: "Jérémy Cailleux",
@@ -92,30 +92,6 @@ export const siteConfig = {
     "Garages",
     "Entreprises du bâtiment",
   ],
-
-  nav: [
-    { label: "Réalisations", href: "/realisations" },
-    { label: "Offres", href: "/offres" },
-    { label: "À propos", href: "/a-propos" },
-    { label: "FAQ", href: "/#faq" },
-  ],
-
-  ctaPrimary: { label: "Découvrir mes réalisations", href: "/realisations" },
-  ctaSecondary: { label: brand.cta, href: "/contact" },
-
-  footerNav: {
-    site: [
-      { label: "Réalisations", href: "/realisations" },
-      { label: "Offres & tarifs", href: "/offres" },
-      { label: "À propos", href: "/a-propos" },
-      { label: "Contact", href: "/contact" },
-    ],
-    legal: [
-      { label: "Mentions légales", href: "/mentions-legales" },
-      { label: "Politique de confidentialité", href: "/politique-de-confidentialite" },
-      { label: "CGV", href: "/cgv" },
-    ],
-  },
 } as const;
 
 export type SiteConfig = typeof siteConfig;

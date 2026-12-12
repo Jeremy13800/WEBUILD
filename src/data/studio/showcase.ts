@@ -75,7 +75,7 @@ export const showcaseProjects: ShowcaseProject[] = [
     shortName: "Myzis",
     universe: "Artisanat et création",
     object: "Crochet et couture",
-    summary: "Un site pour découvrir et acheter des créations faites main, au crochet et en couture.",
+    summary: "Un site pour découvrir des créations faites main, au crochet et en couture, et contacter la créatrice pour passer commande.",
     nature: null,
     publication: { approved: true, approvedOn: "2026-12-10" },
     layout: "stitched",

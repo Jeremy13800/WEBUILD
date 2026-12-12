@@ -7,33 +7,55 @@ import { brand } from "@/config/brand";
 import { mainNavigation } from "@/config/navigation";
 import { Mark } from "@/components/brand/mark";
 import { KeyLink } from "@/components/ui/key-cta";
-import { cn } from "@/lib/utils";
 import styles from "./header.module.css";
 
-const DESKTOP = "(min-width: 960px)";
+/** Point de bascule vers le menu mobile (à garder identique dans header.module.css et tokens.css). */
+const DESKTOP = "(min-width: 1100px)";
+/** Défilement à partir duquel l'en-tête se réduit. */
+const COMPACT_AFTER = 16;
 
+type NavItem = (typeof mainNavigation)[number];
+
+/**
+ * « La Ligne » : l'en-tête. Sa hauteur dans la page est fixe (--header-h) ; seule la
+ * barre visible se réduit au défilement, la page ne bouge donc jamais. L'attribut
+ * <html data-header="compact"> expose la hauteur affichée aux éléments collants.
+ */
 export function Header() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const [ready, setReady] = useState(false);
   const [section, setSection] = useState<string>();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const contactHref = isHome ? "#contact" : "/contact";
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setCompact(window.scrollY > COMPACT_AFTER);
     onScroll();
+    // Les transitions ne démarrent qu'après le premier état : pas d'animation au chargement.
+    const frame = requestAnimationFrame(() => setReady(true));
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.header = compact ? "compact" : "top";
+    return () => {
+      delete document.documentElement.dataset.header;
+    };
+  }, [compact]);
 
   // Section de l'accueil en cours de lecture, signalée dans la navigation.
   useEffect(() => {
     setSection(undefined);
     if (!isHome) return;
-    const ids = mainNavigation.flatMap((item) => (item.section ? [item.section] : []));
+    const ids = mainNavigation.flatMap((item) => ("section" in item && item.section ? [item.section] : []));
     const nodes = [...ids, "contact", "accueil", "simulateur"].flatMap((id) => document.getElementById(id) ?? []);
     const observer = new IntersectionObserver(
       (entries) => {
@@ -72,47 +94,67 @@ export function Header() {
     };
   }, [open, close]);
 
+  /** Lien actif : la section lue sur l'accueil, ou la page (jamais dans le hero). */
+  const current = (item: NavItem): "location" | "page" | undefined => {
+    if ("section" in item && item.section) {
+      if (isHome && section === item.section) return "location";
+      return item.matches?.some((prefix) => pathname.startsWith(prefix)) ? "page" : undefined;
+    }
+    return pathname === item.href ? "page" : undefined;
+  };
+
   return (
-    <header className={styles.header} data-scrolled={scrolled || open || undefined}>
-      <div className={cn("ds-wrap", styles.bar)}>
-        <Link href="/" className={styles.brand} onClick={() => close()}>
-          <Mark className={styles.mark} />
-          <span>{brand.name}</span>
-        </Link>
-
-        <nav className={styles.nav} aria-label="Navigation principale">
-          {mainNavigation.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="step-link"
-              aria-current={
-                item.section ? (section === item.section ? "location" : undefined) : pathname === item.href ? "page" : undefined
-              }
-            >
-              {item.label}
+    <header className={styles.header} data-compact={compact || undefined} data-ready={ready || undefined} data-open={open || undefined}>
+      <div className={styles.shell}>
+        <div className={`ds-wrap ${styles.bar}`}>
+          <div className={styles.identity}>
+            <Link href="/" className={styles.brand} onClick={() => close()}>
+              <Mark className={styles.mark} />
+              <span>{brand.name}</span>
             </Link>
-          ))}
-        </nav>
+            {/* Tracé décoratif : statique, atténué au défilement, masqué quand la place manque. */}
+            <svg className={styles.trace} viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="header-trace" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0" stopColor="#d4f542" />
+                  <stop offset="0.3" stopColor="#d4f542" stopOpacity="0.95" />
+                  <stop offset="1" stopColor="#d4f542" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M0 0L62 74H300" fill="none" stroke="url(#header-trace)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+            </svg>
+          </div>
 
-        <KeyLink href={contactHref} compact className={styles.contact}>
-          Contact
-        </KeyLink>
+          <nav className={styles.nav} aria-label="Navigation principale">
+            {mainNavigation.map((item) => (
+              <Link key={item.href} href={item.href} className={styles.link} aria-current={current(item)}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
 
-        <button
-          ref={toggleRef}
-          type="button"
-          className={styles.toggle}
-          aria-expanded={open}
-          aria-controls="menu-mobile"
-          onClick={() => setOpen((value) => !value)}
-        >
-          <span>{open ? "Fermer" : "Menu"}</span>
-          <span className={styles.toggleIcon} aria-hidden="true">
-            <i />
-            <i />
-          </span>
-        </button>
+          <div className={styles.actions}>
+            <KeyLink href={contactHref} compact className={styles.contact}>
+              Contact
+            </KeyLink>
+          </div>
+
+          <button
+            ref={toggleRef}
+            type="button"
+            className={styles.toggle}
+            aria-expanded={open}
+            aria-controls="menu-mobile"
+            onClick={() => setOpen((value) => !value)}
+          >
+            <span className="sr-only">{open ? "Fermer le menu" : "Ouvrir le menu"}</span>
+            <span className={styles.burger} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          </button>
+        </div>
       </div>
 
       <div id="menu-mobile" ref={menuRef} className={styles.menu} data-open={open || undefined}>
@@ -121,6 +163,7 @@ export function Header() {
             <Link
               key={item.href}
               href={item.href}
+              aria-current={current(item)}
               style={{ "--i": index } as React.CSSProperties}
               onClick={() => close()}
             >
@@ -130,7 +173,7 @@ export function Header() {
         </nav>
         <div className={styles.menuAction} style={{ "--i": mainNavigation.length } as React.CSSProperties}>
           <KeyLink href={contactHref} onClick={() => close()}>
-            {brand.cta}
+            Contact
           </KeyLink>
         </div>
       </div>

@@ -103,7 +103,7 @@ const submitErrors = {
  * d'échec, la saisie est conservée, un message d'erreur s'affiche et le
  * bouton d'envoi reste disponible pour réessayer.
  */
-export function ContactForm() {
+export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" } = {}) {
   const searchParams = useSearchParams();
   const preselectedOffer = searchParams.get("offre");
   const preselectedTier = pricingTiers.find((t) => t.slug === preselectedOffer);
@@ -222,7 +222,7 @@ export function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div className={styles.success} role="status">
+      <div className={styles.success} role="status" data-tone={tone === "dark" ? "dark" : undefined}>
         <span className={styles.key} aria-hidden="true" />
         <p>Votre demande est bien partie</p>
         <p>Je vous réponds généralement sous 24 à 48h.</p>
@@ -256,7 +256,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} className={styles.form}>
+    <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} className={styles.form} data-tone={tone === "dark" ? "dark" : undefined}>
       {/* Champ piège : hors écran (pas `display:none`, que certains robots
           savent ignorer), retiré de la tabulation et des lecteurs d'écran. */}
       <div aria-hidden style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
@@ -466,11 +466,11 @@ export function ContactForm() {
         )}
 
         {step < steps.length - 1 ? (
-          <KeyButton key="continue-btn" type="button" onClick={goNext} ink>
+          <KeyButton key="continue-btn" type="button" onClick={goNext} ink={tone !== "dark"}>
             Continuer
           </KeyButton>
         ) : (
-          <KeyButton key="submit-btn" type="submit" disabled={status === "sending"} ink>
+          <KeyButton key="submit-btn" type="submit" disabled={status === "sending"} ink={tone !== "dark"}>
             {status === "sending" ? "Envoi en cours…" : "Envoyer ma demande"}
           </KeyButton>
         )}

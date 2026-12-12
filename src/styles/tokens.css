@@ -40,7 +40,12 @@
   --space-section: clamp(5rem, 10vw, 9.5rem);
   --space-block: clamp(2.5rem, 5vw, 4.5rem);
   --wrap: 88rem;
-  --header-h: 4.5rem;
+  /* En-tête : --header-h est la hauteur réservée dans la page (jamais modifiée, donc aucun
+     décalage au défilement) ; --header-compact celle de l'en-tête réduit ; --header-live
+     la hauteur affichée (bascule avec <html data-header="compact">, posé par header.tsx). */
+  --header-h: 4.25rem;
+  --header-compact: 3.75rem;
+  --header-live: var(--header-h);
 
   /* La coupe : pente commune au symbole et aux séparations */
   --cut-gap: 0.75rem;
@@ -53,3 +58,7 @@
   --ease-out: cubic-bezier(0.2, 0.75, 0.15, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
+@media (min-width: 1100px) {
+  :root { --header-h: 5.5rem; --header-compact: 4.25rem; }
+}
+:root[data-header="compact"] { --header-live: var(--header-compact); }

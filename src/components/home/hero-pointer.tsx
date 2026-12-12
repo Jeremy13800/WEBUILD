@@ -3,12 +3,26 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Profondeur du hero au mouvement de la souris : pose --px et --py (-1 à 1) sur
- * la section. Rien au tactile ni avec « mouvement réduit », aucune boucle
- * permanente : une image n'est demandée que lorsque le pointeur bouge.
+ * Deux réglages du hero, posés sur la section :
+ * - la profondeur au mouvement de la souris (--px et --py, de -1 à 1), rien au
+ *   tactile ni avec « mouvement réduit », aucune boucle permanente : une image
+ *   n'est demandée que lorsque le pointeur bouge ;
+ * - `data-offscreen` quand le hero n'est plus à l'écran, pour suspendre son
+ *   halo (voir hero.module.css).
  */
 export function HeroPointer() {
   const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const root = ref.current?.parentElement;
+    if (!root) return;
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) root.removeAttribute("data-offscreen");
+      else root.setAttribute("data-offscreen", "");
+    });
+    visibility.observe(root);
+    return () => visibility.disconnect();
+  }, []);
 
   useEffect(() => {
     const root = ref.current?.parentElement;

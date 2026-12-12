@@ -8,7 +8,7 @@
 
 .panel {
   position: relative;
-  scroll-margin-top: calc(var(--header-h) + 1rem);
+  scroll-margin-top: calc(var(--header-compact) + 1rem);
   padding: clamp(2.75rem, 5vw, 4rem) clamp(1.25rem, 3.5vw, 3rem) clamp(1.75rem, 3.5vw, 3rem);
   background: var(--white);
   color: var(--graphite);
@@ -18,5 +18,5 @@
 
 @media (min-width: 960px) {
   .layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .steps { position: sticky; top: calc(var(--header-h) + 2rem); }
+  .steps { position: sticky; top: calc(var(--header-live) + 2rem); }
 }
