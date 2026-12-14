@@ -3,8 +3,16 @@
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { POST } from "@/app/api/contact/route";
+import { LIMITS, defaultConfiguration } from "@/features/simulator/schemas/configuration";
+import { MAX_BODY_BYTES } from "@/lib/contact-payload";
 
-const valid = { nom: "Personne Test", email: "personne@example.test", metier: "Indépendants", ville: "Istres", elapsedMs: 9000 };
+const valid = {
+  prestations: ["Création d'un site internet"],
+  description: "Un site pour présenter mon salon.",
+  nom: "Personne Test",
+  email: "personne@example.test",
+  elapsedMs: 9000,
+};
 
 const request = (body: unknown, headers: Record<string, string> = { "Content-Type": "application/json" }) =>
   new Request("http://localhost/api/contact", {
@@ -66,7 +74,7 @@ describe("route /api/contact", () => {
   it("refuse un mauvais type de contenu, un JSON invalide et un corps trop gros", async () => {
     assert.equal((await call(valid, { "Content-Type": "text/plain" })).status, 415);
     assert.equal((await call("{")).status, 400);
-    assert.equal((await call({ ...valid, commentaires: "x".repeat(17_000) })).status, 413);
+    assert.equal((await call({ ...valid, description: "x".repeat(25_000) })).status, 413);
     assert.equal(sent.length, 0);
   });
 
@@ -75,6 +83,40 @@ describe("route /api/contact", () => {
     assert.equal(result.status, 422);
     assert.ok(result.data.fields.includes("email"));
     assert.equal(sent.length, 0);
+  });
+
+  it("reprend dans l'e-mail les champs renseignés, et eux seuls", async () => {
+    await call({ ...valid, entreprise: "Maison Claire", siteActuel: "maison-claire.fr", budget: "De 1 000 à moins de 2 500 €", delai: "Dans le mois", offre: "business" });
+    const body = String(sent[0].body.text);
+    assert.equal(sent[0].body.subject, "Nouveau projet — Maison Claire");
+    for (const line of ["Prestation : Création d'un site internet", "Site actuel : https://maison-claire.fr", "Budget envisagé : De 1 000 à moins de 2 500 €", "Délai souhaité : Dans le mois", "Offre consultée : Business — à partir de 990 € TTC", "Description du projet :\nUn site pour présenter mon salon."]) {
+      assert.ok(body.includes(line), line);
+    }
+    assert.doesNotMatch(body, /Téléphone|Secteur|simulateur|undefined|false/);
+  });
+
+  it("transmet la configuration du simulateur jointe", async () => {
+    const configuration = defaultConfiguration();
+    configuration.business.name = "Atelier Dupont";
+    const result = await call({ ...valid, simulation: { configuration, media: { logo: true, hero: false, extras: 1 } } });
+    assert.equal(result.status, 200);
+    const body = String(sent[0].body.text);
+    for (const part of ["Configuration jointe depuis le simulateur", "Nom : Atelier Dupont", "── DIRECTION ARTISTIQUE ──", configuration.brand.primary, "── STRUCTURE ──", "Logo : oui", "Photographies complémentaires : 1"]) {
+      assert.ok(body.includes(part), part);
+    }
+  });
+
+  it("accepte une demande au maximum de ses champs, configuration comprise", async () => {
+    const configuration = defaultConfiguration();
+    const long = (max: number) => "€".repeat(max);
+    Object.assign(configuration.business, { name: long(LIMITS.name), tagline: long(LIMITS.tagline), description: long(LIMITS.description), city: long(LIMITS.city) });
+    Object.assign(configuration.content, { headline: long(LIMITS.headline), subheadline: long(LIMITS.subheadline), about: long(LIMITS.about), ctaLabel: long(LIMITS.ctaLabel) });
+    configuration.content.services = Array.from({ length: LIMITS.services }, () => ({ title: long(LIMITS.serviceTitle), text: long(LIMITS.serviceText) }));
+    configuration.advancedNote = long(LIMITS.advancedNote);
+    const body = { ...valid, description: long(3000), secteur: long(120), nom: long(100), entreprise: long(120), simulation: { configuration, media: { logo: true, hero: true, extras: 6 } } };
+    const bytes = new TextEncoder().encode(JSON.stringify(body)).length;
+    assert.ok(bytes > 16_000 && bytes < MAX_BODY_BYTES, `${bytes} octets`);
+    assert.equal((await call(body)).status, 200);
   });
 
   it("répond comme un succès au champ piège, sans rien envoyer", async () => {

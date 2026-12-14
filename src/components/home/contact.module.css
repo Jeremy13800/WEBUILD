@@ -162,6 +162,8 @@ html[data-motion="on"] .scene[data-reveal="fade"]:not([data-visible]) { opacity:
   }
   /* L'image est tout en bas ; le formulaire, plus haut, laisse la sculpture respirer. */
   .layout { padding-bottom: clamp(3rem, 5.5vw, 7rem); }
+  /* Cadre resserré : le formulaire en trois étapes ne doit pas étirer la section. */
+  .fill { padding-block: clamp(1.5rem, 2.2vw, 2.75rem) clamp(1.25rem, 1.7vw, 2rem); }
 }
 
 /* Plus large que la composition : la sculpture se fond aussi sur son bord gauche. */

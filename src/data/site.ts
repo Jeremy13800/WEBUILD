@@ -78,20 +78,6 @@ export const siteConfig = {
     "Marseille",
     "Bouches-du-Rhône",
   ],
-
-  metiers: [
-    "Plombiers",
-    "Électriciens",
-    "Chauffagistes",
-    "Climaticiens",
-    "Couvreurs",
-    "Peintres",
-    "Menuisiers",
-    "Maçons",
-    "Paysagistes",
-    "Garages",
-    "Entreprises du bâtiment",
-  ],
 } as const;
 
 export type SiteConfig = typeof siteConfig;

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { siteConfig } from "@/data/site";
 import { contactEmailBody, contactEmailSubject } from "@/lib/contact-email";
 import { resolveContactRecipients } from "@/lib/contact-recipient";
-import { MAX_BODY_BYTES, MIN_FILL_TIME_MS, validateContactPayload } from "@/lib/contact-validation";
+import { MAX_BODY_BYTES, MIN_FILL_TIME_MS, validateContactPayload } from "@/lib/contact-payload";
 
 /**
  * Point de chute du formulaire de contact (voir aussi
@@ -16,7 +16,7 @@ import { MAX_BODY_BYTES, MIN_FILL_TIME_MS, validateContactPayload } from "@/lib/
  * donnée n'est envoyée nulle part, et le formulaire affiche une erreur.
  *
  * Ensuite, dans l'ordre : type de contenu, taille du corps, JSON, validation
- * stricte de chaque champ (lib/contact-validation.ts), champ piège
+ * stricte de chaque champ (lib/contact-payload.ts), champ piège
  * (honeypot) et délai minimal de remplissage — avant tout appel à Resend.
  *
  * Les logs ne contiennent jamais le contenu de la demande (données
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  // Envoi plus rapide qu'un humain ne peut remplir 4 étapes : refus
+  // Envoi plus rapide qu'un humain ne peut remplir le formulaire : refus
   // explicite (un humain qui réessaie passera, le délai ayant augmenté).
   if (result.elapsedMs < MIN_FILL_TIME_MS) {
     console.warn("Contact route: submitted too fast");
@@ -91,9 +91,9 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         from,
         to: recipients.to,
-        reply_to: form.email || undefined,
+        reply_to: form.email,
         subject: contactEmailSubject(form),
-        text: contactEmailBody(form),
+        text: contactEmailBody(form, result.simulation),
       }),
     });
 

@@ -11,11 +11,11 @@ export const metadata: Metadata = {
   alternates: canonicalFor("/contact"),
   title: "Contact",
   description:
-    "Parlons de votre projet de site internet : quatre étapes courtes pour présenter votre activité et ce que vous attendez de votre site.",
+    "Parlons de votre projet de site internet : trois étapes courtes pour présenter votre projet, vos attentes et vos coordonnées.",
 };
 
 const steps = [
-  { title: "Vous envoyez votre demande", text: "Quatre étapes courtes : votre activité, votre projet, votre budget indicatif." },
+  { title: "Vous envoyez votre demande", text: "Trois étapes courtes : votre projet, vos attentes, vos coordonnées." },
   { title: "On échange", text: "Par téléphone ou par écrit, pour bien comprendre ce que vous attendez." },
   { title: "Vous recevez une proposition claire", text: "Sans engagement : vous restez libre de vos décisions." },
 ];

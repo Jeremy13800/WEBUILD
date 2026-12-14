@@ -1,5 +1,5 @@
 import { budgetOptions, delaiOptions } from "@/data/contact-form";
-import { isValidEmail, isValidPhone } from "@/lib/contact-validation";
+import { isValidEmail, isValidPhone } from "@/lib/contact-formats";
 import type { QuoteContact, QuoteRequest } from "../types";
 import { validateConfiguration } from "./configuration";
 
@@ -54,6 +54,15 @@ export type QuoteValidation =
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
+/** Résumé des médias de la simulation (jamais les fichiers), ou `null` si la forme est inattendue. */
+export function mediaSummary(media: unknown): QuoteRequest["media"] | null {
+  if (!isObj(media) || Object.keys(media).some((k) => !["logo", "hero", "extras"].includes(k))) return null;
+  const { logo, hero, extras } = media;
+  if (typeof logo !== "boolean" || typeof hero !== "boolean") return null;
+  if (typeof extras !== "number" || !Number.isInteger(extras) || extras < 0 || extras > 6) return null;
+  return { logo, hero, extras };
+}
+
 /** Validation serveur d'une demande de devis (source de vérité, indépendante du navigateur). */
 export function validateQuoteRequest(raw: unknown): QuoteValidation {
   if (!isObj(raw)) return { ok: false, error: "invalid_body" };
@@ -66,11 +75,8 @@ export function validateQuoteRequest(raw: unknown): QuoteValidation {
   if (typeof elapsedMs !== "number" || !Number.isFinite(elapsedMs) || elapsedMs < 0) return { ok: false, error: "invalid_body" };
   if (!isObj(contact) || !isObj(media)) return { ok: false, error: "invalid_body" };
   if (Object.keys(contact).some((k) => !(quoteFields as readonly string[]).includes(k))) return { ok: false, error: "invalid_body" };
-  if (Object.keys(media).some((k) => !["logo", "hero", "extras"].includes(k))) return { ok: false, error: "invalid_body" };
-  if (typeof media.logo !== "boolean" || typeof media.hero !== "boolean") return { ok: false, error: "invalid_body" };
-  if (typeof media.extras !== "number" || !Number.isInteger(media.extras) || media.extras < 0 || media.extras > 6) {
-    return { ok: false, error: "invalid_body" };
-  }
+  const summary = mediaSummary(media);
+  if (!summary) return { ok: false, error: "invalid_body" };
 
   const c = emptyContact();
   for (const f of quoteFields) {
@@ -91,7 +97,7 @@ export function validateQuoteRequest(raw: unknown): QuoteValidation {
     data: {
       contact: c,
       configuration: cfg.value,
-      media: { logo: media.logo, hero: media.hero, extras: media.extras },
+      media: summary,
       elapsedMs,
     },
   };

@@ -1,85 +1,50 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Lock } from "lucide-react";
 import { KeyButton } from "@/components/ui/key-cta";
 import { pricingTiers } from "@/data/pricing";
-import {
-  budgetLabel,
-  budgetOptions,
-  delaiOptions,
-  metierOptions,
-  objectifOptions,
-  sourceOptions,
-  yesNoOptions,
-} from "@/data/contact-form";
+import { contactBudgetOptions, contactDelaiOptions, offerLabel, prestationOptions } from "@/data/contact-form";
+import type { ContactFormFields, ContactSimulation } from "@/lib/contact-email";
 import {
   HONEYPOT_FIELD,
+  contactError,
   contactFieldRules,
-  fieldError,
-  type ContactField,
+  normalizeWebsite,
+  type ContactInvalidField,
+  type ContactTextField,
 } from "@/lib/contact-validation";
+import { clearHandoff, hasHandoff, sessionStore } from "@/lib/simulation-session";
 import { cn } from "@/lib/utils";
 import styles from "./contact-form.module.css";
 
-const steps = ["Vous", "Votre activité", "Votre projet", "Derniers détails"];
+const STEPS = [
+  { label: "Votre projet", title: "Votre projet", intro: "Commençons par comprendre ce que vous souhaitez réaliser." },
+  { label: "Vos ambitions", title: "Vos ambitions", intro: "Quelques informations complémentaires pour mieux comprendre vos attentes." },
+  { label: "Vos coordonnées", title: "Faisons connaissance", intro: "Laissez-nous vos coordonnées pour que nous puissions échanger sur votre projet." },
+] as const;
 
-/** Étape où se trouve chaque champ — pour y ramener l'utilisateur en cas d'erreur. */
-const fieldsByStep: ContactField[][] = [
-  ["nom", "entreprise", "telephone", "email"],
-  ["metier", "ville", "zoneIntervention", "siteActuel"],
-  ["objectif", "budget", "delai"],
-  ["googleBusiness", "logo", "photos", "source", "commentaires"],
+/** Champs de chaque étape, pour valider et ramener la personne au bon endroit. */
+const FIELDS_BY_STEP: (keyof ContactFormFields)[][] = [
+  ["prestations", "description"],
+  ["secteur", "siteActuel", "budget", "delai"],
+  ["nom", "entreprise", "email", "telephone"],
 ];
-const stepOf = (field: ContactField) => fieldsByStep.findIndex((fields) => fields.includes(field));
 
-/** Première erreur des champs donnés (déjà saisis), ou "". */
-function firstFieldError(form: Record<ContactField, string>, fields: ContactField[]) {
-  for (const field of fields) {
-    const message = fieldError(field, form[field].trim());
-    if (message) return message;
-  }
-  return "";
-}
-
-type FormState = {
-  nom: string;
-  entreprise: string;
-  telephone: string;
-  email: string;
-  metier: string;
-  ville: string;
-  zoneIntervention: string;
-  siteActuel: string;
-  objectif: string;
-  budget: string;
-  delai: string;
-  googleBusiness: string;
-  logo: string;
-  photos: string;
-  source: string;
-  commentaires: string;
-};
-
-const emptyForm: FormState = {
-  nom: "",
-  entreprise: "",
-  telephone: "",
-  email: "",
-  metier: "",
-  ville: "",
-  zoneIntervention: "",
+const emptyForm: ContactFormFields = {
+  prestations: [],
+  description: "",
+  secteur: "",
   siteActuel: "",
-  objectif: "",
   budget: "",
   delai: "",
-  googleBusiness: "",
-  logo: "",
-  photos: "",
-  source: "",
-  commentaires: "",
+  offre: "",
+  nom: "",
+  entreprise: "",
+  email: "",
+  telephone: "",
 };
 
 /** Messages affichés selon le code d'erreur renvoyé par `/api/contact`. */
@@ -87,133 +52,189 @@ const submitErrors = {
   not_configured:
     "Le formulaire est temporairement indisponible : votre demande n'a pas été envoyée. Vos informations sont conservées, vous pourrez réessayer un peu plus tard.",
   too_fast:
-    "Votre demande n'a pas été envoyée : merci de patienter quelques secondes, puis de cliquer à nouveau sur « Envoyer ma demande ».",
+    "Votre demande n'a pas été envoyée : merci de patienter quelques secondes, puis de cliquer à nouveau sur « Envoyer mon projet ».",
   rate_limited:
     "Votre demande n'a pas été envoyée : trop de tentatives depuis votre connexion. Vos informations sont conservées, réessayez dans une dizaine de minutes.",
   payload_too_large:
-    "Votre demande n'a pas été envoyée : elle est trop longue. Raccourcissez votre commentaire, puis réessayez.",
+    "Votre demande n'a pas été envoyée : elle est trop longue. Raccourcissez votre description, puis réessayez.",
+  simulation:
+    "Votre demande n'a pas été envoyée : la configuration du simulateur n'a pas pu être lue. Retirez-la, puis réessayez.",
   default:
     "L'envoi a échoué : votre demande n'a pas été transmise. Vos informations sont conservées, vous pouvez réessayer.",
 };
 
+type Errors = Partial<Record<keyof ContactFormFields, string>>;
+type SimulationSummary = ReturnType<typeof import("@/lib/simulation-handoff").describeSimulation>;
+
 /**
- * Formulaire de contact progressif (brief §16-17), envoyé uniquement via
- * `/api/contact`. Le succès n'est affiché QUE sur une réponse `{ ok: true }`
- * du serveur — jamais de repli `mailto:` ni de fausse confirmation : en cas
- * d'échec, la saisie est conservée, un message d'erreur s'affiche et le
- * bouton d'envoi reste disponible pour réessayer.
+ * Formulaire de contact en trois étapes, envoyé uniquement via `/api/contact`.
+ * Le succès n'est affiché QUE sur une réponse `{ ok: true }` du serveur ; en
+ * cas d'échec, la saisie est conservée et l'envoi reste possible. Les règles de
+ * validation sont celles du serveur (lib/contact-validation.ts). Rien de ce qui
+ * est saisi n'est conservé dans le navigateur.
  */
 export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" } = {}) {
   const searchParams = useSearchParams();
-  const preselectedOffer = searchParams.get("offre");
-  const preselectedTier = pricingTiers.find((t) => t.slug === preselectedOffer);
+  const offer = pricingTiers.find((t) => t.slug === searchParams.get("offre"))?.slug ?? "";
+  const uid = useId();
+  const dark = tone === "dark" ? "dark" : undefined;
 
   const [step, setStep] = useState(0);
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
-  const [error, setError] = useState("");
-  const [form, setForm] = useState<FormState>({
-    ...emptyForm,
-    budget: preselectedTier ? budgetLabel(preselectedTier) : "",
-  });
-  // Champ piège (honeypot) : invisible et hors tabulation, seul un robot
-  // qui remplit tous les champs du HTML y écrit quelque chose.
+  const [form, setForm] = useState<ContactFormFields>({ ...emptyForm, offre: offer });
+  const [errors, setErrors] = useState<Errors>({});
+  const [failure, setFailure] = useState("");
+  const [attached, setAttached] = useState<{ simulation: ContactSimulation; summary: SimulationSummary } | null>(null);
+  const simulation = attached?.simulation;
+  // Champ piège (honeypot) : invisible et hors tabulation, seul un robot y écrit.
   const [honeypot, setHoneypot] = useState("");
-  // Moment d'affichage du formulaire, pour le délai minimal de remplissage
-  // contrôlé côté serveur ; verrou synchrone contre le double envoi (un
-  // second clic/Entrée peut arriver avant que `status` ne soit re-rendu).
+  // Moment d'affichage, pour le délai minimal contrôlé côté serveur ; verrou
+  // synchrone contre le double envoi.
   const startedAt = useRef(0);
   const submitting = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const successTitle = useRef<HTMLParagraphElement>(null);
+  const sentHeight = useRef(0);
+  /** Après un changement d'étape ou une erreur : où poser le focus une fois le rendu fait. */
+  const [focusTarget, setFocusTarget] = useState<{ selector: string }>();
+
   useEffect(() => {
     startedAt.current = Date.now();
+    // Configuration envoyée depuis le simulateur : elle préremplit les champs restés vides.
+    if (!hasHandoff(sessionStore())) return;
+    let cancelled = false;
+    // Chargé à la demande : les registres du simulateur n'alourdissent pas la page sinon.
+    void import("@/lib/simulation-handoff").then(({ readHandoff, prefillFromSimulation, describeSimulation }) => {
+      const handoff = readHandoff(sessionStore());
+      if (cancelled || !handoff) return;
+      setAttached({ simulation: handoff, summary: describeSimulation(handoff) });
+      const prefill = prefillFromSimulation(handoff);
+      setForm((f) => ({
+        ...f,
+        prestations: f.prestations.length ? f.prestations : prefill.prestations,
+        description: f.description || prefill.description,
+        secteur: f.secteur || prefill.secteur,
+        entreprise: f.entreprise || prefill.entreprise,
+      }));
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // Après un changement d'étape demandé par la personne, le focus suit.
-  const stepRef = useRef<HTMLDivElement>(null);
-  const moved = useRef(false);
   useEffect(() => {
-    if (!moved.current) return;
-    moved.current = false;
-    stepRef.current?.querySelector<HTMLElement>("input, select, textarea")?.focus({ preventScroll: true });
-  }, [step]);
+    if (!focusTarget) return;
+    const node = formRef.current?.querySelector<HTMLElement>(focusTarget.selector);
+    node?.focus({ preventScroll: true });
+    node?.scrollIntoView({ block: "nearest" });
+  }, [focusTarget]);
+  const focus = (selector: string) => setFocusTarget({ selector });
 
-  function update<K extends keyof FormState>(field: K) {
-    return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
-      setForm((f) => ({ ...f, [field]: e.target.value }));
+  useEffect(() => {
+    if (status !== "sent") return;
+    successTitle.current?.focus({ preventScroll: true });
+    // Sur mobile la section raccourcit : la confirmation ne doit pas rester hors champ.
+    successTitle.current?.scrollIntoView({ block: "nearest" });
+  }, [status]);
+
+  function set<K extends keyof ContactFormFields>(field: K, value: ContactFormFields[K]) {
+    setForm((f) => ({ ...f, [field]: value }));
+    // Une erreur signalée disparaît dès que le champ redevient valide.
+    setErrors((e) => (e[field] && !contactError(field, value) ? { ...e, [field]: undefined } : e));
+  }
+
+  function errorsFor(fields: (keyof ContactFormFields)[]) {
+    const found: Errors = {};
+    for (const field of fields) {
+      const message = contactError(field, form[field]);
+      if (message) found[field] = message;
+    }
+    return found;
+  }
+
+  function goTo(next: number) {
+    setFailure("");
+    setStep(next);
+    focus(`[data-step="${next}"] h3`);
+  }
+
+  /** Affiche les erreurs, revient à l'étape du premier champ concerné et l'atteint. */
+  function showErrors(found: Errors) {
+    const first = FIELDS_BY_STEP.flat().find((field) => found[field]);
+    if (!first) return;
+    const at = FIELDS_BY_STEP.findIndex((fields) => fields.includes(first));
+    setErrors(found);
+    setStep(at);
+    focus(`[data-step="${at}"] [name="${first}"]`);
   }
 
   function goNext() {
-    if (step === 0 && (!form.nom.trim() || (!form.telephone.trim() && !form.email.trim()))) {
-      setError("Indiquez au moins votre nom et un moyen de vous recontacter (téléphone ou email).");
-      return;
-    }
-    if (step === 1 && (!form.metier || !form.ville.trim())) {
-      setError("Indiquez votre métier et votre ville pour continuer.");
-      return;
-    }
-    const stepError = firstFieldError(form, fieldsByStep[step]);
-    if (stepError) {
-      setError(stepError);
-      return;
-    }
-    setError("");
-    moved.current = true;
-    setStep((s) => Math.min(s + 1, steps.length - 1));
+    const found = errorsFor(FIELDS_BY_STEP[step]);
+    if (Object.keys(found).length) return showErrors(found);
+    setErrors({});
+    goTo(Math.min(step + 1, STEPS.length - 1));
   }
 
-  function goBack() {
-    setError("");
-    moved.current = true;
-    setStep((s) => Math.max(s - 1, 0));
-  }
-
-  /** Affiche l'erreur et ramène à l'étape du premier champ concerné. */
-  function showFieldErrors(fields: ContactField[]) {
-    const first = fields[0];
-    const message = first ? fieldError(first, form[first].trim()) : null;
-    const labels = fields.map((f) => contactFieldRules[f].label).join(", ");
-    setError(`Votre demande n'a pas été envoyée. ${message ?? `Vérifiez : ${labels}.`}`);
-    if (first) setStep(stepOf(first));
+  function removeSimulation() {
+    clearHandoff(sessionStore());
+    setAttached(null);
+    setFailure("");
+    focus(`[data-step="${step}"] h3`);
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (submitting.current) return;
+    if (step < STEPS.length - 1) return goNext();
 
-    const invalid = (Object.keys(contactFieldRules) as ContactField[]).filter((f) => fieldError(f, form[f].trim()));
-    if (invalid.length > 0) {
-      showFieldErrors(invalid);
-      return;
-    }
+    const found = errorsFor(FIELDS_BY_STEP.flat());
+    if (Object.keys(found).length) return showErrors(found);
 
     submitting.current = true;
-    setError("");
+    setErrors({});
+    setFailure("");
     setStatus("sending");
 
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, [HONEYPOT_FIELD]: honeypot, elapsedMs: Date.now() - startedAt.current }),
+        body: JSON.stringify({
+          ...form,
+          siteActuel: normalizeWebsite(form.siteActuel) ?? form.siteActuel,
+          ...(simulation && { simulation }),
+          [HONEYPOT_FIELD]: honeypot,
+          elapsedMs: Date.now() - startedAt.current,
+        }),
       });
       const data: { ok?: unknown; error?: unknown; fields?: unknown } | null = await res.json().catch(() => null);
       if (res.ok && data?.ok === true) {
+        // La confirmation garde la hauteur du formulaire : la section ne saute pas.
+        sentHeight.current = formRef.current?.offsetHeight ?? 0;
+        clearHandoff(sessionStore());
         setStatus("sent");
         return;
       }
       const code = data?.error;
       if (code === "invalid_fields" && Array.isArray(data?.fields)) {
-        showFieldErrors(data.fields.filter((f): f is ContactField => typeof f === "string" && f in contactFieldRules));
+        const fields = data.fields as ContactInvalidField[];
+        const refused: Errors = {};
+        for (const field of FIELDS_BY_STEP.flat()) {
+          if (fields.includes(field)) refused[field] = contactError(field, form[field]) ?? "Cette valeur n'a pas été acceptée.";
+        }
+        if (Object.keys(refused).length) showErrors(refused);
+        setFailure(fields.includes("simulation") ? submitErrors.simulation : submitErrors.default);
       } else if (code === "not_configured" || code === "too_fast" || code === "payload_too_large") {
-        setError(submitErrors[code]);
+        setFailure(submitErrors[code]);
       } else if (res.status === 429) {
         // Limite du pare-feu Vercel (règle "Contact Form Rate Limit") :
         // réponse qui ne vient pas de la route, souvent non JSON.
-        setError(submitErrors.rate_limited);
+        setFailure(submitErrors.rate_limited);
       } else {
-        setError(submitErrors.default);
+        setFailure(submitErrors.default);
       }
     } catch {
-      setError(submitErrors.default);
+      setFailure(submitErrors.default);
     } finally {
       submitting.current = false;
     }
@@ -222,265 +243,276 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" } = {}
 
   if (status === "sent") {
     return (
-      <div className={styles.success} role="status" data-tone={tone === "dark" ? "dark" : undefined}>
+      <div className={styles.success} role="status" data-tone={dark} style={{ "--sent-height": `${sentHeight.current}px` } as React.CSSProperties}>
         <span className={styles.key} aria-hidden="true" />
-        <p>Votre demande est bien partie</p>
-        <p>Je vous réponds généralement sous 24 à 48h.</p>
-        <button
-          type="button"
-          onClick={() => {
-            setStatus("idle");
-            setStep(0);
-          }}
-          className="step-link"
-        >
-          Modifier ma demande
-        </button>
+        <p ref={successTitle} tabIndex={-1}>
+          Votre projet commence ici.
+        </p>
+        <p>
+          Merci pour votre confiance. Votre demande a bien été transmise. Nous reviendrons vers vous pour échanger sur
+          votre projet et envisager ensemble la suite.
+        </p>
       </div>
     );
   }
 
-  // Entrée dans un champ (typiquement en validant un <select>) soumet
-  // nativement le <form> — même sans bouton "submit" visible à l'écran, le
-  // navigateur soumet quand même le formulaire dès qu'aucun autre geste ne
-  // l'empêche. Sur une étape intermédiaire, ça envoyait la demande en
-  // sautant directement les étapes suivantes au lieu de les afficher.
-  // Interceptée ici pour avancer d'une étape à la place, tant qu'on n'est
-  // pas sur la dernière (où Entrée doit continuer à soumettre normalement).
+  // Entrée dans un champ d'une étape intermédiaire : on avance, on n'envoie pas.
+  // La zone de texte et les boutons gardent leur comportement.
   function handleKeyDown(e: React.KeyboardEvent<HTMLFormElement>) {
-    if ((e.target as HTMLElement).closest("button, a")) return;
-    if (e.key === "Enter" && step < steps.length - 1) {
+    if ((e.target as HTMLElement).closest("button, a, summary, textarea")) return;
+    if (e.key === "Enter" && step < STEPS.length - 1) {
       e.preventDefault();
       goNext();
     }
   }
 
+  const summary = attached?.summary;
+  const offerTier = pricingTiers.find((t) => t.slug === form.offre);
+
+  /** Attributs communs d'un champ, liés à son libellé et à son message d'erreur. */
+  const field = (name: ContactTextField) => ({
+    id: `${uid}-${name}`,
+    name,
+    value: form[name],
+    required: contactFieldRules[name].required,
+    className: styles.input,
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `${uid}-${name}-e` : undefined,
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => set(name, e.target.value),
+  });
+  const shell = (name: ContactTextField, label: string) => ({
+    id: `${uid}-${name}`,
+    label,
+    required: contactFieldRules[name].required,
+    error: errors[name],
+  });
+  const max = (name: ContactTextField) => contactFieldRules[name].max;
+
+  const panel = (index: number, children: React.ReactNode) => (
+    <div className={styles.step} data-step={index} data-active={index === step || undefined} inert={index !== step}>
+      <div className={styles.stepHead}>
+        <h3 tabIndex={-1}>{STEPS[index].title}</h3>
+        <p>{STEPS[index].intro}</p>
+      </div>
+      {children}
+    </div>
+  );
+
   return (
-    <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} className={styles.form} data-tone={tone === "dark" ? "dark" : undefined}>
+    <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleKeyDown} noValidate className={styles.form} data-tone={dark}>
       {/* Champ piège : hors écran (pas `display:none`, que certains robots
           savent ignorer), retiré de la tabulation et des lecteurs d'écran. */}
       <div aria-hidden style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
         <label>
           Ne pas remplir ce champ
-          <input
-            type="text"
-            name={HONEYPOT_FIELD}
-            tabIndex={-1}
-            autoComplete="off"
-            value={honeypot}
-            onChange={(e) => setHoneypot(e.target.value)}
-          />
+          <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
         </label>
       </div>
-      {/* Progression */}
+
+      {/* Progression : un repère, on n'y saute pas. */}
       <div>
         <p className={styles.progressText} aria-live="polite">
           <span>
-            Étape {step + 1} / {steps.length}
+            Étape {step + 1} / {STEPS.length}
           </span>
-          <span>{steps[step]}</span>
+          <span>
+            0{step + 1} — {STEPS[step].label}
+          </span>
         </p>
-        <div className={styles.progress} aria-hidden="true">
-          {steps.map((label, i) => (
-            <i key={label} data-done={i <= step || undefined} />
+        <ol className={styles.progress} aria-label="Étapes du formulaire">
+          {STEPS.map((item, i) => (
+            <li key={item.label} data-done={i <= step || undefined} aria-current={i === step ? "step" : undefined}>
+              <i aria-hidden="true" />
+              <span>
+                0{i + 1} — {item.label}
+              </span>
+            </li>
           ))}
+        </ol>
+      </div>
+
+      {/* Ce qui accompagne la demande : configuration du simulateur, offre consultée. */}
+      {summary && (
+        <section className={styles.attached} aria-label="Configuration du simulateur jointe à votre demande">
+          <div className={styles.attachedHead}>
+            <p>
+              <b>Configuration du simulateur jointe</b>
+              <span>
+                {summary.title ? `${summary.title} · ` : ""}direction {summary.direction}
+              </span>
+            </p>
+            <span className={styles.swatches} aria-hidden="true">
+              {summary.colors.map((color, i) => (
+                <i key={i} style={{ background: color }} />
+              ))}
+            </span>
+            <button type="button" onClick={removeSimulation}>
+              Retirer<span className="sr-only"> la configuration</span>
+            </button>
+          </div>
+          <details>
+            <summary>Voir le détail</summary>
+            <dl>
+              {summary.details.map(([term, value]) => (
+                <div key={term}>
+                  <dt>{term}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        </section>
+      )}
+      {offerTier && (
+        <div className={cn(styles.attached, styles.attachedHead)}>
+          <p>
+            <b>Offre consultée</b>
+            <span>{offerLabel(offerTier)}</span>
+          </p>
+          <button type="button" onClick={() => set("offre", "")}>
+            Retirer<span className="sr-only"> l&apos;offre</span>
+          </button>
         </div>
-      </div>
+      )}
 
-      <div key={step} ref={stepRef} className={cn(styles.step, step < steps.length - 1 && styles.two)}>
-        {step === 0 && (
+      {/* Grand écran : étapes superposées, hauteur stable. En dessous, hauteur propre à chacune. */}
+      <div className={styles.stack}>
+        {panel(
+          0,
           <>
-            <Field label="Nom complet" required>
-              <input
-                type="text"
-                required
-                autoComplete="name"
-                maxLength={contactFieldRules.nom.max}
-                value={form.nom}
-                onChange={update("nom")}
-                placeholder="Jean Dupont"
-                className={styles.input}
-              />
-            </Field>
-            <Field label="Entreprise">
-              <input
-                type="text"
-                autoComplete="organization"
-                maxLength={contactFieldRules.entreprise.max}
-                value={form.entreprise}
-                onChange={update("entreprise")}
-                placeholder="Nom de votre entreprise"
-                className={styles.input}
-              />
-            </Field>
-            <Field label="Téléphone">
-              <input
-                type="tel"
-                autoComplete="tel"
-                maxLength={contactFieldRules.telephone.max}
-                value={form.telephone}
-                onChange={update("telephone")}
-                placeholder="06 12 34 56 78"
-                className={styles.input}
-              />
-            </Field>
-            <Field label="Email">
-              <input
-                type="email"
-                autoComplete="email"
-                maxLength={contactFieldRules.email.max}
-                value={form.email}
-                onChange={update("email")}
-                placeholder="vous@exemple.fr"
-                className={styles.input}
-              />
-            </Field>
-          </>
-        )}
-
-        {step === 1 && (
-          <>
-            <Field label="Votre métier" required>
-              <select value={form.metier} onChange={update("metier")} className={styles.input}>
-                <option value="">Sélectionnez votre métier</option>
-                {metierOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
+            <fieldset className={styles.chips} aria-describedby={errors.prestations ? `${uid}-prestations-e` : undefined}>
+              <legend>
+                Type de prestation<span aria-hidden="true"> *</span>
+                <span className="sr-only"> (obligatoire, plusieurs choix possibles)</span>
+              </legend>
+              <div>
+                {prestationOptions.map((option) => (
+                  <label key={option}>
+                    <input
+                      type="checkbox"
+                      name="prestations"
+                      value={option}
+                      checked={form.prestations.includes(option)}
+                      aria-invalid={errors.prestations ? true : undefined}
+                      onChange={(e) =>
+                        set("prestations", e.target.checked ? [...form.prestations, option] : form.prestations.filter((p) => p !== option))
+                      }
+                    />
+                    <span>{option}</span>
+                  </label>
                 ))}
-              </select>
-            </Field>
-            <Field label="Ville" required>
-              <input
-                type="text"
-                required
-                autoComplete="address-level2"
-                maxLength={contactFieldRules.ville.max}
-                value={form.ville}
-                onChange={update("ville")}
-                placeholder="Istres"
-                className={styles.input}
-              />
-            </Field>
-            <Field label="Zone d'intervention">
-              <input
-                type="text"
-                maxLength={contactFieldRules.zoneIntervention.max}
-                value={form.zoneIntervention}
-                onChange={update("zoneIntervention")}
-                placeholder="Ex : Istres, Fos-sur-Mer, Martigues…"
-                className={styles.input}
-              />
-            </Field>
-            <Field label="Site actuel (si vous en avez un)">
-              <input
-                type="text"
-                maxLength={contactFieldRules.siteActuel.max}
-                value={form.siteActuel}
-                onChange={update("siteActuel")}
-                placeholder="URL ou « aucun pour l'instant »"
-                className={styles.input}
-              />
-            </Field>
-          </>
-        )}
-
-        {step === 2 && (
-          <>
-            <Field label="Objectif principal">
-              <select value={form.objectif} onChange={update("objectif")} className={styles.input}>
-                <option value="">Sélectionnez un objectif</option>
-                {objectifOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Budget indicatif">
-              <select value={form.budget} onChange={update("budget")} className={styles.input}>
-                <option value="">Sélectionnez une fourchette</option>
-                {budgetOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Délai souhaité" className={styles.wide}>
-              <select value={form.delai} onChange={update("delai")} className={styles.input}>
-                <option value="">Sélectionnez un délai</option>
-                {delaiOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          </>
-        )}
-
-        {step === 3 && (
-          <>
-            <div className={styles.three}>
-              <RadioField label="Fiche Google Business ?" name="googleBusiness" value={form.googleBusiness} onChange={update("googleBusiness")} />
-              <RadioField label="Logo disponible ?" name="logo" value={form.logo} onChange={update("logo")} />
-              <RadioField label="Photos disponibles ?" name="photos" value={form.photos} onChange={update("photos")} />
-            </div>
-            <Field label="Comment m'avez-vous connu ?">
-              <select value={form.source} onChange={update("source")} className={styles.input}>
-                <option value="">Sélectionnez une réponse</option>
-                {sourceOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Un commentaire à ajouter ?">
+              </div>
+              <FieldError id={`${uid}-prestations-e`} message={errors.prestations} />
+            </fieldset>
+            <Field {...shell("description", "Parlez-nous de votre projet")}>
               <textarea
-                rows={4}
-                maxLength={contactFieldRules.commentaires.max}
-                value={form.commentaires}
-                onChange={update("commentaires")}
-                placeholder="Tout ce qui peut m'aider à comprendre votre projet…"
-                className={styles.input}
+                rows={3}
+                maxLength={max("description")}
+                {...field("description")}
+                placeholder="Présentez votre activité, vos besoins, vos idées ou les objectifs que vous souhaitez atteindre…"
               />
             </Field>
-          </>
+          </>,
+        )}
+
+        {panel(
+          1,
+          <div className={styles.two}>
+            <Field {...shell("secteur", "Secteur d'activité")}>
+              <input type="text" maxLength={max("secteur")} {...field("secteur")} placeholder="Ex. : commerce, services…" />
+            </Field>
+            <Field {...shell("siteActuel", "Votre site internet actuel")}>
+              <input
+                type="text"
+                inputMode="url"
+                autoComplete="url"
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={max("siteActuel")}
+                {...field("siteActuel")}
+                placeholder="https://votre-site.fr"
+              />
+            </Field>
+            <Field {...shell("budget", "Budget envisagé")} className={styles.wide}>
+              <select {...field("budget")}>
+                <option value="">Sélectionnez une fourchette</option>
+                {contactBudgetOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field {...shell("delai", "Délai souhaité")} className={styles.wide}>
+              <select {...field("delai")}>
+                <option value="">Sélectionnez un délai</option>
+                {contactDelaiOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <p className={styles.hint}>Tout est facultatif ici. Le budget est un ordre de grandeur, pas un tarif.</p>
+          </div>,
+        )}
+
+        {panel(
+          2,
+          <div className={styles.two}>
+            <Field {...shell("nom", "Nom complet")}>
+              <input type="text" autoComplete="name" maxLength={max("nom")} {...field("nom")} placeholder="Jean Dupont" />
+            </Field>
+            <Field {...shell("entreprise", "Entreprise")}>
+              <input type="text" autoComplete="organization" maxLength={max("entreprise")} {...field("entreprise")} placeholder="Nom de votre entreprise" />
+            </Field>
+            <Field {...shell("email", "Adresse e-mail")}>
+              <input type="email" autoComplete="email" maxLength={max("email")} {...field("email")} placeholder="vous@exemple.fr" />
+            </Field>
+            <Field {...shell("telephone", "Téléphone")}>
+              <input type="tel" autoComplete="tel" maxLength={max("telephone")} {...field("telephone")} placeholder="06 12 34 56 78" />
+            </Field>
+          </div>,
         )}
       </div>
 
-      {error && (
+      {failure && (
         <p role="alert" className={styles.error}>
-          {error}
+          {failure}
+        </p>
+      )}
+      {Object.values(errors).some(Boolean) && (
+        <p role="alert" className="sr-only">
+          Certains champs sont à compléter ou à corriger.
         </p>
       )}
 
       <div className={styles.actions}>
-        {step > 0 && (
-          <button type="button" onClick={goBack} className={styles.back}>
-            <ArrowLeft className="size-4" strokeWidth={2.5} aria-hidden="true" />
-            Retour
-          </button>
-        )}
+        {/* Présent dès la première étape, mais invisible : la rangée garde la même taille partout. */}
+        <button
+          type="button"
+          onClick={() => goTo(step - 1)}
+          className={styles.back}
+          data-hidden={step === 0 || undefined}
+          disabled={status === "sending"}
+        >
+          <ArrowLeft className="size-4" strokeWidth={2.5} aria-hidden="true" />
+          Précédent
+        </button>
 
-        {step < steps.length - 1 ? (
+        {step < STEPS.length - 1 ? (
           <KeyButton key="continue-btn" type="button" onClick={goNext} ink={tone !== "dark"}>
             Continuer
           </KeyButton>
         ) : (
           <KeyButton key="submit-btn" type="submit" disabled={status === "sending"} ink={tone !== "dark"}>
-            {status === "sending" ? "Envoi en cours…" : "Envoyer ma demande"}
+            {status === "sending" ? "Envoi en cours…" : "Envoyer mon projet"}
           </KeyButton>
         )}
       </div>
 
-      {/* Réassurance discrète, visible à chaque étape, reliée à la page de
-          politique de confidentialité. Formulation volontairement exacte :
-          les données transitent par des prestataires techniques (envoi
-          d'email, hébergement), elles ne sont simplement utilisées pour rien
-          d'autre que la réponse. */}
+      {/* Visible à chaque étape. Les données passent par des prestataires
+          techniques (e-mail, hébergement) et ne servent qu'à répondre. */}
       <p className={styles.privacy}>
         <Lock className="size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
         <span>
@@ -492,48 +524,23 @@ export function ContactForm({ tone = "light" }: { tone?: "light" | "dark" } = {}
   );
 }
 
-function Field({
-  label,
-  required,
-  className,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className={cn(styles.field, className)}>
-      <span>
-        {label}
-        {required && <span aria-hidden="true"> *</span>}
-      </span>
-      <span className={styles.control}>{children}</span>
-    </label>
-  );
+function FieldError({ id, message }: { id: string; message?: string }) {
+  return message ? (
+    <p id={id} className={styles.fieldError}>
+      {message}
+    </p>
+  ) : null;
 }
 
-function RadioField({
-  label,
-  name,
-  value,
-  onChange,
-}: {
-  label: string;
-  name: string;
-  value: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-}) {
+function Field({ id, label, required, error, className, children }: { id: string; label: string; required?: boolean; error?: string; className?: string; children: React.ReactNode }) {
   return (
-    <fieldset className={styles.radios}>
-      <legend>{label}</legend>
-      {yesNoOptions.map((option) => (
-        <label key={option}>
-          <input type="radio" name={name} value={option} checked={value === option} onChange={onChange} />
-          {option}
-        </label>
-      ))}
-    </fieldset>
+    <div className={cn(styles.field, className)}>
+      <label htmlFor={id}>
+        {label}
+        {required && <span aria-hidden="true"> *</span>}
+      </label>
+      <span className={styles.control}>{children}</span>
+      <FieldError id={`${id}-e`} message={error} />
+    </div>
   );
 }

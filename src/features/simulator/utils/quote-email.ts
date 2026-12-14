@@ -18,9 +18,8 @@ export function quoteEmailSubject(q: Pick<QuoteRequest, "contact" | "configurati
   return `Simulateur — demande de devis — ${who}`.replace(/[\r\n]+/g, " ").slice(0, 160);
 }
 
-/** Corps en texte brut (jamais de HTML), organisé par catégories pour une lecture immédiate. */
-export function quoteEmailBody(q: QuoteRequest): string {
-  const { contact, configuration: c, media } = q;
+/** Sections décrivant une configuration du simulateur (e-mail de devis et formulaire de contact). */
+export function configurationEmailLines(c: QuoteRequest["configuration"], media: QuoteRequest["media"]): string[] {
   const r = resolveContent(c);
   const industry = c.business.industry === "autre" ? `Autre — ${c.business.customIndustry}` : getIndustry(c.business.industry).label;
   const direction = getDirection(c.direction);
@@ -28,17 +27,6 @@ export function quoteEmailBody(q: QuoteRequest): string {
   const advanced = c.features.filter(isAdvancedFeature);
 
   return [
-    "Demande de devis envoyée depuis le simulateur de site internet.",
-    "",
-    ...section("Contact", [
-      line("Nom", contact.name),
-      line("E-mail", contact.email),
-      line("Téléphone", contact.phone),
-      line("Entreprise", contact.company),
-      line("Site actuel", contact.currentSite),
-      line("Budget indicatif", contact.budget),
-      line("Délai souhaité", contact.timeline),
-    ]),
     ...section("Entreprise", [
       line("Nom", c.business.name),
       line("Secteur", industry),
@@ -72,6 +60,25 @@ export function quoteEmailBody(q: QuoteRequest): string {
       `Photographie principale : ${media.hero ? "oui" : "non"}`,
       `Photographies complémentaires : ${media.extras}`,
     ]),
+  ];
+}
+
+/** Corps en texte brut (jamais de HTML), organisé par catégories pour une lecture immédiate. */
+export function quoteEmailBody(q: QuoteRequest): string {
+  const { contact, configuration: c, media } = q;
+  return [
+    "Demande de devis envoyée depuis le simulateur de site internet.",
+    "",
+    ...section("Contact", [
+      line("Nom", contact.name),
+      line("E-mail", contact.email),
+      line("Téléphone", contact.phone),
+      line("Entreprise", contact.company),
+      line("Site actuel", contact.currentSite),
+      line("Budget indicatif", contact.budget),
+      line("Délai souhaité", contact.timeline),
+    ]),
+    ...configurationEmailLines(c, media),
     ...section("Informations complémentaires", [contact.message]),
     `Schéma de configuration : v${c.version}`,
   ]

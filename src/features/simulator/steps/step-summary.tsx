@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { sessionStore, writeHandoff } from "@/lib/simulation-handoff";
 import { CircleCheck, Lock, Pencil } from "lucide-react";
 import { directionShort, getDirection } from "../config/directions";
 import { featureLabel, isAdvancedFeature } from "../config/features";
@@ -42,6 +44,12 @@ function Tile({ title, step, children, onEdit, wide }: { title: string; step: nu
 export function StepSummary({ onEdit, phase, onPhase }: { onEdit: (step: number) => void; phase: SummaryPhase; onPhase: (phase: SummaryPhase) => void }) {
   const { state, reset } = useSimulator();
   const { config, media } = state;
+  const router = useRouter();
+  /** Autre voie que le devis : la configuration accompagne le formulaire de contact. */
+  const joinContact = () => {
+    const summary = { logo: media.logo !== null, hero: media.hero !== null, extras: media.extras.length };
+    if (writeHandoff(sessionStore(), { configuration: config, media: summary })) router.push("/contact#formulaire");
+  };
   const r = resolveContent(config);
   const direction = getDirection(config.direction);
   const advanced = config.features.filter(isAdvancedFeature);
@@ -241,6 +249,9 @@ export function StepSummary({ onEdit, phase, onPhase }: { onEdit: (step: number)
       <div className={s.formActions}>
         <button type="button" className={s.ghostButton} onClick={() => onEdit(0)}>
           Continuer ma personnalisation
+        </button>
+        <button type="button" className={s.ghostButton} onClick={joinContact}>
+          Joindre à un message de contact
         </button>
       </div>
       <p className={s.note} data-tone="privacy">
