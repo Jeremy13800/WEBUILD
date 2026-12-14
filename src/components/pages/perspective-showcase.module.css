@@ -1,0 +1,176 @@
+/* ==========================================================================
+   « La Perspective ». Le décor porte sa propre transition : son mur est
+   prolongé jusqu'au minéral de la page, et la marche referme le bas.
+   ========================================================================== */
+.showcase {
+  --olive: #4d610a; /* accent lisible sur fond clair (plus de 5:1 sur le mur) */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  container-type: inline-size;
+  background: var(--mineral);
+  color: var(--graphite);
+  scroll-margin-top: var(--header-compact);
+}
+.text { display: contents; }
+
+.head { position: relative; order: 1; display: grid; justify-items: start; padding: 2.5rem var(--pad) 0; }
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.kicker::before { content: ""; flex: none; width: 0.875rem; height: 0.875rem; background: var(--key); }
+.title {
+  margin-top: 1rem;
+  font-family: var(--font-title);
+  font-size: clamp(3.25rem, 15vw, 6rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+.subtitle {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: 0.5rem;
+  color: var(--olive);
+  font-family: var(--font-title);
+  font-size: clamp(1.5rem, 6.5vw, 2.5rem);
+  font-weight: 640;
+  letter-spacing: -0.02em;
+}
+.subtitle::before { content: ""; flex: none; width: 2.75rem; height: 3px; background: var(--key); }
+/* Téléphone : le numéro accompagne le titre (décor, hors du texte de la page). */
+.head::after {
+  content: "01";
+  position: absolute;
+  top: 1.25rem;
+  right: var(--pad);
+  color: rgb(20 20 20 / 0.12);
+  font-family: var(--font-title);
+  font-size: 6rem;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* ---------- Visuel ---------- */
+.visual { position: relative; order: 2; margin-top: 0.5rem; }
+.visual picture, .visual img { display: block; width: 100%; height: auto; }
+.monument, .monumentWide, .monumentUltra { display: none; }
+.step {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: clamp(1.75rem, 3.5vw, 3.5rem);
+  background: var(--mineral);
+  clip-path: polygon(0 0, 41.6% 0, 44% 58%, 100% 58%, 100% 100%, 0 100%);
+}
+
+/* ---------- Description ---------- */
+.body { order: 3; display: grid; justify-items: start; gap: 1.5rem; padding: 1.5rem var(--pad) 0; }
+.description { max-width: 34rem; color: #33332f; font-size: var(--text-lead); line-height: 1.6; text-wrap: pretty; }
+.action :global(.key-cta__key) { background: var(--key); color: var(--key-ink); }
+.tags { display: flex; flex-wrap: wrap; gap: 0.625rem; list-style: none; }
+.tags li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid #b9b7af;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+@media (max-width: 399px) {
+  .tags { gap: 0.5rem; }
+  .tags li { gap: 0.375rem; padding-inline: 0.75rem; font-size: 0.875rem; }
+  .action, .action :global(.key-cta) { width: 100%; }
+  .action :global(.key-cta) { --key-w: 3.5rem; font-size: 1.0625rem; }
+}
+
+@media (min-width: 640px) {
+  .head::after { content: none; }
+  .visual { margin-top: 0; }
+  .monument { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .monument text, .monumentWide text, .monumentUltra text {
+    fill: rgb(20 20 20 / 0.14);
+    font-family: var(--font-title);
+    font-size: 450px;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+  }
+}
+
+/* ---------- Grand écran : le texte sur le mur, à droite de la scène ----------
+   Le visuel élargi réduit les appareils d'environ 15 % ; le bord droit du texte
+   suit celui de l'en-tête, sans jamais revenir sur le téléphone. */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  .showcase { --edge: max(var(--pad), calc((100cqw - var(--wrap)) / 2)); }
+  .text {
+    --col: clamp(19rem, 29cqw, 31rem);
+    position: absolute;
+    z-index: 1;
+    top: 14%;
+    bottom: 14%;
+    left: max(60.5%, calc(100% - var(--edge) - var(--col)));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: var(--col);
+  }
+  .head, .body { padding: 0; }
+  .body { gap: clamp(1rem, 1.9cqw, 2rem); margin-top: clamp(1rem, 2cqw, 2.25rem); }
+  .visual { order: 0; }
+  .monument { display: none; }
+  .monumentWide { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .monumentWide text {
+    fill: rgb(20 20 20 / 0.14);
+    font-family: var(--font-title);
+    font-size: 450px;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+  }
+  .kicker { font-size: clamp(0.8125rem, 0.85cqw, 1rem); }
+  .title { margin-top: 1.3cqw; font-size: clamp(3.25rem, 5.65cqw, 7rem); }
+  .subtitle { gap: 0.9cqw; margin-top: 0.8cqw; font-size: clamp(1.5rem, 2.35cqw, 2.875rem); }
+  .subtitle::before { width: 3.1cqw; }
+  .description { max-width: none; font-size: clamp(0.9375rem, 1.18cqw, 1.375rem); }
+  .action :global(.key-cta) { --cta-h: clamp(3.25rem, 3.5cqw, 4.25rem); --key-w: clamp(3.25rem, 3.5cqw, 4.25rem); font-size: clamp(0.9375rem, 1.05cqw, 1.25rem); }
+  .tags { gap: clamp(0.5rem, 0.7cqw, 0.75rem); }
+  .tags li { gap: 0.5rem; min-height: 2.5rem; padding-inline: clamp(0.625rem, 1cqw, 1.125rem); font-size: clamp(0.8125rem, 0.88cqw, 1rem); }
+}
+
+/* ---------- Très grand écran ----------
+   La composition (--c) garde sa taille de 1920 px et tient sous l'en-tête ;
+   l'image, plus large, fournit le mur, le sol et les rochers de chaque côté.
+   3267 / 1961 = largeur de l'image rapportée à celle de la composition. */
+@media (min-width: 1921px) and (min-aspect-ratio: 1/1) {
+  .showcase { --c: clamp(100rem, (100svh - var(--header-h)) * 1.765, 120rem); --w: max(100%, var(--c) * 1.666); }
+  .visual picture, .visual .monumentUltra { width: var(--w); margin-left: calc((100% - var(--w)) / 2); }
+  .monumentWide { display: none; }
+  .visual .monumentUltra { position: absolute; top: 0; left: 0; display: block; height: auto; aspect-ratio: 3267 / 1111; overflow: visible; pointer-events: none; }
+  .monumentUltra text {
+    fill: rgb(20 20 20 / 0.14);
+    font-family: var(--font-title);
+    font-size: 450px;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+  }
+  .text { left: calc((100% - var(--c)) / 2 + var(--c) * 0.6); width: calc(var(--c) * 0.258); }
+  .kicker { font-size: 1rem; }
+  .title { margin-top: calc(var(--c) * 0.013); font-size: calc(var(--c) * 0.0565); }
+  .subtitle { gap: calc(var(--c) * 0.009); margin-top: calc(var(--c) * 0.008); font-size: calc(var(--c) * 0.0235); }
+  .subtitle::before { width: calc(var(--c) * 0.031); }
+  .description { font-size: calc(var(--c) * 0.0118); }
+}

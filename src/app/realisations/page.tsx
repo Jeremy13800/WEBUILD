@@ -4,7 +4,9 @@ import Link from "next/link";
 import { canonicalFor } from "@/lib/seo";
 import { projects } from "@/data/projects";
 import { showcaseProjects } from "@/data/studio/showcase";
-import { PageHero } from "@/components/pages/page-hero";
+import { PortalHero } from "@/components/pages/portal-hero";
+import { PerspectiveShowcase } from "@/components/pages/perspective-showcase";
+import { ImmersionShowcase } from "@/components/pages/immersion-showcase";
 import { CtaBand } from "@/components/pages/cta-band";
 import styles from "@/components/pages/work.module.css";
 
@@ -21,20 +23,29 @@ const natureLabel = { client: "Projet client", concept: "Projet concept", person
 const natureOf = (slug: string) => showcaseProjects.find((p) => p.slug === slug)?.nature;
 
 export default function RealisationsPage() {
+  // Auprodio et MyPlayerTwo ont leur propre mise en scène ; les autres gardent la liste, avec leur numéro.
+  const featured = projects[0]?.slug === "auprodio" ? projects[0] : undefined;
+  const second = featured && projects[1]?.slug === "myplayertwo" ? projects[1] : undefined;
+
   return (
     <>
-      <PageHero
-        kicker="Projets sélectionnés"
-        lines={["Des projets,", "un même soin."]}
-        intro={<p>Trois projets, trois univers. Chacun avec son objectif, son approche et ses choix de design.</p>}
-      />
+      {/* Le bouton mène au premier projet, ou à la liste tant qu'aucun n'est publié. */}
+      <PortalHero href={`#${projects[0]?.slug ?? "liste-des-projets"}`} />
 
-      <section className="ds-section ds-section--mineral" style={{ paddingTop: 0 }} aria-label="Liste des projets">
+      {featured && <PerspectiveShowcase href={`/realisations/${featured.slug}`} />}
+      {second && <ImmersionShowcase href={`/realisations/${second.slug}`} />}
+
+      <section
+        id="liste-des-projets"
+        className="ds-section ds-section--mineral"
+        style={{ paddingTop: featured ? "clamp(4rem, 9vw, 9rem)" : "clamp(1.5rem, 4vw, 4rem)" }}
+        aria-label="Liste des projets"
+      >
         <div className="ds-wrap">
           {projects.length > 0 ? (
             <ol className={styles.list}>
-              {projects.map((project, i) => (
-                <li key={project.slug} className={styles.work} data-flip={i % 2 === 1 || undefined}>
+              {projects.map((project, i) => project === featured || project === second ? null : (
+                <li key={project.slug} id={project.slug} className={styles.work} data-flip={i % 2 === 1 || undefined}>
                   <Link
                     href={`/realisations/${project.slug}`}
                     className={styles.stage}
@@ -52,7 +63,6 @@ export default function RealisationsPage() {
                               width={project.screenshots.desktopWidth}
                               height={project.screenshots.desktopHeight}
                               sizes="(min-width: 960px) 46vw, 90vw"
-                              priority={i === 0}
                             />
                           </span>
                           <span className={styles.phone}>

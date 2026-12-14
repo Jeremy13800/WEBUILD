@@ -1,0 +1,195 @@
+/* ==========================================================================
+   « L'Immersion » : la nuit de MyPlayerTwo entre deux marches minérales. Mêmes
+   seuils et mêmes proportions que « La Perspective », en miroir : le texte à
+   gauche, la scène à droite. Le vert acide reste aux accents éditoriaux.
+   ========================================================================== */
+.showcase {
+  --night: #02081a; /* le haut de la photographie */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  container-type: inline-size;
+  background: var(--night);
+  color: var(--white);
+  scroll-margin-top: var(--header-compact);
+}
+.text { display: contents; }
+
+/* La marche d'entrée : le minéral s'emboîte dans la nuit. */
+.entry,
+.step {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  height: clamp(1.75rem, 3.5vw, 3.5rem);
+  background: var(--mineral);
+}
+.entry { top: -1px; clip-path: polygon(0 0, 100% 0, 100% 42%, 58.4% 42%, 56% 100%, 0 100%); }
+.step { bottom: -1px; clip-path: polygon(0 100%, 0 58%, 56% 58%, 58.4% 0, 100% 0, 100% 100%); }
+
+.head { position: relative; order: 1; display: grid; justify-items: start; padding: 4.5rem var(--pad) 0; }
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  color: #d9d8e6;
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.kicker::before { content: ""; flex: none; width: 0.875rem; height: 0.875rem; background: var(--key); }
+.title {
+  margin-top: 1rem;
+  font-family: var(--font-title);
+  font-size: clamp(2.5rem, 12.4vw, 6rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+.subtitle {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: 0.75rem;
+  color: var(--key);
+  font-family: var(--font-title);
+  font-size: clamp(1.5rem, 6.5vw, 2.5rem);
+  font-weight: 640;
+  letter-spacing: -0.02em;
+}
+.subtitle::before { content: ""; flex: none; width: 2.75rem; height: 3px; background: var(--key); }
+/* Téléphone : le numéro accompagne le titre (décor, hors du texte de la page). */
+.head::after {
+  content: "02";
+  position: absolute;
+  top: 3rem;
+  right: var(--pad);
+  color: rgb(255 255 255 / 0.1);
+  font-family: var(--font-title);
+  font-size: 6rem;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* ---------- Visuel ---------- */
+.visual { position: relative; order: 2; margin-top: 1rem; }
+.visual picture, .visual img { display: block; width: 100%; height: auto; }
+.monument, .monumentTablet, .monumentUltra { display: none; }
+
+/* ---------- Description ---------- */
+.body { order: 3; display: grid; justify-items: start; gap: 1.5rem; padding: 0.5rem var(--pad) calc(3.5rem + 1rem); }
+.description { max-width: 34rem; color: #d9d8e6; font-size: var(--text-lead); line-height: 1.6; text-wrap: pretty; }
+/* La clef en version « cadre », comme dans le hero : seule la clef est pleine. */
+.action :global(.key-cta) {
+  --seam: var(--night);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--key);
+  color: var(--white);
+}
+.action :global(.key-cta__key) { background: var(--key); color: var(--key-ink); }
+.action :global(.key-cta:focus-visible) { outline-color: var(--key); }
+.tags { display: flex; flex-wrap: wrap; gap: 0.625rem; list-style: none; }
+.tags li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  background: rgb(2 8 26 / 0.6); /* lisibles même quand elles frôlent le socle */
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+@media (max-width: 399px) {
+  .tags { gap: 0.5rem; }
+  .tags { gap: 0.375rem; }
+  .tags li { gap: 0.3rem; padding-inline: 0.5rem; font-size: 0.8125rem; }
+  .action, .action :global(.key-cta) { width: 100%; }
+  .action :global(.key-cta) { --key-w: 3.5rem; font-size: 1.0625rem; }
+}
+
+@media (min-width: 640px) {
+  .head::after { content: none; }
+  .visual { margin-top: 0; }
+  .monumentTablet { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .monument text, .monumentTablet text, .monumentUltra text {
+    fill: rgb(255 255 255 / 0.1);
+    font-family: var(--font-title);
+    font-size: 400px; /* le « 0 » reste lisible à côté du bloc */
+    font-weight: 700;
+    letter-spacing: -0.05em;
+  }
+}
+
+/* ---------- Grand écran : le texte dans la nuit, à gauche de la scène ----------
+   Les réglages typographiques reprennent ceux de « La Perspective ». */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  .showcase { --edge: max(var(--pad), calc((100cqw - var(--wrap)) / 2)); }
+  .text {
+    --col: clamp(19rem, 29cqw, 31rem);
+    position: absolute;
+    z-index: 1;
+    top: 9%;
+    bottom: 9%;
+    left: var(--edge);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: var(--col);
+  }
+  .head, .body { padding: 0; }
+  .body { gap: clamp(1rem, 1.9cqw, 2rem); margin-top: clamp(1rem, 2cqw, 2.25rem); }
+  /* La photographie cadre les appareils plus petits que celle d'Auprodio : elle est
+     agrandie de 10,7 %, calée à droite (seule la nuit de gauche est rognée). Le
+     retrait du haut compense les deux marches claires, qui mordent sur la nuit. */
+  .showcase { padding-top: clamp(1rem, 1.75vw, 1.75rem); }
+  .visual { order: 0; }
+  .visual picture, .visual .monument { width: 110.7%; margin-left: -10.7%; }
+  .monumentTablet { display: none; }
+  .visual .monument { position: absolute; top: 0; left: 0; display: block; height: auto; aspect-ratio: 2033 / 1084; overflow: visible; pointer-events: none; }
+  .kicker { font-size: clamp(0.8125rem, 0.85cqw, 1rem); }
+  /* « MyPlayerTwo » est plus long qu'« Auprodio » : plafonné pour rester à gauche du portable. */
+  .title { margin-top: 1.3cqw; font-size: clamp(3.25rem, 5.65cqw, 6.1rem); white-space: nowrap; }
+  .subtitle { gap: 0.9cqw; margin-top: 0.8cqw; font-size: clamp(1.5rem, 2.35cqw, 2.875rem); }
+  .subtitle::before { width: 3.1cqw; }
+  .description { max-width: none; font-size: clamp(0.9375rem, 1.18cqw, 1.375rem); }
+  .action :global(.key-cta) { --cta-h: clamp(3.25rem, 3.5cqw, 4.25rem); --key-w: clamp(3.25rem, 3.5cqw, 4.25rem); font-size: clamp(0.9375rem, 1.05cqw, 1.25rem); }
+  /* Sur une seule ligne : la scène laisse la place à droite de la colonne. */
+  .tags { flex-wrap: nowrap; gap: clamp(0.5rem, 0.7cqw, 0.75rem); }
+  .tags li { gap: 0.5rem; min-height: 2.5rem; padding-inline: clamp(0.625rem, 1cqw, 1.125rem); font-size: clamp(0.8125rem, 0.88cqw, 1rem); }
+}
+
+/* Petit grand écran : les étiquettes passent au-dessus du socle et du portable. */
+@media (min-width: 1024px) and (max-width: 1365px) and (min-aspect-ratio: 1/1) {
+  .text { top: 8%; bottom: 25%; }
+  .description { max-width: 18rem; }
+}
+
+/* Au-delà, une légère remontée suffit à dégager le socle. */
+@media (min-width: 1366px) and (min-aspect-ratio: 1/1) {
+  .text { bottom: 16%; }
+}
+
+/* ---------- Très grand écran : même règle que « La Perspective » ----------
+   La composition (--c) garde sa taille de 1920 px ; l'image, plus large, fournit
+   la nuit de chaque côté. 3389 / 2033 = image rapportée à la composition. */
+@media (min-width: 1921px) and (min-aspect-ratio: 1/1) {
+  .showcase { --c: clamp(100rem, (100svh - var(--header-h)) * 1.765, 120rem); }
+  /* --k : comme « La Perspective », la scène regrandit au-delà de 3200 px. */
+  .visual picture, .visual .monumentUltra { width: calc(max(var(--c), 60%) * 1.845); margin-left: calc((100% + max(var(--c), 60%)) / 2 - max(var(--c), 60%) * 1.476); }
+  .visual .monument { display: none; } /* un seul « 02 » */
+  .visual .monumentUltra { position: absolute; top: 0; left: 0; display: block; height: auto; aspect-ratio: 3389 / 1084; overflow: visible; pointer-events: none; }
+  .text { left: calc((100% - var(--c)) / 2 + var(--c) * 0.1333); width: calc(var(--c) * 0.258); }
+  .kicker { font-size: 1rem; }
+  .title { margin-top: calc(var(--c) * 0.013); font-size: calc(var(--c) * 0.051); }
+  .subtitle { gap: calc(var(--c) * 0.009); margin-top: calc(var(--c) * 0.008); font-size: calc(var(--c) * 0.0235); }
+  .subtitle::before { width: calc(var(--c) * 0.031); }
+  .description { font-size: calc(var(--c) * 0.0118); }
+}

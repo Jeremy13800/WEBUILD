@@ -1,0 +1,190 @@
+/* ==========================================================================
+   « Le Portail ». Grand écran : le propos à gauche, les portiques ancrés en bas
+   à droite, dimensionnés d'après la largeur du texte pour ne jamais passer
+   dessous. Ailleurs : propos puis sculpture, le ciel de la photographie glissant
+   derrière le texte. Aucun voile : les bords de l'image ont la couleur du fond.
+   ========================================================================== */
+.hero {
+  /* Noir du ciel des deux photographies. */
+  --ground: #090a0d;
+  --pad-x: max(var(--pad), calc((100% - var(--wrap)) / 2));
+  --step-h: clamp(2rem, 4vw, 3.5rem);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--ground);
+  color: var(--mineral);
+}
+
+/* ---------- Propos ---------- */
+.copy { position: relative; z-index: 2; display: grid; justify-items: start; padding: 2.25rem var(--pad-x) 0; }
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  color: var(--stone);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.kicker::before { content: ""; flex: none; width: 0.875rem; height: 0.875rem; background: var(--key); }
+.title {
+  margin-top: 1.25rem;
+  font-family: var(--font-title);
+  font-size: clamp(2.5rem, 11.6vw, 5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+.line { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.line > span { display: block; }
+.title em { color: var(--key); font-style: normal; }
+.lead {
+  max-width: 36rem;
+  margin-top: 1.25rem;
+  color: #bdbcb6;
+  font-size: var(--text-lead);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.action { width: 100%; margin-top: 1.75rem; }
+
+/* La clef en version « cadre » : libellé détouré, seule la clef est pleine. */
+.action :global(.key-cta) {
+  --seam: var(--ground);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--key);
+  color: var(--white);
+}
+.action :global(.key-cta__key) { background: var(--key); color: var(--key-ink); }
+.action :global(.key-cta:focus-visible) { outline-color: var(--key); }
+
+/* ---------- Sculpture, composition verticale ----------
+   Le portique commence à 30,7 % de la hauteur de la photographie, soit 40,9 %
+   de sa largeur : on remonte d'autant, moins 2 rem sous le bouton. */
+.scene { position: relative; z-index: 0; margin-top: calc(2rem - 40.9%); }
+.scene picture { display: block; }
+.scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Le bord du ciel se dissout sur quelques pixels : la compression ne laisse aucune limite. */
+  -webkit-mask-image: linear-gradient(transparent, #000 12%);
+  mask-image: linear-gradient(transparent, #000 12%);
+}
+
+.scroll { display: none; }
+
+/* La marche : la section minérale s'emboîte sous la scène. */
+.step {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: var(--step-h);
+  background: var(--mineral);
+  clip-path: polygon(0 100%, 0 58%, 56% 58%, 58.4% 0, 100% 0, 100% 100%);
+}
+
+@media (max-width: 399px) {
+  .action :global(.key-cta) { display: flex; --key-w: 3.5rem; font-size: 1.0625rem; }
+  .action :global(.key-cta__label) { padding-inline: 1rem 0.75rem; }
+}
+
+/* Tablette : titre sur trois lignes et scène un peu réduite, pour voir le portique entier. */
+@media (min-width: 640px) {
+  .title { font-size: clamp(3.5rem, 8.8vw, 4.75rem); }
+  .scene { width: 84%; margin: calc(2rem - 34.4%) auto 0; }
+  .scene img {
+    -webkit-mask-image: linear-gradient(transparent, #000 12%), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(transparent, #000 12%), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
+
+/* ---------- Composition horizontale ---------- */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  .hero {
+    --fs: clamp(2.75rem, min(4.7vw, 9svh), 5.5rem);
+    /* « Une même exigence. » mesure environ 9,7 fois le corps du titre. */
+    --text-w: calc(var(--fs) * 9.7);
+    --hero-h: clamp(36rem, 100svh - var(--header-h), 64rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--hero-h);
+    padding-block: 2rem calc(var(--step-h) + 1rem);
+  }
+  .copy { width: calc(var(--pad-x) + var(--text-w)); padding: 0 0 0 var(--pad-x); }
+  .title { margin-top: clamp(1rem, 2.6svh, 1.75rem); font-size: var(--fs); white-space: nowrap; }
+  .lead {
+    max-width: min(38rem, var(--text-w));
+    margin-top: clamp(1.25rem, 3svh, 2rem);
+    font-size: clamp(1rem, 1.15vw, 1.25rem);
+  }
+  .action { margin-top: clamp(1.5rem, 4svh, 2.75rem); }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    margin: 0;
+    pointer-events: none;
+  }
+  /* Le cadre couvre la scène : l'image s'y ancre, même pendant l'entrée. */
+  .scene picture { position: absolute; inset: 0; }
+  /* --w : largeur de la photographie d'origine. Le portique commence à 48 % de
+     cette largeur depuis le bord droit ; il reste donc à droite du texte. */
+  .scene img {
+    --w: min((100vw - var(--pad-x) - var(--text-w) - 1.5rem) / 0.48, var(--hero-h) * 1.777);
+    position: absolute;
+    right: calc(var(--w) * -0.02);
+    bottom: 0;
+    width: calc(var(--w) * 1.3589);
+    max-width: none;
+    height: auto;
+    /* La fin du prolongement, déjà à la couleur du fond. */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%);
+    mask-image: linear-gradient(90deg, transparent, #000 9%);
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+  }
+  /* --pad-x en % n'a pas de sens ici : même calcul, rapporté à la fenêtre. */
+  .scene { --pad-x: max(var(--pad), calc((100vw - var(--wrap)) / 2)); }
+}
+
+/* Indication de défilement : seulement quand il reste de la place sous le bouton. */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) and (min-height: 820px) {
+  .scroll {
+    position: absolute;
+    z-index: 2;
+    left: var(--pad-x);
+    bottom: calc(var(--step-h) + 0.5rem);
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-items: center;
+    gap: 0.5rem 0.875rem;
+    color: #bdbcb6;
+    font-size: 0.875rem;
+  }
+  .scroll i { width: 1px; height: 2.5rem; background: linear-gradient(transparent, var(--key)); grid-column: 1; }
+  .scroll svg { grid-column: 1; }
+  .hero { padding-bottom: calc(var(--step-h) + 6rem); }
+}
+
+/* ---------- Entrée : brève, une fois, jamais d'opacité sur la photographie ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .line > span { animation: line-in 0.8s var(--ease-out) 0.05s both; }
+  .line:nth-child(2) > span { animation-delay: 0.14s; }
+  .line:nth-child(3) > span { animation-delay: 0.23s; }
+  .lead { animation: rise 0.8s var(--ease-out) 0.3s both; }
+  .action { animation: rise 0.8s var(--ease-out) 0.4s both; }
+  .scene picture { animation: settle 1.6s var(--ease-out) both; }
+}
+@keyframes line-in { from { transform: translate3d(0, 112%, 0); } }
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 1.25rem, 0); } }
+@keyframes settle { from { transform: scale(1.03); } }

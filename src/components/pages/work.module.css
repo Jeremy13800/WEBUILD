@@ -1,5 +1,5 @@
 .list { list-style: none; display: grid; gap: clamp(4rem, 9vw, 9rem); }
-.work { display: grid; gap: clamp(1.5rem, 3vw, 3rem); align-items: center; }
+.work { display: grid; gap: clamp(1.5rem, 3vw, 3rem); align-items: center; scroll-margin-top: calc(var(--header-compact) + 1.5rem); }
 
 /* La scène : le fond du projet, le site à l'ordinateur et au téléphone. */
 .stage {
