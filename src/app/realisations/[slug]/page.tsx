@@ -7,6 +7,8 @@ import { siteConfig } from "@/data/site";
 import { canonicalFor } from "@/lib/seo";
 import { PageHero } from "@/components/pages/page-hero";
 import { CtaBand } from "@/components/pages/cta-band";
+import { FocusHero } from "@/components/pages/focus-hero";
+import { focusHeroes } from "@/data/focus";
 import type { Project } from "@/types";
 import styles from "@/components/pages/case.module.css";
 
@@ -35,9 +37,13 @@ function CaseStudy({ project, next }: { project: Project; next: Project }) {
   ];
   const swatches = [project.palette.fond, project.palette.fondSombre, project.palette.accent];
   const shots = project.screenshots;
+  const focus = focusHeroes[project.slug];
 
   return (
     <>
+      {focus ? (
+        <FocusHero focus={focus} number={projects.indexOf(project) + 1} name={project.name} liveUrl={project.liveUrl} />
+      ) : (
       <PageHero
         kicker={[project.metier, project.ville].filter(Boolean).join(" · ")}
         lines={[project.name]}
@@ -54,6 +60,7 @@ function CaseStudy({ project, next }: { project: Project; next: Project }) {
           )}
         </div>
       </PageHero>
+      )}
 
       <section className="ds-section ds-section--mineral" style={{ paddingTop: 0 }} aria-label="Le site">
         <div className="ds-wrap">
@@ -77,7 +84,8 @@ function CaseStudy({ project, next }: { project: Project; next: Project }) {
                       width={shots.desktopWidth}
                       height={shots.desktopHeight}
                       sizes="(min-width: 960px) 80vw, 94vw"
-                      priority
+                      // Sous « Le Focus », cette capture n'est plus au premier écran.
+                      priority={!focus}
                     />
                   </span>
                   <span className={styles.phone}>

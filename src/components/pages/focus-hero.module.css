@@ -1,0 +1,225 @@
+/* ==========================================================================
+   « Le Focus ». Le noir du décor est celui de la section : aucun voile. La
+   marche minérale du bas assemble la section suivante.
+   ========================================================================== */
+.hero {
+  --ground: #07090b; /* noir des bords des deux décors */
+  --notch: clamp(1.75rem, 3.5vw, 3.5rem);
+  --pad-x: max(var(--pad), calc((100% - var(--wrap)) / 2));
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  container-type: inline-size;
+  background: var(--ground);
+  color: var(--mineral);
+}
+
+/* ---------- Propos ---------- */
+.copy { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; padding: 2.25rem var(--pad) 0; }
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  color: #c9c8c2;
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.kicker::before { content: ""; flex: none; width: 0.875rem; height: 0.875rem; background: var(--key); }
+.title {
+  margin-top: 1rem;
+  color: var(--white);
+  font-family: var(--font-title);
+  font-size: clamp(min(3.5rem, 16vw), 17vw, 6rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+}
+.tagline {
+  max-width: 14em;
+  margin-top: 0.5rem;
+  color: var(--white);
+  font-family: var(--font-title);
+  font-size: clamp(1.625rem, 6.8vw, 2.5rem);
+  font-weight: 620;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.tagline em { color: var(--key); font-style: normal; }
+.tagline::after { content: ""; display: block; width: 3.5rem; height: 3px; margin-top: 1.125rem; background: var(--key); }
+.description { max-width: 32rem; margin-top: 1.25rem; color: #c9c8c2; font-size: var(--text-lead); line-height: 1.6; text-wrap: pretty; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 1.75rem; }
+/* Bornés à la fenêtre : au texte très agrandi, le bouton reste entier sur petit écran. */
+.actions { min-width: 0; max-width: 100%; }
+.actions > * { min-width: 0; }
+.actions :global(.key-cta) { --seam: var(--ground); --key-w: min(4.25rem, 22vw); max-width: 100%; }
+.actions :global(.key-cta__label) { min-width: 0; padding-inline: min(1.5rem, 8vw) min(1.25rem, 6vw); white-space: normal; overflow-wrap: anywhere; }
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  color: var(--mineral);
+  font-weight: 560;
+  text-decoration: none;
+}
+.back span:last-child {
+  padding-bottom: 0.25rem;
+  background: linear-gradient(var(--key), var(--key)) left bottom / 2.5rem 1px no-repeat;
+  transition: background-size var(--dur-base) var(--ease-out);
+}
+.back span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.back:hover span:last-child { background-size: 100% 1px; }
+.back:focus-visible { outline: 2px solid var(--key); outline-offset: 4px; }
+
+/* ---------- Scène, téléphone : décor vertical sous le propos ----------
+   Le haut du décor est du ciel : il glisse sous le bouton. */
+.scene { position: relative; z-index: 0; margin-top: -30%; }
+.scene picture { display: block; }
+.scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-mask-image: linear-gradient(transparent 6%, #000 30%);
+  mask-image: linear-gradient(transparent 6%, #000 30%);
+}
+
+/* ---------- La marche et son fil ---------- */
+.step,
+.seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.step {
+  z-index: 3;
+  bottom: -1px;
+  height: var(--notch);
+  background: var(--mineral);
+  clip-path: polygon(0 100%, 0 58%, 56% 58%, 58.4% 0, 100% 0, 100% 100%);
+}
+.seam { z-index: 4; bottom: -1px; filter: drop-shadow(0 0 0.4rem rgb(212 245 66 / 0.55)); }
+.seam i {
+  display: block;
+  height: calc(var(--notch) + 2px);
+  margin-bottom: -2px;
+  transform: translateY(-2px);
+  background: var(--key);
+  clip-path: polygon(
+    0 calc(var(--notch) * 0.58), 56% calc(var(--notch) * 0.58), 58.4% 0, 100% 0,
+    100% 2px, 58.4% 2px, 56% calc(var(--notch) * 0.58 + 2px), 0 calc(var(--notch) * 0.58 + 2px)
+  );
+}
+
+/* ---------- Tablette : le décor horizontal, recadré sur les appareils ---------- */
+@media (min-width: 640px) {
+  .copy { padding-top: 3rem; }
+  .title { font-size: 6.5rem; }
+  .scene { margin-top: -1rem; }
+  .scene img {
+    width: 148%;
+    max-width: none;
+    margin-left: -48%;
+    -webkit-mask-image: linear-gradient(transparent, #000 22%);
+    mask-image: linear-gradient(transparent, #000 22%);
+  }
+}
+
+/* ---------- Composition horizontale : mêmes seuils que « L'Exposition » ---------- */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  .hero {
+    /* La hauteur suit la photographie (1816 × 866), sans dépasser l'écran. */
+    --h: clamp(34rem, min(47.7vw, 100svh - var(--header-h)), 58rem);
+  }
+  .copy { align-content: center; width: calc(var(--pad-x) + min(34rem, 37vw)); min-height: var(--h); padding: 2rem 0 calc(var(--notch) + 1.5rem) var(--pad-x); }
+  .title { margin-top: clamp(0.75rem, 2svh, 1.5rem); font-size: clamp(min(3.75rem, 8vw), min(7.2vw, 14svh), 7.5rem); }
+  .tagline { font-size: clamp(1.625rem, min(2.75vw, 5svh), 2.875rem); }
+  .tagline::after { margin-top: clamp(0.875rem, 2.2svh, 1.5rem); }
+  .description { margin-top: clamp(0.875rem, 2.4svh, 1.5rem); font-size: clamp(1rem, 1.2vw, 1.25rem); }
+  .actions { margin-top: clamp(1.25rem, 3.6svh, 2.5rem); }
+
+  /* Ancrée en bas à droite : au-delà de la photographie, le noir de la section. */
+  .scene { position: absolute; inset: 0; margin: 0; pointer-events: none; }
+  .scene picture { position: absolute; inset: 0; }
+  .scene img {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: clamp(var(--h) * 2.097, min(100vw, 2100px), var(--h) * 2.25);
+    margin: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%), linear-gradient(transparent, #000 12%);
+    mask-image: linear-gradient(90deg, transparent, #000 14%), linear-gradient(transparent, #000 12%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
+
+/* Petit grand écran : le décor s'efface plus loin à gauche, sous le propos. */
+@media (min-width: 1024px) and (max-width: 1439px) and (min-aspect-ratio: 1/1) {
+  .scene img {
+    -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 42%), linear-gradient(transparent, #000 12%);
+    mask-image: linear-gradient(90deg, transparent 12%, #000 42%), linear-gradient(transparent, #000 12%);
+  }
+}
+
+/* Bouton et retour côte à côte : la rangée dépasse un peu la colonne de texte. */
+@media (min-width: 1440px) and (min-aspect-ratio: 1/1) {
+  .actions { width: max-content; max-width: 46vw; gap: 1rem 1.75rem; }
+}
+
+/* Texte fortement agrandi : la scène passe sous le propos au lieu d'être recouverte.
+   En rem : jamais vrai à taille normale. */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  @container (max-width: 61rem) {
+    .copy { width: auto; max-width: 46rem; min-height: 0; padding: 2.5rem var(--pad) 1rem; }
+    .scene { position: relative; inset: auto; }
+    .scene picture { position: static; }
+    .scene img { position: static; width: 100%; -webkit-mask-image: linear-gradient(transparent, #000 12%); mask-image: linear-gradient(transparent, #000 12%); }
+  }
+}
+@media (min-width: 1921px) and (min-aspect-ratio: 1/1) {
+  @container (max-width: 96rem) {
+    .copy { width: auto; max-width: 46rem; min-height: 0; padding: 2.5rem var(--pad) 1rem; }
+    .scene { position: relative; inset: auto; }
+    .scene picture { position: static; }
+    .scene img { position: static; width: 100%; -webkit-mask-image: linear-gradient(transparent, #000 12%); mask-image: linear-gradient(transparent, #000 12%); }
+  }
+}
+
+/* ---------- Téléphone en paysage : deux colonnes ---------- */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .hero { display: flex; align-items: center; min-height: calc(100svh - var(--header-h)); }
+  .copy { flex: 0 0 54%; padding: 1rem 0 calc(var(--notch) + 0.75rem) var(--pad); }
+  .kicker { font-size: 0.75rem; }
+  .title { margin-top: 0.5rem; font-size: clamp(2rem, 11svh, 3rem); }
+  .tagline { margin-top: 0.25rem; font-size: 1.125rem; }
+  .tagline::after { content: none; }
+  .description { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.45; }
+  .actions { gap: 0.5rem 1.25rem; margin-top: 0.75rem; }
+  .actions :global(.key-cta) { --cta-h: 3rem; --key-w: 3rem; font-size: 0.9375rem; }
+  .back { font-size: 0.875rem; }
+  .scene { position: absolute; inset: 0; margin: 0; overflow: hidden; }
+  .scene img {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: calc((100svh - var(--header-h)) * 2.097);
+    max-width: none;
+    margin: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent 22%, #000 52%);
+    mask-image: linear-gradient(90deg, transparent 22%, #000 52%);
+  }
+}
+
+/* ---------- Entrée : brève, une fois, jamais sur la photographie ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .title, .tagline { animation: rise 0.8s var(--ease-out) 0.05s both; }
+  .description { animation: rise 0.8s var(--ease-out) 0.15s both; }
+  .actions { animation: rise 0.8s var(--ease-out) 0.25s both; }
+}
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 1.25rem, 0); } }

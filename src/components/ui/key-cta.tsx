@@ -37,8 +37,20 @@ export function KeyLink({
   href,
   children,
   onClick,
+  external,
   ...variant
-}: Variant & { href: string; children: React.ReactNode; onClick?: () => void }) {
+}: Variant & { href: string; children: React.ReactNode; onClick?: () => void; external?: boolean }) {
+  // Un autre site s'ouvre dans un nouvel onglet, et le bouton le dit aux lecteurs d'écran.
+  if (external) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes(variant)} onClick={onClick}>
+        <KeyContent>
+          {children}
+          <span className="sr-only"> (nouvel onglet)</span>
+        </KeyContent>
+      </a>
+    );
+  }
   return (
     <Link href={href} className={classes(variant)} onClick={onClick}>
       <KeyContent>{children}</KeyContent>
