@@ -131,14 +131,15 @@
 /* ---------- Grand écran : le texte dans la nuit, à gauche de la scène ----------
    Les réglages typographiques reprennent ceux de « La Perspective ». */
 @media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
-  .showcase { --edge: max(var(--pad), calc((100cqw - var(--wrap)) / 2)); }
+  .showcase { --edge: max(var(--pad), calc((100cqw - var(--wrap)) / 2)); display: grid; grid-template-columns: minmax(0, 1fr); }
   .text {
     --col: clamp(19rem, 29cqw, 31rem);
-    position: absolute;
+    position: relative;
     z-index: 1;
-    top: 9%;
-    bottom: 9%;
-    left: var(--edge);
+    grid-area: 1 / 1;
+    align-self: center;
+    justify-self: start;
+    margin-left: var(--edge);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -150,8 +151,10 @@
      agrandie de 10,7 %, calée à droite (seule la nuit de gauche est rognée). Le
      retrait du haut compense les deux marches claires, qui mordent sur la nuit. */
   .showcase { padding-top: clamp(1rem, 1.75vw, 1.75rem); }
-  .visual { order: 0; }
-  .visual picture, .visual .monument { width: 110.7%; margin-left: -10.7%; }
+  .visual { order: 0; grid-area: 1 / 1; align-self: end; }
+  /* Décalée de 4,9 % vers la droite pour laisser respirer le texte. */
+  .visual picture, .visual .monument { width: 110.7%; margin-left: -5.8%; }
+  .visual .monument text { font-size: 360px; } /* le « 02 » reste entier après le décalage */
   .monumentTablet { display: none; }
   .visual .monument { position: absolute; top: 0; left: 0; display: block; height: auto; aspect-ratio: 2033 / 1084; overflow: visible; pointer-events: none; }
   .kicker { font-size: clamp(0.8125rem, 0.85cqw, 1rem); }
@@ -166,15 +169,21 @@
   .tags li { gap: 0.5rem; min-height: 2.5rem; padding-inline: clamp(0.625rem, 1cqw, 1.125rem); font-size: clamp(0.8125rem, 0.88cqw, 1rem); }
 }
 
+/* Après « La Perspective » : c'est sa marche qui fait la jonction. */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  :global(#auprodio) + .showcase { margin-top: -1px; padding-top: 0; }
+  :global(#auprodio) + .showcase .entry { display: none; }
+}
+
 /* Petit grand écran : les étiquettes passent au-dessus du socle et du portable. */
 @media (min-width: 1024px) and (max-width: 1365px) and (min-aspect-ratio: 1/1) {
-  .text { top: 8%; bottom: 25%; }
+  .text { margin-bottom: 10cqw; }
   .description { max-width: 18rem; }
 }
 
 /* Au-delà, une légère remontée suffit à dégager le socle. */
 @media (min-width: 1366px) and (min-aspect-ratio: 1/1) {
-  .text { bottom: 16%; }
+  .text { margin-bottom: 4.1cqw; }
 }
 
 /* ---------- Très grand écran : même règle que « La Perspective » ----------
@@ -183,13 +192,93 @@
 @media (min-width: 1921px) and (min-aspect-ratio: 1/1) {
   .showcase { --c: clamp(100rem, (100svh - var(--header-h)) * 1.765, 120rem); }
   /* --k : comme « La Perspective », la scène regrandit au-delà de 3200 px. */
-  .visual picture, .visual .monumentUltra { width: calc(max(var(--c), 60%) * 1.845); margin-left: calc((100% + max(var(--c), 60%)) / 2 - max(var(--c), 60%) * 1.476); }
+  .visual picture, .visual .monumentUltra { width: calc(max(var(--c), 60%) * 1.845); margin-left: calc((100% + max(var(--c), 60%)) / 2 - max(var(--c), 60%) * 1.419); }
   .visual .monument { display: none; } /* un seul « 02 » */
   .visual .monumentUltra { position: absolute; top: 0; left: 0; display: block; height: auto; aspect-ratio: 3389 / 1084; overflow: visible; pointer-events: none; }
-  .text { left: calc((100% - var(--c)) / 2 + var(--c) * 0.1333); width: calc(var(--c) * 0.258); }
+  .text { margin-left: calc((100% - var(--c)) / 2 + var(--c) * 0.1333); margin-bottom: calc(var(--c) * 0.041); width: calc(var(--c) * 0.258); }
   .kicker { font-size: 1rem; }
   .title { margin-top: calc(var(--c) * 0.013); font-size: calc(var(--c) * 0.051); }
   .subtitle { gap: calc(var(--c) * 0.009); margin-top: calc(var(--c) * 0.008); font-size: calc(var(--c) * 0.0235); }
   .subtitle::before { width: calc(var(--c) * 0.031); }
   .description { font-size: calc(var(--c) * 0.0118); }
+}
+
+/* Suivi de « La Matière » : la section se découpe en marche et le décor suivant
+   apparaît dans l'entaille, sans bande claire. */
+.showcase:has(+ :global(#myzis)) {
+  z-index: 2;
+  clip-path: polygon(
+    0 0, 100% 0,
+    100% calc(100% - clamp(1.75rem, 3.5vw, 3.5rem)),
+    58.4% calc(100% - clamp(1.75rem, 3.5vw, 3.5rem)),
+    56% calc(100% - clamp(1.75rem, 3.5vw, 3.5rem) * 0.42),
+    0 calc(100% - clamp(1.75rem, 3.5vw, 3.5rem) * 0.42)
+  );
+}
+.showcase:has(+ :global(#myzis)) .step { display: none; }
+
+/* Texte fortement agrandi (la colonne ne tient plus) : il passe sous le visuel.
+   En rem : jamais vrai à taille normale, l'écran faisant alors au moins 64 rem. */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  @container (max-width: 61rem) {
+    .text { grid-row: 2; justify-self: start; width: auto; max-width: 44rem; margin: 0; padding: 2rem var(--pad) 4.5rem; }
+    .title { white-space: normal; overflow-wrap: anywhere; }
+    .tags { flex-wrap: wrap; }
+    .tags li { white-space: normal; }
+  }
+}
+
+/* Très grand écran : la composition, dimensionnée en rem, double avec le texte. */
+@media (min-width: 1921px) and (min-aspect-ratio: 1/1) {
+  @container (max-width: 96rem) {
+    .text { grid-row: 2; justify-self: start; width: auto; max-width: 44rem; margin: 0; padding: 2rem var(--pad) 4.5rem; }
+    .title { white-space: normal; overflow-wrap: anywhere; }
+    .tags { flex-wrap: wrap; }
+    .tags li { white-space: normal; }
+  }
+}
+
+/* ---------- Téléphone en paysage : deux colonnes, comme sur grand écran ---------- */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .showcase { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: 1rem; padding-block: 3.25rem 3rem; }
+  .head, .body { grid-column: 1; padding-left: var(--pad); }
+  .head { grid-row: 1; align-self: end; padding-block: 0; }
+  .head::after { content: none; }
+  .body { grid-row: 2; align-self: start; gap: 0.875rem; padding-block: 0.875rem 0; }
+  .kicker { font-size: 0.75rem; }
+  .title { margin-top: 0.5rem; font-size: clamp(2rem, 5.2vw, 3rem); }
+  .subtitle { margin-top: 0.25rem; font-size: 1.25rem; }
+  .description { font-size: 0.9375rem; line-height: 1.5; }
+  .action :global(.key-cta) { --cta-h: 3rem; --key-w: 3rem; font-size: 0.9375rem; }
+  .tags { gap: 0.375rem; }
+  .tags li { gap: 0.375rem; min-height: 2rem; padding-inline: 0.625rem; font-size: 0.75rem; }
+  .visual { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: center; margin: 0; }
+  /* Le décor se fond dans la section côté texte et au sol : aucun bord franc. */
+  .visual img {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%), linear-gradient(transparent, #000 8%, #000 86%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14%), linear-gradient(transparent, #000 8%, #000 86%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
+
+/* Texte agrandi sur petit écran : les mots passent à la ligne au lieu d'être rognés. */
+@media (max-width: 1023px) {
+  .kicker, .title, .subtitle { overflow-wrap: anywhere; }
+  .head, .body { grid-template-columns: minmax(0, 1fr); }
+  .action { min-width: 0; }
+  .action :global(.key-cta) { max-width: 100%; }
+  .action :global(.key-cta__label) { min-width: 0; white-space: normal; }
+}
+
+/* Texte agrandi, sections empilées : la jonction revient à la marche d'entrée. */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  @container (max-width: 61rem) {
+    :global(#auprodio) + .showcase .entry { display: block; }
+  }
+}
+@media (min-width: 1921px) and (min-aspect-ratio: 1/1) {
+  @container (max-width: 96rem) {
+    :global(#auprodio) + .showcase .entry { display: block; }
+  }
 }

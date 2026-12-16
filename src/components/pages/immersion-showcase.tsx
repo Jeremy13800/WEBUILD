@@ -14,7 +14,7 @@ const ULTRA = "(min-width: 1921px) and (min-aspect-ratio: 1/1)";
 const WIDE = "(min-width: 1024px) and (min-aspect-ratio: 1/1)";
 
 /** Le « 02 », dans le repère de l'image : il passe derrière le bloc, le rocher et les appareils. */
-function Monument({ id, box, shift, className }: { id: string; box: string; shift: number; className: string }) {
+function Monument({ id, box, shift, end = 1968, baseline = 530, className }: { id: string; box: string; shift: number; end?: number; baseline?: number; className: string }) {
   const [x, y, width, height] = box.split(" ").map(Number);
   return (
     <svg className={className} viewBox={box} aria-hidden="true">
@@ -27,7 +27,7 @@ function Monument({ id, box, shift, className }: { id: string; box: string; shif
           <rect x="1518" y="312" width="178" height="358" rx="31" />
         </g>
       </mask>
-      <text x={1968 + shift} y="530" textAnchor="end" mask={`url(#${id})`}>
+      <text x={end + shift} y={baseline} textAnchor="end" mask={`url(#${id})`}>
         02
       </text>
     </svg>
@@ -91,8 +91,8 @@ export function ImmersionShowcase({ href }: { href: string }) {
           <img {...phone} alt={common.alt} />
         </picture>
         <Monument id="mp2-devant-tablette" className={styles.monumentTablet} box="600 0 1433 1084" shift={0} />
-        <Monument id="mp2-devant" className={styles.monument} box="0 0 2033 1084" shift={0} />
-        <Monument id="mp2-devant-ultra" className={styles.monumentUltra} box="0 0 3389 1084" shift={678} />
+        <Monument id="mp2-devant" className={styles.monument} box="0 0 2033 1084" shift={0} end={1900} baseline={420} />
+        <Monument id="mp2-devant-ultra" className={styles.monumentUltra} box="0 0 3389 1084" shift={678} baseline={440} />
       </div>
       <span className={styles.entry} aria-hidden="true" />
       <span className={styles.step} aria-hidden="true" />

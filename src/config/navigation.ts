@@ -23,7 +23,7 @@ export const footerNavigation = {
       links: [
         { label: "Studio", href: "/a-propos" },
         { label: "Méthode", href: "/#methode" },
-        { label: "Services", href: "/#services" },
+        { label: "Expertises", href: "/#services" },
       ],
     },
     {

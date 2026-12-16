@@ -116,14 +116,16 @@
    Le visuel élargi réduit les appareils d'environ 15 % ; le bord droit du texte
    suit celui de l'en-tête, sans jamais revenir sur le téléphone. */
 @media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
-  .showcase { --edge: max(var(--pad), calc((100cqw - var(--wrap)) / 2)); }
+  .showcase { --edge: max(var(--pad), calc((100cqw - var(--wrap)) / 2)); display: grid; grid-template-columns: minmax(0, 1fr); }
+  /* Texte et visuel partagent la même case : la section suit le plus haut des deux. */
   .text {
     --col: clamp(19rem, 29cqw, 31rem);
-    position: absolute;
+    position: relative;
     z-index: 1;
-    top: 14%;
-    bottom: 14%;
-    left: max(60.5%, calc(100% - var(--edge) - var(--col)));
+    grid-area: 1 / 1;
+    align-self: center;
+    justify-self: start;
+    margin-left: min(max(60.5%, calc(100% - var(--edge) - var(--col))), calc(100% - var(--col) - 1rem));
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -131,7 +133,7 @@
   }
   .head, .body { padding: 0; }
   .body { gap: clamp(1rem, 1.9cqw, 2rem); margin-top: clamp(1rem, 2cqw, 2.25rem); }
-  .visual { order: 0; }
+  .visual { order: 0; grid-area: 1 / 1; align-self: end; }
   .monument { display: none; }
   .monumentWide { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
   .monumentWide text {
@@ -167,10 +169,87 @@
     font-weight: 700;
     letter-spacing: -0.05em;
   }
-  .text { left: calc((100% - var(--c)) / 2 + var(--c) * 0.6); width: calc(var(--c) * 0.258); }
+  .text { margin-left: calc((100% - var(--c)) / 2 + var(--c) * 0.6); width: calc(var(--c) * 0.258); }
   .kicker { font-size: 1rem; }
   .title { margin-top: calc(var(--c) * 0.013); font-size: calc(var(--c) * 0.0565); }
   .subtitle { gap: calc(var(--c) * 0.009); margin-top: calc(var(--c) * 0.008); font-size: calc(var(--c) * 0.0235); }
   .subtitle::before { width: calc(var(--c) * 0.031); }
   .description { font-size: calc(var(--c) * 0.0118); }
+}
+
+/* Suivi de « L'Immersion » : la marche du bas prend sa nuit, les deux projets
+   s'emboîtent sans bande claire. (Empilé, la marche reste au milieu : inchangé.) */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  .showcase:has(+ :global(#myplayertwo)) .step { background: #02081a; }
+}
+
+/* Texte fortement agrandi (la colonne ne tient plus) : il passe sous le visuel.
+   En rem : jamais vrai à taille normale, l'écran faisant alors au moins 64 rem. */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  @container (max-width: 61rem) {
+    .text { grid-row: 2; justify-self: start; width: auto; max-width: 44rem; margin: 0; padding: 2rem var(--pad) 4.5rem; }
+    .title { white-space: normal; overflow-wrap: anywhere; }
+    .tags { flex-wrap: wrap; }
+    .tags li { white-space: normal; }
+  }
+}
+
+/* Très grand écran : la composition, dimensionnée en rem, double avec le texte. */
+@media (min-width: 1921px) and (min-aspect-ratio: 1/1) {
+  @container (max-width: 96rem) {
+    .text { grid-row: 2; justify-self: start; width: auto; max-width: 44rem; margin: 0; padding: 2rem var(--pad) 4.5rem; }
+    .title { white-space: normal; overflow-wrap: anywhere; }
+    .tags { flex-wrap: wrap; }
+    .tags li { white-space: normal; }
+  }
+}
+
+/* ---------- Téléphone en paysage : deux colonnes, comme sur grand écran ---------- */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .showcase { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); grid-template-rows: auto auto; align-content: center; column-gap: 1rem; padding-block: 3.25rem 3rem; }
+  .head, .body { grid-column: 2; padding-right: var(--pad); }
+  .head { grid-row: 1; align-self: end; padding-block: 0; }
+  .head::after { content: none; }
+  .body { grid-row: 2; align-self: start; gap: 0.875rem; padding-block: 0.875rem 0; }
+  .kicker { font-size: 0.75rem; }
+  .title { margin-top: 0.5rem; font-size: clamp(2rem, 5.2vw, 3rem); }
+  .subtitle { margin-top: 0.25rem; font-size: 1.25rem; }
+  .description { font-size: 0.9375rem; line-height: 1.5; }
+  .action :global(.key-cta) { --cta-h: 3rem; --key-w: 3rem; font-size: 0.9375rem; }
+  .tags { gap: 0.375rem; }
+  .tags li { gap: 0.375rem; min-height: 2rem; padding-inline: 0.625rem; font-size: 0.75rem; }
+  .visual { grid-column: 1; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: center; margin: 0; }
+  /* Le décor se fond dans la section côté texte et au sol : aucun bord franc. */
+  .visual img {
+    -webkit-mask-image: linear-gradient(270deg, transparent, #000 14%), linear-gradient(transparent, #000 8%, #000 86%, transparent);
+    mask-image: linear-gradient(270deg, transparent, #000 14%), linear-gradient(transparent, #000 8%, #000 86%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
+
+/* La marche du visuel tomberait au milieu de la section : « L'Immersion » fait la jonction. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .step { display: none; }
+}
+
+/* Texte agrandi sur petit écran : les mots passent à la ligne au lieu d'être rognés. */
+@media (max-width: 1023px) {
+  .kicker, .title, .subtitle { overflow-wrap: anywhere; }
+  .head, .body { grid-template-columns: minmax(0, 1fr); }
+  .action { min-width: 0; }
+  .action :global(.key-cta) { max-width: 100%; }
+  .action :global(.key-cta__label) { min-width: 0; white-space: normal; }
+}
+
+/* Texte agrandi, sections empilées : la marche reprend le minéral, au milieu comme sur téléphone. */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  @container (max-width: 61rem) {
+    .showcase:has(+ :global(#myplayertwo)) .step { background: var(--mineral); }
+  }
+}
+@media (min-width: 1921px) and (min-aspect-ratio: 1/1) {
+  @container (max-width: 96rem) {
+    .showcase:has(+ :global(#myplayertwo)) .step { background: var(--mineral); }
+  }
 }

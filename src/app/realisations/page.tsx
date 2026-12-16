@@ -3,18 +3,38 @@ import Image from "next/image";
 import Link from "next/link";
 import { canonicalFor } from "@/lib/seo";
 import { projects } from "@/data/projects";
+import { siteConfig } from "@/data/site";
+import { alt as shareAlt, size as shareSize } from "@/app/opengraph-image";
 import { showcaseProjects } from "@/data/studio/showcase";
 import { PortalHero } from "@/components/pages/portal-hero";
 import { PerspectiveShowcase } from "@/components/pages/perspective-showcase";
 import { ImmersionShowcase } from "@/components/pages/immersion-showcase";
-import { CtaBand } from "@/components/pages/cta-band";
+import { MaterialShowcase } from "@/components/pages/material-showcase";
+import { ProjectionBand } from "@/components/pages/projection-band";
 import styles from "@/components/pages/work.module.css";
+
+const shareTitle = "Réalisations — Des univers différents. Une même exigence.";
+const shareDescription =
+  "Découvrez nos projets web, des sites vitrines immersifs aux expériences digitales sur mesure. Chaque réalisation possède sa propre identité.";
+// L'image de partage du site, à redéclarer : un bloc propre à la page n'en hérite plus.
+const shareImage = { url: "/opengraph-image", alt: shareAlt, ...shareSize, type: "image/png" };
 
 export const metadata: Metadata = {
   alternates: canonicalFor("/realisations"),
   title: "Réalisations",
   description:
     "Les projets sélectionnés du studio : Auprodio, MyPlayerTwo et Myzis & Compagnie, avec leur objectif, leur approche et leur design.",
+  // Un bloc déclaré ici remplace celui du layout : il est donc complet. L'image reste celle du site.
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: siteConfig.name,
+    title: shareTitle,
+    description: shareDescription,
+    images: [shareImage],
+    ...(siteConfig.url ? { url: `${siteConfig.url}/realisations` } : {}),
+  },
+  twitter: { card: "summary_large_image", title: shareTitle, description: shareDescription, images: [shareImage] },
 };
 
 const natureLabel = { client: "Projet client", concept: "Projet concept", personnel: "Projet personnel", contribution: "Contribution" } as const;
@@ -23,9 +43,13 @@ const natureLabel = { client: "Projet client", concept: "Projet concept", person
 const natureOf = (slug: string) => showcaseProjects.find((p) => p.slug === slug)?.nature;
 
 export default function RealisationsPage() {
-  // Auprodio et MyPlayerTwo ont leur propre mise en scène ; les autres gardent la liste, avec leur numéro.
+  // Les trois premiers projets ont leur propre mise en scène ; les autres gardent la liste, avec leur numéro.
   const featured = projects[0]?.slug === "auprodio" ? projects[0] : undefined;
   const second = featured && projects[1]?.slug === "myplayertwo" ? projects[1] : undefined;
+  const third = second && projects[2]?.slug === "myzis" ? projects[2] : undefined;
+  const staged = new Set([featured, second, third]);
+  // Sans projet publié, la liste affiche son état d'attente ; tout mis en scène, elle disparaît.
+  const hasList = projects.length === 0 || projects.some((project) => !staged.has(project));
 
   return (
     <>
@@ -34,7 +58,9 @@ export default function RealisationsPage() {
 
       {featured && <PerspectiveShowcase href={`/realisations/${featured.slug}`} />}
       {second && <ImmersionShowcase href={`/realisations/${second.slug}`} />}
+      {third && <MaterialShowcase href={`/realisations/${third.slug}`} />}
 
+      {hasList && (
       <section
         id="liste-des-projets"
         className="ds-section ds-section--mineral"
@@ -44,7 +70,7 @@ export default function RealisationsPage() {
         <div className="ds-wrap">
           {projects.length > 0 ? (
             <ol className={styles.list}>
-              {projects.map((project, i) => project === featured || project === second ? null : (
+              {projects.map((project, i) => staged.has(project) ? null : (
                 <li key={project.slug} id={project.slug} className={styles.work} data-flip={i % 2 === 1 || undefined}>
                   <Link
                     href={`/realisations/${project.slug}`}
@@ -109,8 +135,9 @@ export default function RealisationsPage() {
           )}
         </div>
       </section>
+      )}
 
-      <CtaBand title={["Imaginons le site", "de votre activité."]} />
+      <ProjectionBand />
     </>
   );
 }

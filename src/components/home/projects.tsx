@@ -112,7 +112,7 @@ function Card({ project }: { project: VisibleProject }) {
         <div className={styles.links}>
           {hasCaseStudy ? (
             <Link href={`/realisations/${slug}`} className={styles.caseLink}>
-              Voir l&apos;étude de cas<span className="sr-only"> : {name}</span>
+              Voir l&apos;étude de projet<span className="sr-only"> : {name}</span>
               <Arrow />
             </Link>
           ) : (

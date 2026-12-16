@@ -18,6 +18,8 @@ export function PortalHero({ href }: { href: string }) {
   } = getImageProps({ ...common, src: "/images/realisations/portail-desktop.webp", width: 2272, height: 1191, sizes: "130vw" });
   const { props: narrow } = getImageProps({
     ...common,
+    // Allégée (84 Ko au lieu de 163) : c'est l'élément LCP des téléphones.
+    quality: 75,
     src: "/images/realisations/portail-mobile.webp",
     width: 1086,
     height: 1448,

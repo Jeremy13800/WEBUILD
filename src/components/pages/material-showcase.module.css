@@ -1,0 +1,241 @@
+/* ==========================================================================
+   « La Matière » : le travertin et la lumière de Myzis & Compagnie. Mêmes
+   seuils et mêmes proportions que « La Perspective ». La section remonte sous
+   la découpe de « L'Immersion » : les deux projets s'emboîtent.
+   ========================================================================== */
+.showcase {
+  --wall: #dbbc96; /* teinte du mur au bord des cadrages étroits */
+  --leaf: #23481f; /* vert profond, lisible sur le mur */
+  --notch: clamp(1.75rem, 3.5vw, 3.5rem); /* hauteur des marches, commune aux sections */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  container-type: inline-size;
+  margin-top: calc(-1 * clamp(1.75rem, 3.5vw, 3.5rem));
+  background: var(--wall);
+  color: var(--graphite);
+  scroll-margin-top: var(--header-compact);
+}
+.text { display: contents; }
+
+/* La marche de sortie s'emboîte dans l'appel à l'action. */
+.step {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: var(--notch);
+  background: var(--key);
+  clip-path: polygon(0 100%, 0 58%, 56% 58%, 58.4% 0, 100% 0, 100% 100%);
+}
+
+.head { position: relative; order: 1; display: grid; justify-items: start; padding: 4.75rem var(--pad) 0; }
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.kicker::before { content: ""; flex: none; width: 0.875rem; height: 0.875rem; background: var(--key); }
+.title {
+  margin-top: 1rem;
+  font-family: var(--font-title);
+  font-size: clamp(2.75rem, 12.4vw, 6rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+.subtitle {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: 0.75rem;
+  color: var(--leaf);
+  font-family: var(--font-title);
+  font-size: clamp(1.5rem, 6.5vw, 2.5rem);
+  font-weight: 640;
+  letter-spacing: -0.02em;
+}
+.subtitle::before { content: ""; flex: none; width: 2.75rem; height: 3px; background: var(--leaf); }
+/* Téléphone : le numéro accompagne le titre (décor, hors du texte de la page). */
+.head::after {
+  content: "03";
+  position: absolute;
+  top: 3.25rem;
+  right: var(--pad);
+  color: rgb(110 74 36 / 0.16);
+  font-family: var(--font-title);
+  font-size: 5rem;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.visual { position: relative; order: 2; margin-top: 0.5rem; }
+.visual picture, .visual img { display: block; width: 100%; height: auto; }
+.monument, .monumentTablet, .monumentUltra { display: none; }
+
+.body { order: 3; display: grid; justify-items: start; gap: 1.5rem; padding: 0.5rem var(--pad) calc(var(--notch) + 2rem); }
+.description { max-width: 34rem; color: #2f2a22; font-size: var(--text-lead); line-height: 1.6; text-wrap: pretty; }
+.action :global(.key-cta__key) { background: var(--key); color: var(--key-ink); }
+.tags { display: flex; flex-wrap: wrap; gap: 0.625rem; list-style: none; }
+.tags li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid rgb(70 50 25 / 0.35);
+  border-radius: 999px;
+  background: rgb(255 244 228 / 0.45);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+@media (max-width: 399px) {
+  .tags { gap: 0.375rem; }
+  .tags li { gap: 0.3rem; padding-inline: 0.625rem; font-size: 0.8125rem; }
+  .action, .action :global(.key-cta) { width: 100%; }
+  .action :global(.key-cta) { --key-w: 3.5rem; font-size: 1.0625rem; }
+}
+
+@media (min-width: 640px) {
+  .head::after { content: none; }
+  .visual { margin-top: 0; }
+  .monumentTablet { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .monument text, .monumentTablet text, .monumentUltra text {
+    fill: rgb(110 74 36 / 0.2);
+    font-family: var(--font-title);
+    font-size: 340px;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+  }
+}
+
+/* ---------- Grand écran : le texte sur le mur, à droite de la scène ----------
+   Les réglages typographiques reprennent ceux de « La Perspective ». */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  .showcase { --edge: max(var(--pad), calc((100cqw - var(--wrap)) / 2)); display: grid; grid-template-columns: minmax(0, 1fr); }
+  .text {
+    --col: clamp(19rem, 29cqw, 31rem);
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1;
+    align-self: center;
+    justify-self: start;
+    margin-top: 1.2cqw;
+    margin-left: min(max(64%, calc(100% - var(--edge) - var(--col))), calc(100% - var(--col) - 1rem));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: var(--col);
+  }
+  .head, .body { padding: 0; }
+  .body { gap: clamp(1rem, 1.9cqw, 2rem); margin-top: clamp(1rem, 2cqw, 2.25rem); }
+  .visual { order: 0; grid-area: 1 / 1; align-self: end; }
+  .monumentTablet { display: none; }
+  .monument { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .kicker { font-size: clamp(0.8125rem, 0.85cqw, 1rem); }
+  .title { margin-top: 1.3cqw; font-size: clamp(3.25rem, 5.65cqw, 7rem); }
+  .subtitle { gap: 0.9cqw; margin-top: 0.8cqw; font-size: clamp(1.5rem, 2.35cqw, 2.875rem); }
+  .subtitle::before { width: 3.1cqw; }
+  .description { max-width: none; font-size: clamp(0.9375rem, 1.18cqw, 1.375rem); }
+  .action :global(.key-cta) { --cta-h: clamp(3.25rem, 3.5cqw, 4.25rem); --key-w: clamp(3.25rem, 3.5cqw, 4.25rem); font-size: clamp(0.9375rem, 1.05cqw, 1.25rem); }
+  .tags { flex-wrap: nowrap; gap: clamp(0.5rem, 0.7cqw, 0.75rem); }
+  .tags li { white-space: nowrap; gap: 0.5rem; min-height: 2.5rem; padding-inline: clamp(0.625rem, 1cqw, 1.125rem); font-size: clamp(0.8125rem, 0.88cqw, 1rem); }
+}
+
+/* Colonne étroite : les trois étiquettes restent sur une ligne. */
+@media (min-width: 1024px) and (max-width: 1365px) and (min-aspect-ratio: 1/1) {
+  .tags { gap: 0.375rem; }
+  .tags li { gap: 0.3rem; padding-inline: 0.5rem; font-size: 0.75rem; }
+}
+
+/* ---------- Très grand écran : même règle que les deux autres ----------
+   La composition (--c) garde sa taille de 1920 px ; l'image, plus large, fournit
+   le décor de chaque côté. 2854 / 1712 = image rapportée à la composition. */
+@media (min-width: 1921px) and (min-aspect-ratio: 1/1) {
+  .showcase { --c: clamp(100rem, (100svh - var(--header-h)) * 1.765, 120rem); --w: max(100%, var(--c) * 1.667); }
+  .visual picture, .visual .monumentUltra { width: var(--w); margin-left: calc((100% - var(--w)) / 2); }
+  .visual .monument { display: none; } /* un seul « 03 » */
+  .visual .monumentUltra { position: absolute; top: 0; left: 0; display: block; height: auto; aspect-ratio: 2854 / 1021; overflow: visible; pointer-events: none; }
+  .text { margin-top: calc(var(--c) * 0.012); margin-left: calc((100% - var(--c)) / 2 + var(--c) * 0.635); width: calc(var(--c) * 0.258); }
+  .kicker { font-size: 1rem; }
+  .title { margin-top: calc(var(--c) * 0.013); font-size: calc(var(--c) * 0.0565); }
+  .subtitle { gap: calc(var(--c) * 0.009); margin-top: calc(var(--c) * 0.008); font-size: calc(var(--c) * 0.0235); }
+  .subtitle::before { width: calc(var(--c) * 0.031); }
+  .description { font-size: calc(var(--c) * 0.0118); }
+}
+
+/* Suivi de « La Projection » : même emboîtement, la nuit apparaît dans l'entaille. */
+.showcase:has(+ :global(#projection)) {
+  z-index: 1;
+  clip-path: polygon(
+    0 0, 100% 0,
+    100% calc(100% - var(--notch)),
+    58.4% calc(100% - var(--notch)),
+    56% calc(100% - var(--notch) * 0.42),
+    0 calc(100% - var(--notch) * 0.42)
+  );
+}
+.showcase:has(+ :global(#projection)) .step { display: none; }
+
+/* Texte fortement agrandi (la colonne ne tient plus) : il passe sous le visuel.
+   En rem : jamais vrai à taille normale, l'écran faisant alors au moins 64 rem. */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  @container (max-width: 61rem) {
+    .text { grid-row: 2; justify-self: start; width: auto; max-width: 44rem; margin: 0; padding: 2rem var(--pad) 4.5rem; }
+    .title { white-space: normal; overflow-wrap: anywhere; }
+    .tags { flex-wrap: wrap; }
+    .tags li { white-space: normal; }
+  }
+}
+
+/* Très grand écran : la composition, dimensionnée en rem, double avec le texte. */
+@media (min-width: 1921px) and (min-aspect-ratio: 1/1) {
+  @container (max-width: 96rem) {
+    .text { grid-row: 2; justify-self: start; width: auto; max-width: 44rem; margin: 0; padding: 2rem var(--pad) 4.5rem; }
+    .title { white-space: normal; overflow-wrap: anywhere; }
+    .tags { flex-wrap: wrap; }
+    .tags li { white-space: normal; }
+  }
+}
+
+/* ---------- Téléphone en paysage : deux colonnes, comme sur grand écran ---------- */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .showcase { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); grid-template-rows: auto auto; align-content: center; column-gap: 1rem; padding-block: 3.25rem 3rem; }
+  .head, .body { grid-column: 2; padding-right: var(--pad); }
+  .head { grid-row: 1; align-self: end; padding-block: 0; }
+  .head::after { content: none; }
+  .body { grid-row: 2; align-self: start; gap: 0.875rem; padding-block: 0.875rem 0; }
+  .kicker { font-size: 0.75rem; }
+  .title { margin-top: 0.5rem; font-size: clamp(2rem, 5.2vw, 3rem); }
+  .subtitle { margin-top: 0.25rem; font-size: 1.25rem; }
+  .description { font-size: 0.9375rem; line-height: 1.5; }
+  .action :global(.key-cta) { --cta-h: 3rem; --key-w: 3rem; font-size: 0.9375rem; }
+  .tags { gap: 0.375rem; }
+  .tags li { gap: 0.375rem; min-height: 2rem; padding-inline: 0.625rem; font-size: 0.75rem; }
+  .visual { grid-column: 1; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: center; margin: 0; }
+  /* Le décor se fond dans la section côté texte et au sol : aucun bord franc. */
+  .visual img {
+    -webkit-mask-image: linear-gradient(270deg, transparent, #000 14%), linear-gradient(transparent, #000 8%, #000 86%, transparent);
+    mask-image: linear-gradient(270deg, transparent, #000 14%), linear-gradient(transparent, #000 8%, #000 86%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
+
+/* Texte agrandi sur petit écran : les mots passent à la ligne au lieu d'être rognés. */
+@media (max-width: 1023px) {
+  .kicker, .title, .subtitle { overflow-wrap: anywhere; }
+  .head, .body { grid-template-columns: minmax(0, 1fr); }
+  .action { min-width: 0; }
+  .action :global(.key-cta) { max-width: 100%; }
+  .action :global(.key-cta__label) { min-width: 0; white-space: normal; }
+}

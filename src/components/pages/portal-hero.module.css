@@ -188,3 +188,38 @@
 @keyframes line-in { from { transform: translate3d(0, 112%, 0); } }
 @keyframes rise { from { opacity: 0; transform: translate3d(0, 1.25rem, 0); } }
 @keyframes settle { from { transform: scale(1.03); } }
+
+/* ---------- Téléphone en paysage : le propos à gauche, le portique à droite ---------- */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .hero { display: flex; align-items: flex-start; min-height: calc(100svh - var(--header-h)); }
+  .copy { flex: 0 0 60%; padding: 1rem 0 calc(var(--step-h) + 1rem) var(--pad); }
+  .kicker { font-size: 0.75rem; }
+  .title { margin-top: 0.5rem; font-size: clamp(1.75rem, min(8.4svh, 5.2vw), 2.75rem); }
+  .lead { margin-top: 0.625rem; font-size: 0.875rem; line-height: 1.45; }
+  .action { margin-top: 0.875rem; }
+  .action :global(.key-cta) { --cta-h: 3rem; --key-w: 3rem; font-size: 0.9375rem; }
+  .scene { position: absolute; right: 0; bottom: 0; width: min(40%, (100svh - var(--header-h)) * 0.98); margin: 0; }
+  .scene img {
+    -webkit-mask-image: linear-gradient(transparent, #000 24%), linear-gradient(90deg, transparent, #000 12%);
+    mask-image: linear-gradient(transparent, #000 24%), linear-gradient(90deg, transparent, #000 12%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
+
+/* Texte agrandi sur petit écran : les mots passent à la ligne au lieu d'être rognés. */
+@media (max-width: 1023px) {
+  .kicker, .title { overflow-wrap: anywhere; }
+  .copy { grid-template-columns: minmax(0, 1fr); }
+  .action { min-width: 0; }
+  .action :global(.key-cta) { max-width: 100%; }
+  .action :global(.key-cta__label) { min-width: 0; white-space: normal; }
+}
+
+/* Très petit paysage (568 × 320) : le bouton reste à l'arrivée. */
+@media (orientation: landscape) and (max-height: 340px) and (max-width: 1023px) {
+  .copy { padding-top: 0.625rem; }
+  .title { font-size: 1.5rem; }
+  .lead { font-size: 0.8125rem; line-height: 1.4; }
+  .action { margin-top: 0.625rem; }
+}

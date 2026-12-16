@@ -1,0 +1,163 @@
+/* ==========================================================================
+   « La Projection ». Le propos à gauche, sur les marges du site ; la sculpture
+   ancrée en bas à droite. Le fond a la couleur du ciel de la photographie et le
+   bas rejoint le graphite du footer : aucun voile, aucun bord.
+   ========================================================================== */
+.band {
+  --sky: #060a11;
+  --pad-x: max(var(--pad), calc((100% - var(--wrap)) / 2));
+  --notch: clamp(1.75rem, 3.5vw, 3.5rem); /* la section glisse sous la découpe qui précède */
+  position: relative;
+  overflow: clip;
+  overflow-clip-margin: 1rem; /* la lueur du fil déborde sur la découpe */
+  margin-top: calc(-1 * var(--notch));
+  background: var(--sky);
+  color: var(--mineral);
+}
+
+/* Le fil suit la marche découpée au-dessus : à 58 % de sa hauteur à gauche,
+   tout en haut à droite. */
+.seam {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 0.3rem rgb(212 245 66 / 0.65)) drop-shadow(0 0 1.1rem rgb(212 245 66 / 0.3));
+}
+.seam i {
+  display: block;
+  height: calc(var(--notch) + 2px);
+  background: var(--key);
+  clip-path: polygon(
+    0 calc(var(--notch) * 0.58), 56% calc(var(--notch) * 0.58), 58.4% 0, 100% 0,
+    100% 2px, 58.4% 2px, 56% calc(var(--notch) * 0.58 + 2px), 0 calc(var(--notch) * 0.58 + 2px)
+  );
+}
+
+.copy { position: relative; z-index: 1; display: grid; justify-items: start; padding: calc(var(--notch) + 3rem) var(--pad) 0; }
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  color: #d6d5cf;
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.kicker::before { content: ""; flex: none; width: 0.875rem; height: 0.875rem; background: var(--key); }
+.title {
+  margin-top: 1.25rem;
+  color: var(--white);
+  font-family: var(--font-title);
+  font-size: clamp(2.25rem, 10vw, 4.5rem);
+  font-weight: 640;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+.title span, .title em { display: block; }
+.title em { color: var(--key); font-style: normal; }
+.lead { max-width: 30rem; margin-top: 1.5rem; color: #d6d5cf; font-size: var(--text-lead); line-height: 1.55; text-wrap: pretty; }
+.lead::before { content: ""; display: block; width: 3rem; height: 2px; margin-bottom: 1.25rem; background: var(--key); }
+.action { margin-top: 1.75rem; }
+
+/* La clef en version « cadre », comme dans le hero de la page. */
+.action :global(.key-cta) {
+  --seam: var(--sky);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--key);
+  color: var(--white);
+}
+.action :global(.key-cta__key) { background: var(--key); color: var(--key-ink); }
+.action :global(.key-cta:focus-visible) { outline-color: var(--key); }
+
+.scene { margin-top: 0.5rem; pointer-events: none; }
+.scene picture { display: block; }
+.scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Le bord du ciel se dissout : la compression ne laisse aucune limite. */
+  -webkit-mask-image: linear-gradient(transparent, #000 10%);
+  mask-image: linear-gradient(transparent, #000 10%);
+}
+/* Le sol rejoint le graphite du footer sur toute la largeur ; son filet les distingue. */
+.band::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3.5rem;
+  background: linear-gradient(transparent, var(--graphite));
+  pointer-events: none;
+}
+
+@media (max-width: 399px) {
+  .action, .action :global(.key-cta) { width: 100%; }
+  .action :global(.key-cta) { --key-w: 3.5rem; font-size: 1.0625rem; }
+}
+
+/* ---------- Composition horizontale ---------- */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  .band {
+    --h: clamp(33rem, 40vw, 44rem);
+    display: flex;
+    align-items: center;
+    min-height: var(--h);
+  }
+  .copy { padding: calc(var(--notch) + 1.5rem) 0 2.5rem var(--pad-x); }
+  .title { font-size: clamp(2.75rem, 4.3vw, 5.25rem); white-space: nowrap; }
+  .lead { max-width: clamp(28rem, 30vw, 34rem); margin-top: clamp(1.25rem, 1.8vw, 2rem); font-size: clamp(1rem, 1.25vw, 1.375rem); }
+  .action { margin-top: clamp(1.75rem, 2.4vw, 2.5rem); }
+
+  /* Ancrée en bas à droite. Sa largeur garde les rochers (à partir de 21 % de
+     l'image) hors de la colonne du bouton ; en hauteur, le cadre coupe le ciel. */
+  .scene { position: absolute; inset: 0; margin: 0; }
+  .scene picture { position: absolute; inset: 0; }
+  .scene img {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: min(var(--h) * 2.339, (100vw - max(var(--pad), (100vw - var(--wrap)) / 2) - 21rem) / 0.79);
+    max-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%);
+    mask-image: linear-gradient(90deg, transparent, #000 14%);
+  }
+}
+
+/* Très grand écran : la sculpture grandit et se rapproche du propos, sans
+   que celui-ci quitte les marges du site. */
+@media (min-width: 1921px) and (min-aspect-ratio: 1/1) {
+  .band { --h: clamp(44rem, 100svh - var(--header-h), 50rem); }
+  .title { font-size: 5.75rem; }
+  .lead { max-width: 36rem; font-size: 1.5rem; }
+}
+
+/* ---------- Téléphone en paysage : le propos à gauche, la sculpture à droite ---------- */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .band { display: flex; align-items: center; }
+  .copy { flex: 0 0 60%; padding: calc(var(--notch) + 1.5rem) 0 2.5rem var(--pad); }
+  .kicker { font-size: 0.75rem; }
+  .title { margin-top: 0.625rem; font-size: clamp(1.75rem, 5vw, 2.5rem); }
+  .lead { margin-top: 0.875rem; font-size: 0.875rem; line-height: 1.5; }
+  .lead::before { margin-bottom: 0.75rem; }
+  .action { margin-top: 1rem; }
+  .action :global(.key-cta) { --cta-h: 3rem; --key-w: 3rem; font-size: 0.9375rem; }
+  .scene { position: absolute; right: 0; bottom: 0; width: 46%; margin: 0; }
+  .scene img {
+    -webkit-mask-image: linear-gradient(transparent, #000 12%), linear-gradient(90deg, transparent, #000 22%);
+    mask-image: linear-gradient(transparent, #000 12%), linear-gradient(90deg, transparent, #000 22%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
+
+/* Texte agrandi sur petit écran : les mots passent à la ligne au lieu d'être rognés. */
+@media (max-width: 1023px) {
+  .kicker, .title { overflow-wrap: anywhere; }
+  .copy { grid-template-columns: minmax(0, 1fr); }
+  .action { min-width: 0; }
+  .action :global(.key-cta) { max-width: 100%; }
+  .action :global(.key-cta__label) { min-width: 0; white-space: normal; }
+}
